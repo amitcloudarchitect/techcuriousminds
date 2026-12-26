@@ -87,3 +87,22 @@ function game(round){
 function check(round,diff){if(!diff)game(round+1);else $('#hint').textContent=diff>0?'Too much spare capacity. Try fewer.':'Too few to survive a failure. Try more.'}
 onhashchange=render
 render()
+
+const baseRender=render
+render=function(){
+ baseRender()
+ const page=location.hash.slice(1).split('/')[0]
+ if(page&&page!=='home')return
+ const completed=topics.map((_,i)=>done.includes(i)?1:0),total=completed.reduce((a,b)=>a+b,0),activities=done.filter(v=>v==='lab'||v==='game').length
+ const next=completed.indexOf(0)<0?0:completed.indexOf(0)
+ main.innerHTML=`<div class="workspace-head"><div><div class="eyebrow">YOUR LEARNING WORKSPACE</div><h1>Curiosity meets capability<span>.</span></h1><p>A little progress today. A bigger opportunity tomorrow.</p></div><a href="#progress" class="workspace-status"><i></i> My learning overview ${icon('next',16)}</a></div>
+ <section class="hero dashboard-hero">${art}<div class="eyebrow">BUILD SKILLS THAT OPEN DOORS</div><h2>Your next chapter<br>starts with <em>Cloud.</em></h2><p>Turn concepts into confidence.<br>Explore, experiment and solve something real.</p><div class="actions">${link('topic/'+next,'Continue learning')}<a class="btn ghost" href="#topic/0/1">${icon('lab',17)} Open cloud lab</a></div><div class="hero-foot"><span>01 / 06</span> CLOUD-NATIVE & HYBRID INFRASTRUCTURE</div></section>
+ <div class="metrics">
+ ${[[total+'/6','Introductions complete','Explore six technology areas','✓','#7277ff'],[activities+'/2','Cloud activities complete','Capacity lab + scaling game','⌁','#14b8a6'],[saved.length,'Saved learning paths','Your personal learning shortlist','◇','#f3ac57'],[Math.round(total/6*100)+'%','Introduction progress','Build momentum at your own pace','↗','#ba8df4']].map(([n,label,sub,glyph,c])=>`<a class="metric" href="#${label.startsWith('Saved')?'saved':'progress'}"><div class="metric-top"><span>${label}</span><span class="metric-symbol" style="color:${c}">${glyph}</span></div><strong>${n}</strong><div class="metric-sub">${sub}</div></a>`).join('')}</div>
+ <div class="analytics-grid"><section class="widget"><div class="widget-head"><div><div class="eyebrow">SKILL EXPLORER</div><h3>Your learning landscape</h3></div><span class="pill">6 disciplines</span></div><div class="landscape"><div class="ring" style="--progress:${total/6*360}deg"><div><strong>${total}<small>/6</small></strong><span>Introductions</span></div></div><div class="bars">${topics.map((t,i)=>`<a href="#topic/${i}" class="skill-row"><div><span>${t[0]}</span><small>${completed[i]?'Completed':'Ready to explore'}</small></div><div class="track"><span style="width:${completed[i]*100}%;background:${t[2]}"></span></div></a>`).join('')}</div></div><div class="widget-note">Complete each introduction’s challenge to grow your progress.</div></section>
+ <section class="widget next-widget"><div class="widget-head"><div><div class="eyebrow">PUT KNOWLEDGE TO WORK</div><h3>Your next best move</h3></div>${icon('lab',26)}</div><div class="lab-preview"><div class="servers"><span>▤</span><span>▤</span><span>▤</span><span class="offline">▤</span></div><div class="signal"><i></i> ONE INSTANCE DOWN. WHAT NOW?</div></div><h3>Keep the sale online</h3><p>Find the smallest fleet that survives an outage. Balance capacity, reliability and cost.</p><div class="widget-bottom"><span class="pill">Interactive simulation</span>${link('topic/0/1','Launch lab','tag blue')}</div></section></div>
+ <div class="row heading"><div><div class="eyebrow">FIND YOUR DIRECTION</div><h2>One curiosity. Countless possibilities.</h2></div>${link('paths','Explore all paths','tag blue')}</div>${cards()}
+ <section class="career-banner"><div><div class="eyebrow">LEARN IT. BUILD IT. SHOW IT.</div><h2>Make your next career move tangible.</h2><p>Turn workplace problems into portfolio projects worth talking about.</p></div>${link('career','Discover career paths')}</section>`
+}
+onhashchange=render
+render()
