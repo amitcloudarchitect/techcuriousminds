@@ -19,8 +19,9 @@ ${[10,-43,-96].map(y=>`<ellipse cy="${y+16}" rx="128" ry="50" fill="#27daff" fil
 </g>
 ${[[108,170,0],[503,104,2],[457,253,1]].map(([x,y,i])=>`<g transform="translate(${x} ${y})"><rect x="-30" y="-30" width="60" height="60" rx="16" fill="#183e89" stroke="#78cfff"/><g transform="translate(-17 -17)" color="#acffff">${icon(topics[i][3],34)}</g></g>`).join('')}</svg>`
 let saved=[],done=[]
-try{[saved,done]=JSON.parse(localStorage.tcm||'[[],[]]')}catch{}
-function persist(){try{localStorage.tcm=JSON.stringify([saved,done])}catch{$('footer span').textContent='Progress available for this session only'}}
+let learner=null
+
+function persist(){try{if(learner)localStorage['tcm:'+learner.uid]=JSON.stringify([saved,done])}catch{$('footer span').textContent='Progress available for this session only'}}
 function complete(id){if(!done.includes(id))done.push(id);persist()}
 $('#tools').innerHTML=`<button aria-label="Search" onclick="search()">${icon('search',22)}</button><a class="tag" href="#saved" aria-label="Saved paths">${icon('saved',21)}</a><a class="avatar tag" href="#progress" aria-label="My progress">${icon('user')}</a>`
 function search(){
@@ -93,8 +94,8 @@ render=function(){
  baseRender()
  const page=location.hash.slice(1).split('/')[0]
  if(page&&page!=='home')return
- const completed=topics.map((_,i)=>done.includes(i)?1:0),total=completed.reduce((a,b)=>a+b,0),activities=done.filter(v=>v==='lab'||v==='game').length
- main.innerHTML=`<div class="workspace-head"><div><div class="eyebrow">WELCOME TO TECHCURIOUSMINDS</div><h1>Learn emerging technology<span>.</span></h1><p>Practical technology learning for students, career switchers and working professionals.</p></div><a href="#progress" class="workspace-status"><i></i> My learning overview ${icon('next',16)}</a></div>
+ 
+ main.innerHTML=`<div class="workspace-head"><div><div class="eyebrow">WELCOME TO TECHCURIOUSMINDS</div><h1>Learn emerging technology<span>.</span></h1><p>Practical technology learning for students, career switchers and working professionals.</p></div>${link(learner?'dashboard':'login',learner?'My learning area':'Sign in','tag blue')}</div>
  <section class="hero dashboard-hero">${art}<div class="eyebrow">UNDERSTAND. EXPERIMENT. APPLY.</div><h2>Build real skills.<br>Learn through <em>practice.</em></h2><p>TechCuriousMinds helps you understand emerging technologies and apply them through theory, practical labs, games, challenges and real workplace problems.</p><div class="actions">${link('paths','Explore learning paths')}<a class="btn ghost" href="#practice">${icon('lab',17)} Try an activity</a></div><div class="hero-foot">CLOUD · DATA · AI · MICROSERVICES · QUANTUM · CYBERSECURITY</div></section>
  <div class="row heading"><div><div class="eyebrow">HOW LEARNING WORKS HERE</div><h2>From your first concept to real application.</h2></div></div>
  <section class="grid" aria-label="How learning works">
@@ -102,13 +103,44 @@ render=function(){
  <article class="panel"><div class="eyebrow">02 / EXPERIMENT</div><h3>Learn by trying</h3><p>Test your understanding with challenges and feedback. Try the Cloud simulator and game, with more labs planned.</p>${link('practice','Explore activities','tag blue')}</article>
  <article class="panel"><div class="eyebrow">03 / APPLY</div><h3>Connect skills to careers</h3><p>Work through realistic project briefs. Build examples you can use to explain your decisions in interviews and at work.</p>${link('career','Explore career projects','tag blue')}</article>
  </section>
- <div class="row heading"><div><div class="eyebrow">YOUR PERSONAL WORKSPACE</div><h2>Track your learning.</h2></div>${link('progress','View progress','tag blue')}</div>
- <div class="metrics">
- ${[[total+'/6','Introductions complete','Explore six technology areas','✓','#7277ff'],[activities+'/2','Cloud activities complete','Capacity lab + scaling game','⌁','#14b8a6'],[saved.length,'Saved learning paths','Your personal learning shortlist','◇','#f3ac57'],[Math.round(total/6*100)+'%','Introduction progress','Build momentum at your own pace','↗','#ba8df4']].map(([n,label,sub,glyph,c])=>`<a class="metric" href="#${label.startsWith('Saved')?'saved':'progress'}"><div class="metric-top"><span>${label}</span><span class="metric-symbol" style="color:${c}">${glyph}</span></div><strong>${n}</strong><div class="metric-sub">${sub}</div></a>`).join('')}</div>
- <div class="analytics-grid"><section class="widget"><div class="widget-head"><div><div class="eyebrow">SKILL EXPLORER</div><h3>Your learning landscape</h3></div><span class="pill">6 disciplines</span></div><div class="landscape"><div class="ring" style="--progress:${total/6*360}deg"><div><strong>${total}<small>/6</small></strong><span>Introductions</span></div></div><div class="bars">${topics.map((t,i)=>`<a href="#topic/${i}" class="skill-row"><div><span>${t[0]}</span><small>${completed[i]?'Completed':'Ready to explore'}</small></div><div class="track"><span style="width:${completed[i]*100}%;background:${t[2]}"></span></div></a>`).join('')}</div></div><div class="widget-note">Complete each introduction’s challenge to grow your progress.</div></section>
- <section class="widget next-widget"><div class="widget-head"><div><div class="eyebrow">PUT KNOWLEDGE TO WORK</div><h3>Try a sample Cloud lab</h3></div>${icon('lab',26)}</div><div class="lab-preview"><div class="servers"><span>▤</span><span>▤</span><span>▤</span><span class="offline">▤</span></div><div class="signal"><i></i> ONE INSTANCE DOWN. WHAT NOW?</div></div><h3>Keep the sale online</h3><p>Find the smallest fleet that survives an outage. Balance capacity, reliability and cost.</p><div class="widget-bottom"><span class="pill">Interactive simulation</span>${link('topic/0/1','Launch lab','tag blue')}</div></section></div>
  <div class="row heading"><div><div class="eyebrow">FIND YOUR DIRECTION</div><h2>One curiosity. Countless possibilities.</h2></div>${link('paths','Explore all paths','tag blue')}</div>${cards()}
  <section class="career-banner"><div><div class="eyebrow">LEARN IT. BUILD IT. SHOW IT.</div><h2>Make your next career move tangible.</h2><p>Turn workplace problems into portfolio projects worth talking about.</p></div>${link('career','Discover career paths')}</section>`
 }
+onhashchange=render
+render()
+
+const publicRender=render
+render=function(){
+ const page=location.hash.slice(1).split('/')[0]
+ const privatePage=['dashboard','progress','saved'].includes(page)||page==='topic'
+ if(privatePage&&!learner){loginView();return}
+ if(page==='login'||page==='signup'){loginView(page==='signup');return}
+ if(page==='dashboard'){
+ const count=topics.filter((_,i)=>done.includes(i)).length
+ main.innerHTML='<div class="eyebrow">MY LEARNING AREA</div><h1>Your learning dashboard</h1><div class="panel"><h3>'+count+' of 6 introductions complete</h3><progress max="6" value="'+count+'"></progress><p>Choose a path and build your skills through practice.</p></div>'+cards()+'<div class="actions">'+link('progress','View my progress')+'<button class="btn ghost" onclick="window.tcmAuth.logout()">Sign out</button></div>'
+ return
+ }
+ publicRender()
+}
+function loginView(signup=false){
+ main.innerHTML='<section class="panel auth-panel"><div class="eyebrow">YOUR LEARNING STARTS HERE</div><h1>'+(signup?'Create your account':'Welcome to TechCuriousMinds')+'</h1><p>Save your learning progress and explore practical technology skills.</p><div class="auth-providers">'+['Google','Microsoft / Outlook','Facebook'].map((s,i)=>'<button class="option" onclick="providerLogin('+i+')">Continue with '+s+'</button>').join('')+'</div><p>Or use your email address</p><form id="auth-form"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" minlength="8" autocomplete="'+(signup?'new-password':'current-password')+'" required></label><button class="btn" type="submit">'+(signup?'Create account':'Sign in')+'</button></form><p id="auth-message" role="status" aria-live="polite"></p><button onclick="resetPassword()">Forgot password?</button><a class="blue" href="#'+(signup?'login':'signup')+'">'+(signup?'Already registered? Sign in':'Create a separate account')+'</a></section>'
+ $('#auth-form').onsubmit=async event=>{event.preventDefault();await authAction(()=>window.tcmAuth.email(event.target.email.value,event.target.password.value,signup))}
+}
+async function authAction(action){
+ const message=$('#auth-message')
+ if(!window.tcmAuth){message.textContent='Sign-in is being prepared. Please try again shortly.';return}
+ try{await action()}catch(e){message.textContent=e.message}
+}
+function providerLogin(i){authAction(()=>window.tcmAuth.provider(i))}
+function resetPassword(){authAction(async()=>{const email=$('#auth-form').email.value;if(!email)throw Error('Enter your email address first.');await window.tcmAuth.reset(email);$('#auth-message').textContent='If this email is registered, a reset email will be sent.'})}
+window.setLearner=user=>{
+ learner=user;saved=[];done=[]
+ if(user)try{[saved,done]=JSON.parse(localStorage['tcm:'+user.uid]||'[[],[]]')}catch{}
+ if(user&&['login','signup'].includes(location.hash.slice(1)))location.hash='dashboard'
+ else render()
+}
+const guestComplete=complete,guestBookmark=bookmark
+complete=function(id){if(learner)guestComplete(id)}
+bookmark=function(i,btn){if(!learner){location.hash='login';return}guestBookmark(i,btn)}
 onhashchange=render
 render()
