@@ -2,28 +2,12 @@ const $=q=>document.querySelector(q), main=$('main'), dialog=$('dialog')
 const paths={search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',saved:'M5 3h14v19l-7-5-7 5Z',next:'M4 12h16m-6-6 6 6-6 6',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',lab:'M8 3h8M10 3v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 15h8'}
 const icon=(k,n=20,fill=false)=>`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="${fill?'currentColor':'none'}"><path d="${paths[k]||k}"/></svg>`
 const link=(url,label,cls='btn')=>`<a class="${cls}" href="#${url}">${label} ${icon('next',17)}</a>`
-const art=`<svg aria-hidden="true" viewBox="0 0 600 340">
-<defs>
-<linearGradient id="face" x2="1" y2="1"><stop stop-color="#69f5ff"/><stop offset=".44" stop-color="#327eff"/><stop offset="1" stop-color="#3938cf"/></linearGradient>
-<linearGradient id="edge"><stop stop-color="#215ced"/><stop offset=".48" stop-color="#54caff"/><stop offset=".52" stop-color="#1330a1"/><stop offset="1" stop-color="#4378ff"/></linearGradient>
-<pattern id="mesh" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 40 0 80 20 40 40Z" stroke="#679eff" stroke-opacity=".18" fill="none"/></pattern>
-<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
-<g id="chip"><path d="M-130 0v18q0 5 8 9L-10 83q10 5 20 0l112-56q8-4 8-9V0" fill="url(#edge)" stroke="#639cff"/>
-<path d="M-122-7 -10-63q10-5 20 0L122-7q16 7 0 14L10 63q-10 5-20 0L-122 7q-16-7 0-14" stroke="#a2eeff" stroke-width="2" fill="url(#face)"/>
-<path d="M-105 28l25 13m8 4 5 2" stroke="#abffff" stroke-width="3"/></g></defs>
-<path d="M0 170 340 0h260v340H215Z" fill="url(#mesh)"/>
-<g transform="translate(308 204)">
-${[1,-1].map(s=>`<g transform="scale(${s} 1)" stroke="#68caff" fill="none"><path d="M90-18 186-66v-40l50-25M70 48l64 32h62l70 35M100 20l85 42h55M95 6l92-46h43"/><g fill="#92ffff"><circle cx="236" cy="-131" r="4"/><circle cx="240" cy="62" r="4"/><circle cx="196" cy="80" r="3"/><circle cx="230" cy="-40" r="4"/></g></g>`).join('')}
-${[10,-43,-96].map(y=>`<ellipse cy="${y+16}" rx="128" ry="50" fill="#27daff" filter="url(#glow)"/><use href="#chip" y="${y}"/>`).join('')}
-<path d="M-48-106 -70-95 -48-84M48-106 70-95 48-84M17-119 -17-70" stroke="white" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-</g>
-${[[108,170,0],[503,104,2],[457,253,1]].map(([x,y,i])=>`<g transform="translate(${x} ${y})"><rect x="-30" y="-30" width="60" height="60" rx="16" fill="#183e89" stroke="#78cfff"/><g transform="translate(-17 -17)" color="#acffff">${icon(topics[i][3],34)}</g></g>`).join('')}</svg>`
 let saved=[],done=[]
 let learner=null
 
 function persist(){try{if(learner)localStorage['tcm:'+learner.uid]=JSON.stringify([saved,done])}catch{$('footer span').textContent='Progress available for this session only'}}
 function complete(id){if(!done.includes(id))done.push(id);persist()}
-$('#tools').innerHTML=`<button aria-label="Search" onclick="search()">${icon('search',22)}</button><a class="tag" href="#saved" aria-label="Saved paths">${icon('saved',21)}</a><a class="avatar tag" href="#progress" aria-label="My progress">${icon('user')}</a>`
+
 function search(){
  dialog.innerHTML=`<div class="row"><h2>Find a path</h2><button aria-label="Close" onclick="dialog.close()">✕</button></div><input aria-label="Search topics and roles" placeholder="Try cloud or data engineer"><div id="results"></div>`
  const field=$('input')
@@ -41,7 +25,7 @@ function cards(list=topics.map((_,i)=>i)){
  return `<article class="card" style="--c:${c}"><div class="row"><div class="icon">${icon(d,29)}</div><button class="${s?'saved':''}" aria-label="Save ${name}" aria-pressed="${s}" onclick="bookmark(${i},this)">${icon('saved',20,s)}</button></div><h3><a href="#topic/${i}">${name}</a></h3><p>${desc}</p><div class="row meta"><span>${done.includes(i)?'✓ Introduction complete':'Free introduction'}</span><div class="tag">${done.includes(i)?'Review':'Start learning'} ${icon('next',16)}</div></div></article>`
  }).join('')+'</div>'
 }
-function render(){
+function renderLearning(){
  const [page,id,m]=location.hash.slice(1).split('/'),i=Number(id),t=topics[i],mode=Number(m)||0
  dialog.close()
  document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(page==='topic'?'paths':page||'home')))
@@ -64,15 +48,13 @@ function render(){
  }else if(i===0)game(0)
  else lesson.innerHTML=`<h3>${t[0]} ${modes[mode].toLowerCase()} coming soon</h3><p>Try the free Cloud ${mode===1?'capacity simulator':'scaling game'} while this activity is in development.</p>${link('topic/0/'+mode,'Try Cloud')}`
  }else if(page==='practice'){
- main.innerHTML='<h2>Practice</h2><p>Choose an activity to get started.</p>'+modes.slice(1).map((s,j)=>`<div class="panel"><h3>${s}</h3><p>${['Adjust capacity during an outage.','Handle three traffic spikes with the smallest fleet.','Test a decision and get instant feedback.','Build a portfolio project from a workplace brief.'][j]}</p><div class="filters">${topics.slice(0,j<2?1:6).map((u,k)=>`<a href="#topic/${k}/${j+1}">${u[0]} →</a>`).join('')}</div></div>`).join('')
+ main.innerHTML='<h1>Practice</h1><p>Choose an activity to get started.</p>'+modes.slice(1).map((s,j)=>`<div class="panel"><h3>${s}</h3><p>${['Adjust capacity during an outage.','Handle three traffic spikes with the smallest fleet.','Test a decision and get instant feedback.','Build a portfolio project from a workplace brief.'][j]}</p><div class="filters">${topics.slice(0,j<2?1:6).map((u,k)=>`<a href="#topic/${k}/${j+1}">${u[0]} →</a>`).join('')}</div></div>`).join('')
  }else if(page==='career'){
- main.innerHTML=`<h2>Career hub</h2><div class="panel"><h3>Choose your starting point</h3><p><b>New to tech?</b> Start with theory and test one idea in a challenge.</p><p><b>Switching roles?</b> Pick a target role below and build a portfolio example.</p><p><b>Experienced engineer?</b> Extend the brief with failure cases, costs and a design review.</p></div><div class="grid">${topics.map((u,k)=>`<article class="card"><h3>${u[4]}</h3><p>${u[10]}</p>${link('topic/'+k+'/4','Open brief','blue tag')}</article>`).join('')}</div>`
- }else if(page==='progress')main.innerHTML=`<h2>My progress</h2><div class="panel"><h3>${count} of 6 introductions complete</h3><progress value="${count}" max="6"></progress><p>Pass a path’s challenge to complete its introduction.</p><p>Cloud lab · ${done.includes('lab')?'Completed':'Pending'} &nbsp; / &nbsp; Cloud game · ${done.includes('game')?'Completed':'Pending'}</p></div>${cards()}`
- else if(page==='saved')main.innerHTML='<h2 class="heading">Saved paths</h2>'+(saved.length?cards(saved):'<p>Use the bookmark on a path to save it here.</p><br>'+link('paths','Explore paths'))
- else if(page==='paths')main.innerHTML='<h2>Learning paths</h2><p>Start with a free introduction. Choose a challenge or a workplace project when you’re ready.</p><br>'+cards()
- else main.innerHTML=`<section class="hero">${art}<div class="eyebrow">TechCuriousMinds Academy</div><h1>Learn by <em>doing.</em></h1><p>Build real-world tech skills with hands-on labs, interactive games and practical challenges.</p><div class="actions">${link('paths','Explore paths')}<a class="btn ghost" href="#topic/0/1">${icon('lab',17)} Try a lab</a></div></section>
- <div class="row heading"><h2>Learning paths</h2>${link('paths','View all','tag blue')}</div>${cards()}
- <div class="panel"><h3>From learning to your next role</h3><p>Explore six roles and build a project you can discuss in an interview.</p>${link('career','Visit career hub','blue tag')}</div>`
+ main.innerHTML=`<h1>Career hub</h1><div class="panel"><h3>Choose your starting point</h3><p><b>New to tech?</b> Start with theory and test one idea in a challenge.</p><p><b>Switching roles?</b> Pick a target role below and build a portfolio example.</p><p><b>Experienced engineer?</b> Extend the brief with failure cases, costs and a design review.</p></div><div class="grid">${topics.map((u,k)=>`<article class="card"><h3>${u[4]}</h3><p>${u[10]}</p>${link('topic/'+k+'/4','Open brief','blue tag')}</article>`).join('')}</div>`
+ }else if(page==='progress')main.innerHTML=`<h1>My progress</h1><div class="panel"><h3>${count} of 6 introductions complete</h3><progress value="${count}" max="6"></progress><p>Pass a path’s challenge to complete its introduction.</p><p>Cloud lab · ${done.includes('lab')?'Completed':'Pending'} &nbsp; / &nbsp; Cloud game · ${done.includes('game')?'Completed':'Pending'}</p></div>${cards()}`
+ else if(page==='saved')main.innerHTML='<h1 class="heading">Saved paths</h1>'+(saved.length?cards(saved):'<p>Use the bookmark on a path to save it here.</p><br>'+link('paths','Explore paths'))
+ else if(page==='paths')main.innerHTML='<div class="row"><h1>Learning paths</h1><button class="text-button" onclick="search()">'+icon('search',18)+' Search</button></div><p>Start with a free introduction. Choose a challenge or a workplace project when you’re ready.</p><br>'+cards()
+ else {main.innerHTML=landing();initLanding()}
  window.scrollTo(0,0)
 }
 function answer(i,j){
@@ -86,44 +68,9 @@ function game(round){
  $('#lesson').innerHTML=`<h3>Traffic rush · Round ${round+1} of 3</h3><p>Serve ${demand} requests/sec with the fewest instances. Each handles 100 requests/sec. Keep one extra for failover.</p><div class="actions">${[2,3,4,5,6].map(n=>`<button class="btn" onclick="check(${round},${n-Math.ceil(demand/100)-1})">${n}</button>`).join('')}</div><p aria-live="polite" id="hint"></p>`
 }
 function check(round,diff){if(!diff)game(round+1);else $('#hint').textContent=diff>0?'Too much spare capacity. Try fewer.':'Too few to survive a failure. Try more.'}
-onhashchange=render
-render()
 
-const baseRender=render
-render=function(){
- baseRender()
- const page=location.hash.slice(1).split('/')[0]
- if(page&&page!=='home')return
- 
- main.innerHTML=`<div class="workspace-head"><div><div class="eyebrow">WELCOME TO TECHCURIOUSMINDS</div><h1>Learn emerging technology<span>.</span></h1><p>Practical technology learning for students, career switchers and working professionals.</p></div>${link(learner?'dashboard':'login',learner?'My learning area':'Sign in','tag blue')}</div>
- <section class="hero dashboard-hero">${art}<div class="eyebrow">UNDERSTAND. EXPERIMENT. APPLY.</div><h2>Build real skills.<br>Learn through <em>practice.</em></h2><p>TechCuriousMinds helps you understand emerging technologies and apply them through theory, practical labs, games, challenges and real workplace problems.</p><div class="actions">${link('paths','Explore learning paths')}<a class="btn ghost" href="#practice">${icon('lab',17)} Try an activity</a></div><div class="hero-foot">CLOUD · DATA · AI · MICROSERVICES · QUANTUM · CYBERSECURITY</div></section>
- <div class="row heading"><div><div class="eyebrow">HOW LEARNING WORKS HERE</div><h2>From your first concept to real application.</h2></div></div>
- <section class="grid" aria-label="How learning works">
- <article class="panel"><div class="eyebrow">01 / UNDERSTAND</div><h3>Make the concepts clear</h3><p>Start with concise theory and examples. Explore the free introductions across six technology areas.</p>${link('paths','Find a subject','tag blue')}</article>
- <article class="panel"><div class="eyebrow">02 / EXPERIMENT</div><h3>Learn by trying</h3><p>Test your understanding with challenges and feedback. Try the Cloud simulator and game, with more labs planned.</p>${link('practice','Explore activities','tag blue')}</article>
- <article class="panel"><div class="eyebrow">03 / APPLY</div><h3>Connect skills to careers</h3><p>Work through realistic project briefs. Build examples you can use to explain your decisions in interviews and at work.</p>${link('career','Explore career projects','tag blue')}</article>
- </section>
- <div class="row heading"><div><div class="eyebrow">FIND YOUR DIRECTION</div><h2>One curiosity. Countless possibilities.</h2></div>${link('paths','Explore all paths','tag blue')}</div>${cards()}
- <section class="panel"><div class="eyebrow">A STARTING POINT FOR EVERY LEARNER</div><h2>Build skills for the opportunity ahead.</h2><p><b>Students and beginners</b> — build foundations and practise your first technology decisions.</p><p><b>Career switchers</b> — explore a new role through structured introductions and practical projects.</p><p><b>Working professionals</b> — connect new technologies to the problems you solve every day.</p></section><section class="panel"><h2>Start with curiosity. Keep learning through practice.</h2><p>Free introductions across six technology areas. Cloud includes our first interactive lab and game. Paid advanced labs are planned as the curriculum expands.</p><details><summary>Do I need an account?</summary><p>You can explore the platform freely. Sign in to enter your learning area and save progress.</p></details><details><summary>Do I need prior experience?</summary><p>Start with an introductory concept or explore a project brief that matches your experience.</p></details><details><summary>What can I build for my career?</summary><p>Use the career hub’s workplace briefs to develop portfolio examples and practise explaining your decisions.</p></details></section><section class="career-banner"><div><div class="eyebrow">LEARN IT. BUILD IT. SHOW IT.</div><h2>Make your next career move tangible.</h2><p>Turn workplace problems into portfolio projects worth talking about.</p></div>${link('career','Discover career paths')}</section>`
-}
-onhashchange=render
-render()
-
-const publicRender=render
-render=function(){
- const page=location.hash.slice(1).split('/')[0]
- const privatePage=['dashboard','progress','saved'].includes(page)||page==='topic'
- if(privatePage&&!learner){loginView();return}
- if(page==='login'||page==='signup'){loginView(page==='signup');return}
- if(page==='dashboard'){
- const count=topics.filter((_,i)=>done.includes(i)).length
- main.innerHTML='<div class="eyebrow">MY LEARNING AREA</div><h1>Your learning dashboard</h1><div class="panel"><h3>'+count+' of 6 introductions complete</h3><progress max="6" value="'+count+'"></progress><p>Choose a path and build your skills through practice.</p></div>'+cards()+'<div class="actions">'+link('progress','View my progress')+'<button class="btn ghost" onclick="window.tcmAuth.logout()">Sign out</button></div>'
- return
- }
- publicRender()
-}
 function loginView(signup=false){
- main.innerHTML='<section class="panel auth-panel"><div class="eyebrow">YOUR LEARNING STARTS HERE</div><h1>'+(signup?'Create your account':'Welcome to TechCuriousMinds')+'</h1><p>Save your learning progress and explore practical technology skills.</p><div class="auth-providers">'+['Google','Microsoft / Outlook','Facebook'].map((s,i)=>'<button class="option" onclick="providerLogin('+i+')">Continue with '+s+'</button>').join('')+'</div><p>Or use your email address</p><form id="auth-form"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" minlength="8" autocomplete="'+(signup?'new-password':'current-password')+'" required></label><button class="btn" type="submit">'+(signup?'Create account':'Sign in')+'</button></form><p id="auth-message" role="status" aria-live="polite"></p><button onclick="resetPassword()">Forgot password?</button><a class="blue" href="#'+(signup?'login':'signup')+'">'+(signup?'Already registered? Sign in':'Create a separate account')+'</a></section>'
+ main.innerHTML='<section class="panel auth-panel"><div class="eyebrow">YOUR LEARNING STARTS HERE</div><h1>'+(signup?'Create your account':'Welcome to TechCuriousMinds')+'</h1><p>Save your learning progress and explore practical technology skills.</p><div class="auth-providers">'+[['Google',0,'google.com'],['Microsoft / Outlook',1,'microsoft.com'],['Facebook',2,'facebook.com']].filter(p=>window.enabledProviders?.includes(p[2])).map(([s,i])=>'<button class="option" onclick="providerLogin('+i+')">Continue with '+s+'</button>').join('')+'</div><p>Or use your email address</p><form id="auth-form"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" minlength="8" autocomplete="'+(signup?'new-password':'current-password')+'" required></label><button class="btn" type="submit">'+(signup?'Create account':'Sign in')+'</button></form><p id="auth-message" role="status" aria-live="polite"></p><button onclick="resetPassword()">Forgot password?</button><a class="blue" href="#'+(signup?'login':'signup')+'">'+(signup?'Already registered? Sign in':'Create a separate account')+'</a></section>'
  $('#auth-form').onsubmit=async event=>{event.preventDefault();await authAction(()=>window.tcmAuth.email(event.target.email.value,event.target.password.value,signup))}
 }
 async function authAction(action){
@@ -139,8 +86,77 @@ window.setLearner=user=>{
  if(user&&['login','signup'].includes(location.hash.slice(1)))location.hash='dashboard'
  else render()
 }
+const outcomes=['Design resilient cloud infrastructure','Turn raw data into reliable insights','Build AI grounded in useful information','Design APIs that handle retries safely','Understand quantum measurement','Apply least-privilege access']
+function landing(){
+ const ribbon=topics.map((t,i)=>'<a href="#topic/'+i+'" class="topic-pill">'+icon(t[3],19)+' '+t[0]+'</a>').join('')
+ return `
+<section class="landing-hero">
+<div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> BIG IDEAS. REAL-WORLD SKILLS.</div><h1>Turn your<br>curiosity into<br><span class="gradient-text">what’s next.</span><svg class="underline" aria-hidden="true" viewBox="0 0 380 16"><path d="M3 12Q175-6 375 7" fill="none" stroke="#32bdb4" stroke-width="5" stroke-linecap="round"/></svg></h1><p class="lead">Learn emerging technology. Build real-world skills.<br class="desktop-break"> Through clear concepts, hands-on practice and<br class="desktop-break"> challenges that make learning stick.</p><div class="actions">${link('paths','Explore Learning Paths')}<a class="text-button" href="#how"><span class="play-symbol" aria-hidden="true">▷</span> See How It Works</a></div><div class="hero-caption"><span>FOR THE CURIOUS IN</span><span class="rotator" aria-label="Cloud, Data, AI, Microservices, Quantum and Cybersecurity"><span aria-hidden="true">Cloud & hybrid infrastructure</span></span></div><p class="micro-copy">For first steps, career switches and your next big idea.</p></div>
+<div class="learning-scene" aria-label="Illustration of connected technology subjects and a sample cloud lesson" role="img">
+<svg class="scene-lines" viewBox="0 0 600 560" aria-hidden="true"><defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#cddbeb"/></pattern></defs><rect width="600" height="560" fill="url(#dots)"/><circle cx="310" cy="275" r="210" fill="none" stroke="#cddde9" stroke-dasharray="5 9"/><circle cx="310" cy="275" r="145" fill="none" stroke="#dbe5f1"/><path d="M90 128 280 240 477 100M92 410 280 240 520 400M280 240 360 490" fill="none" stroke="#c1d7e5" stroke-width="2"/></svg>
+<div class="node node-cloud">${icon(topics[0][3],29)}<span>Cloud</span></div><div class="node node-ai">${icon(topics[2][3],25)}<span>AI</span></div><div class="node node-data">${icon(topics[1][3],24)}<span>Data</span></div><div class="node node-security">${icon(topics[5][3],25)}<span>Security</span></div>
+<div class="lesson-window"><div class="window-head"><span class="window-dots"><i></i><i></i><i></i></span><span>your-next-idea.cloud</span><span>↗</span></div><div class="window-content"><span class="lesson-label">A LITTLE THEORY. A LOT OF POSSIBILITY.</span><h3>Let’s keep the<br>internet running<span>.</span></h3><div class="code"><span class="comment">// build for the unexpected</span><br><span class="purple">const</span> curiosity = <span class="teal">true</span>;<br><span class="purple">while</span> (curiosity) {<br>&nbsp; learn(); build(); <span class="teal">grow();</span><br>}</div><div class="server-row"><span>▤</span><span>▤</span><span>▤</span><span>▤</span></div><div class="window-foot"><span class="live-dot"></span> SMALL STEPS. PRACTICAL SKILLS.</div></div></div><div class="floating-note"><span class="spark">✧</span><div>Make it click.<small>Then make it work.</small></div></div><div class="orbit-tag">learn → build → apply</div>
+</div></section>
+<section class="topic-ribbon" aria-label="Explore technology subjects"><div class="ribbon-label">FOLLOW YOUR CURIOSITY</div><div class="ribbon-viewport"><div class="ribbon-track"><div class="ribbon-set">${ribbon}</div><div class="ribbon-set" aria-hidden="true">${ribbon.replaceAll('<a ','<a tabindex="-1" ')}</div></div></div><button id="motion-toggle" class="motion-toggle" aria-label="Pause animations" aria-pressed="false">Ⅱ</button></section>
+<section class="path-section"><div class="section-heading"><div><div class="eyebrow">YOUR NEXT OBSESSION STARTS HERE</div><h2>Six worlds to explore.<br>Find the one that sparks something.</h2></div><p>Start with a free introduction.<br>Follow a path from “what is this?”<br>to “I can use this.”</p></div><div class="path-layout">${topics.map((t,i)=>'<a class="path-tile path-'+i+'" href="#topic/'+i+'" style="--path-color:'+t[2]+'"><div class="path-top"><span class="path-number">0'+(i+1)+'</span><span class="level">Introductory</span></div><div class="path-icon">'+icon(t[3],40)+'</div><h3>'+t[0]+'</h3><p>'+t[1]+'</p><div class="path-outcome">'+outcomes[i]+'</div><span class="path-arrow" aria-hidden="true">↗</span></a>').join('')}</div><div class="section-tail"><span>New to tech? Switching careers? There’s a starting point for you.</span>${link('paths','Find your path','text-button')}</div></section>
+<section class="how-section" id="how-section"><div class="section-heading"><div><div class="eyebrow">LESS PASSIVE WATCHING. MORE “AHA”.</div><h2>Learning that goes<br>somewhere.</h2></div><p>A concept makes sense.<br>A challenge makes it stick.<br>A real problem makes it useful.</p></div><ol class="journey">${[['Choose a path','Follow a subject that interests you or a role you want to explore.'],['Learn the concepts','Build understanding with concise theory and concrete examples.'],['Practise by doing','Test decisions in challenges. Try our first Cloud lab and game.'],['Apply your skills','Use workplace project briefs to turn ideas into portfolio examples.']].map(([h,p],i)=>'<li class="reveal"><span class="step-number">0'+(i+1)+'</span><h3>'+h+'</h3><p>'+p+'</p></li>').join('')}</ol></section>
+<section class="preview-section"><div class="preview-intro"><div class="eyebrow">TAKE A LITTLE TEST DRIVE</div><h2>Less “trust us”.<br>More <span class="gradient-text">try it yourself.</span></h2><p>Can you keep a busy website online after a server fails? Explore this sample lesson before signing in.</p><span class="preview-badge">PUBLIC PREVIEW · NO ACCOUNT NEEDED</span><div class="preview-note">${icon('lab',22)} A safe simulation. No cloud resources or charges.</div></div><div class="sample-panel"><div class="sample-header"><span class="live-dot"></span> CLOUD / RESILIENCE <span class="level">Sample lesson</span></div><div role="tablist" aria-label="Sample lesson"><button role="tab" id="tab-concept" aria-controls="sample-content" aria-selected="true" onclick="sampleTab('concept')">01. Understand</button><button role="tab" id="tab-try" aria-controls="sample-content" aria-selected="false" tabindex="-1" onclick="sampleTab('try')">02. Experiment</button><button role="tab" id="tab-apply" aria-controls="sample-content" aria-selected="false" tabindex="-1" onclick="sampleTab('apply')">03. Apply</button></div><div id="sample-content" role="tabpanel" aria-labelledby="tab-concept" tabindex="0"></div></div></section>
+<section class="benefits"><div class="eyebrow">MAKE YOUR LEARNING COUNT</div><h2>For the work you want to do.</h2><div class="benefit-layout"><article class="benefit-lead"><span>01 / BUILD CONFIDENCE</span><h3>Know why.<br>Learn how.<br><em>Show what you can do.</em></h3><p>Connect the theory to a practical decision, then explain the trade-off.</p></article><div class="benefit-list"><article><span>↗</span><div><h3>Explore a new direction</h3><p>Try an introduction before committing to a technology or career path.</p></div></article><article><span>⌘</span><div><h3>Bring learning into your work</h3><p>Practise capacity planning, API reliability and other decisions engineers make.</p></div></article><article><span>✧</span><div><h3>Give your next interview substance</h3><p>Use the career briefs to build projects and explain your choices.</p></div></article></div></div></section>
+<section class="closing"><div class="closing-art" aria-hidden="true">✳</div><div class="eyebrow">STAY CURIOUS. START SMALL. KEEP BUILDING.</div><h2>Your next “I made that”<br>starts here.</h2><p>Free introductions across six technology areas.<br>Advanced paid labs are planned as the curriculum grows.</p>${link('paths','Find Your Starting Point')}<a class="closing-secondary" href="#career">Explore career projects ↗</a></section>
+<section class="faq"><h2>A few things you might be wondering.</h2><details><summary>Do I need experience to start?</summary><p>Begin with an introductory concept. If you already work in technology, explore a workplace project brief and extend it with your own constraints.</p></details><details><summary>What can I try right now?</summary><p>Each subject has an introduction and a challenge. Cloud also has a simulated capacity lab and a scaling game. More activities are planned.</p></details><details><summary>When do I need an account?</summary><p>The sample lesson is open to everyone. Sign in to enter a learning path and save progress on this device.</p></details></section>`
+}
+let sampleMode='concept'
+function sampleTab(mode){
+ sampleMode=mode
+ document.querySelectorAll('[role="tab"]').forEach(el=>{const active=el.id==='tab-'+mode;el.setAttribute('aria-selected',active);el.tabIndex=active?0:-1})
+ const content=$('#sample-content');content.setAttribute('aria-labelledby','tab-'+mode)
+ if(mode==='concept')content.innerHTML='<div class="sample-index">THE IDEA IN 30 SECONDS</div><h3>Give your website a little breathing room.</h3><p>Each instance serves 100 requests per second. Your website needs to serve 250. Three instances can handle the traffic, but losing one leaves you short.</p><div class="capacity-visual"><span>100</span><b>+</b><span>100</span><b>+</b><span>100</span><b>= 300</b></div><p class="sample-hint">Keep spare capacity so a single failure doesn’t become an outage.</p><button class="text-button" onclick="sampleTab(\'try\')">Try the simulator →</button>'
+ else if(mode==='try'){content.innerHTML='<div class="sample-index">YOUR TURN TO EXPERIMENT</div><h3>How many instances would you choose?</h3><p>Handle 250 requests/sec after one failure. Find the smallest fleet that works.</p><label for="sample-range">Provisioned instances <output id="sample-count">3</output></label><input id="sample-range" type="range" min="1" max="8" value="3"><div id="sample-result" aria-live="polite"></div>';$('#sample-range').oninput=updateSample;updateSample()}
+ else content.innerHTML='<div class="sample-index">TAKE IT INTO THE REAL WORLD</div><h3>Now think like a cloud engineer.</h3><p>You found room for one instance to fail. What happens if a whole zone goes offline?</p><ul><li>Sketch the traffic flow across two zones.</li><li>Explain how much spare capacity you would keep.</li><li>Describe how you would test your design.</li></ul>'+link('topic/0','Explore the Cloud path','text-button')
+}
+function updateSample(){
+ const n=Number($('#sample-range').value);$('#sample-count').textContent=n
+ $('#sample-result').innerHTML='<div class="sample-capacity"><strong>'+((n-1)*100)+'</strong><span>requests/sec available<br>after one failure</span></div><p class="sample-status '+(n>=4?'success':'')+'">'+(n<4?'Not enough room yet. Try adding an instance.':n===4?'That works! Four is the smallest resilient fleet.':'Traffic served. Can you do it with fewer instances?')+'</p>'
+}
+let ribbonPaused=false,wordTimer,revealObserver
+function initLanding(){
+ sampleTab('concept')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const toggle=$('#motion-toggle')
+ const sync=()=>{const paused=ribbonPaused||reduced.matches;$('.topic-ribbon').classList.toggle('paused',paused);$('.learning-scene').classList.toggle('paused',paused);toggle.setAttribute('aria-pressed',paused);toggle.setAttribute('aria-label',paused?'Resume animations':'Pause animations');toggle.textContent=paused?'▷':'Ⅱ'}
+ toggle.onclick=()=>{if(reduced.matches)return;ribbonPaused=!ribbonPaused;sync()}
+ sync()
+ const words=topics.map(t=>t[0]);let index=0
+ clearInterval(wordTimer)
+ wordTimer=setInterval(()=>{if(!reduced.matches&&!ribbonPaused&&!document.hidden&&!$('.topic-ribbon')?.matches(':hover,:focus-within')){const word=$('.rotator>span');if(word){word.textContent=words[(++index)%words.length];word.animate([{opacity:.3,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:250})}}},3500)
+ revealObserver?.disconnect()
+ if('IntersectionObserver'in window){revealObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');revealObserver.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.reveal,.how-section').forEach(el=>revealObserver.observe(el))}
+ const tabs=Array.from(document.querySelectorAll('[role="tab"]'))
+ tabs.forEach((tab,i)=>tab.onkeydown=e=>{let next;if(e.key==='ArrowRight')next=(i+1)%3;if(e.key==='ArrowLeft')next=(i+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next!==undefined){e.preventDefault();tabs[next].click();tabs[next].focus()}})
+}
+function render(){
+ clearInterval(wordTimer);revealObserver?.disconnect()
+ const page=location.hash.slice(1).split('/')[0]||'home'
+ $('#links').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false')
+ $('#tools').innerHTML=learner?link('dashboard','My Learning','btn small'):'<a class="signin" href="#login">Sign In</a>'+link('paths','Start Learning','btn small')
+ document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+page))
+ dialog.close()
+ const privatePage=['dashboard','progress','saved','topic'].includes(page)
+ if(privatePage&&!learner){loginView();return}
+ if(['login','signup'].includes(page)){if(learner){location.hash='dashboard';return}loginView(page==='signup');return}
+ if(page==='dashboard'){const count=topics.filter((_,i)=>done.includes(i)).length;main.innerHTML='<div class="page-heading"><div class="eyebrow">MY LEARNING WORKSPACE</div><h1>Your curiosity. Your progress.</h1><p>Keep exploring and put something new into practice.</p></div><div class="panel"><h2>'+count+' of 6 introductions complete</h2><progress max="6" value="'+count+'"></progress><p>Cloud lab · '+(done.includes('lab')?'Complete':'Ready to explore')+' / Cloud game · '+(done.includes('game')?'Complete':'Ready to play')+'</p><div class="actions">'+link('progress','View progress')+link('saved','Saved paths','text-button')+'<button class="text-button" onclick="window.tcmAuth.logout()">Sign out</button></div></div>'+cards();window.scrollTo(0,0);return}
+ if(['home','how'].includes(page)){main.innerHTML=landing();initLanding();if(page==='how')$('#how-section').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else window.scrollTo(0,0);return}
+ renderLearning()
+}
 const guestComplete=complete,guestBookmark=bookmark
 complete=function(id){if(learner)guestComplete(id)}
 bookmark=function(i,btn){if(!learner){location.hash='login';return}guestBookmark(i,btn)}
+$('#menu-toggle').onclick=()=>{const open=$('#links').classList.toggle('open');$('#menu-toggle').setAttribute('aria-expanded',open)}
+window.addEventListener('scroll',()=>$('header').classList.toggle('scrolled',scrollY>10),{passive:true})
+window.addEventListener('auth-config-ready',()=>{if(['login','signup'].includes(location.hash.slice(1)))render()})
 onhashchange=render
 render()
+
+document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#links').classList.contains('open')){$('#links').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');$('#menu-toggle').focus()}})
