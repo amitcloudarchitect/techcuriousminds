@@ -34,4 +34,4 @@ export function gradeRole(roleId,answers){
 export const cvCriteria=[
  'Target role is stated clearly','Relevant skills are easy to find','Projects describe a concrete problem','Your contribution is distinguishable',
  'Claims have supporting examples','Results use measured evidence where available','Dates and experience descriptions are consistent',
- 'Portfolio links work','Writing and layout are readable','Contact details are appropriate and current']
+ 'Portfolio work is described clearly','Writing is clear and concise','Technical decisions and trade-offs are explained']

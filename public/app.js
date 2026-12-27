@@ -35,7 +35,9 @@ function renderLearning(){
  <div class="filters">${modes.map((s,j)=>`<a class="${mode===j?'active':''}" href="#topic/${i}/${j}">${s}</a>`).join('')}</div>
  <section id="lesson"></section></div><div class="panel"><div class="eyebrow">Planned · Paid advanced lab</div><h3>${t[11]}</h3></div>`
  const lesson=$('#lesson')
- if(mode===0)lesson.innerHTML=`<h3>Key idea</h3><p>${t[5]}</p>${link('topic/'+i+'/3','Try the challenge')}`
+ if(mode===0){lesson.innerHTML=`<h3>Key idea</h3><p>${t[5]}</p><button class="btn" id="finish-concept">Mark concept complete &amp; practise</button>`
+ $('#finish-concept').onclick=()=>{complete(['cloud','data','ai','microservices','quantum','cybersecurity'][i]+'.theory');location.hash='topic/'+i+'/3'}
+ }
  else if(mode===3)lesson.innerHTML=`<h3>${t[6]}</h3>${t[7].map((s,j)=>`<button class="option" onclick="answer(${i},${j})">${s}</button>`).join('')}<div aria-live="polite" id="feedback"></div>`
  else if(mode===4)lesson.innerHTML=`<h3>Portfolio task · ${t[4]}</h3><p>${t[10]}</p><p>Interview follow-up — What trade-off did you make, and how would you test your decision?</p>`
  else if(i===0&&mode===1){
@@ -51,7 +53,7 @@ function renderLearning(){
  main.innerHTML='<h1>Practice</h1><p>Choose an activity to get started.</p>'+modes.slice(1).map((s,j)=>`<div class="panel"><h3>${s}</h3><p>${['Adjust capacity during an outage.','Handle three traffic spikes with the smallest fleet.','Test a decision and get instant feedback.','Build a portfolio project from a workplace brief.'][j]}</p><div class="filters">${topics.slice(0,j<2?1:6).map((u,k)=>`<a href="#topic/${k}/${j+1}">${u[0]} →</a>`).join('')}</div></div>`).join('')
  }else if(page==='career'){
  main.innerHTML=`<h1>Career hub</h1><div class="panel"><h3>Choose your starting point</h3><p><b>New to tech?</b> Start with theory and test one idea in a challenge.</p><p><b>Switching roles?</b> Pick a target role below and build a portfolio example.</p><p><b>Experienced engineer?</b> Extend the brief with failure cases, costs and a design review.</p></div><div class="grid">${topics.map((u,k)=>`<article class="card"><h3>${u[4]}</h3><p>${u[10]}</p>${link('topic/'+k+'/4','Open brief','blue tag')}</article>`).join('')}</div>`
- }else if(page==='progress')main.innerHTML=`<h1>My progress</h1><div class="panel"><h3>${count} of 6 introductions complete</h3><progress value="${count}" max="6"></progress><p>Pass a path’s challenge to complete its introduction.</p><p>Cloud lab · ${done.includes('lab')?'Completed':'Pending'} &nbsp; / &nbsp; Cloud game · ${done.includes('game')?'Completed':'Pending'}</p></div>${cards()}`
+ }else if(page==='progress')main.innerHTML=`<h1>My progress</h1><a class="text-button" href="#dashboard">View my learning score →</a><div class="panel"><h3>${count} of 6 introductions complete</h3><progress value="${count}" max="6"></progress><p>Pass a path’s challenge to complete its introduction.</p><p>Cloud lab · ${done.includes('lab')?'Completed':'Pending'} &nbsp; / &nbsp; Cloud game · ${done.includes('game')?'Completed':'Pending'}</p></div>${cards()}`
  else if(page==='saved')main.innerHTML='<h1 class="heading">Saved paths</h1>'+(saved.length?cards(saved):'<p>Use the bookmark on a path to save it here.</p><br>'+link('paths','Explore paths'))
  else if(page==='paths')main.innerHTML='<div class="row"><h1>Learning paths</h1><button class="text-button" onclick="search()">'+icon('search',18)+' Search</button></div><p>Start with a free introduction. Choose a challenge or a workplace project when you’re ready.</p><br>'+cards()
  else {main.innerHTML=landing();initLanding()}

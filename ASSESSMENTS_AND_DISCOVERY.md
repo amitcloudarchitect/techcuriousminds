@@ -8,11 +8,19 @@ A short role knowledge check uses three registered questions from the relevant t
 
 Practice attempts remain on the browser until account saving is requested. Saved account results are graded again on the backend and stored under the verified learner. Both AI planning and labelled catalogue starters consider this evidence separately from confidence and completion records. Browser practice is explicitly labelled unverified. Eighteen role-check content IDs are registered in the catalogue; a starter includes only the check for the selected role.
 
-The CV feature is a ten-point self-review checklist. It is not an uploaded-CV parser, ATS score or automated employment screening system.
+## AI CV review
+
+A signed-in learner chooses a target role and consents to a single review of pasted CV text and an optional job description. POST /api/talent/cv verifies the Firebase token and calls Gemini directly from the backend. It requires GEMINI_MODEL and GEMINI_API_KEY. The review works independently of Firestore. Use a secret reference for the API key. Limit provider usage through the project’s quota settings.
+
+The app does not persist CV input or generated feedback. Google Gemini processes the submitted text. Remove identifying and sensitive information before submitting. Common email and telephone patterns are masked on the server, but masking is incomplete. Generated claims are suggestions for the learner, never recruiter evidence. The server validates all ten findings, rejects duplicate criteria and requires cited excerpts to occur in the submitted text. This does not verify factual claims or predict ATS results.
+
+## Workspace scoring
+
+The signed-in overview counts unique required activity IDs in the active plan. Without an accessible active plan, it labels a separate browser-based foundations score using the non-role catalogue. Scope changes can change the denominator. A saved role assessment contributes its correct-answer fraction. Other activities use completion markers, including self-reported project drafts. A plan record takes precedence over a local marker. The score sums each fraction multiplied by its catalogue minutes, divides by total required minutes and scales to 100. Partial totals are capped at 99. CV suggestions, profile data and reported hours contribute nothing. This private progress indicator is never published in employer discovery.
 
 ## Honest homepage and market information
 
-Homepage figures are derived from implemented features: 18 role profiles, 6 technology areas, 18 foundation questions and 10 CV checklist criteria. No placement rates, learner totals, employer partnerships or completion-to-job timelines have been invented.
+The catalogue includes 18 role profiles, six technology areas and 18 foundation questions. No placement rates, learner totals, employer partnerships or completion-to-job timelines have been invented.
 
 The 2027 research view provides illustrative role-to-company-type mappings for global enterprises, product companies, IT services, mid-market teams and start-ups. These are editorial planning examples, not company rankings or hiring forecasts. Official career pages are linked for Microsoft, Amazon, Google and Infosys, with a link-check date of 2026-12-27.
 
@@ -44,6 +52,6 @@ Contact requests are limited to five per hour per requester, with one request re
 
 ## Tests
 
-npm test covers role scoring, registered content IDs, publication consent, assessment privacy, contact authorization, email release/withdrawal, CV account isolation and feed source failures, alongside the existing planning tests.
+npm test covers role scoring, registered content IDs, publication consent, assessment privacy, contact authorization, email release/withdrawal, CV consent and response validation and feed source failures, alongside the existing planning tests.
 
-tests/aspire-ui.py covers the guided flow, role practice-to-plan mapping, score/progress bars, CV persistence, market filters, source links, default non-publication and responsive pages. Browser account APIs use fixtures. Real Firestore persistence, live Google consent and Gemini generation still require configured credentials.
+tests/aspire-ui.py covers the guided flow, role practice-to-plan mapping, score/progress bars, CV review and retry, market filters, source links, default non-publication and responsive pages. Browser account APIs use fixtures. Real Firestore persistence, live Google consent and Gemini generation still require configured credentials.

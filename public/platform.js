@@ -46,20 +46,20 @@ function pAreaCards(){return '<div class="area-directory">'+topics.map((t,i)=>'<
 function pCourse(i){const t=topics[i];return '<article class="catalog-card">'+pTag('Representative sample journey')+'<h3>'+t[0]+' foundations in practice</h3><p>'+t[5]+'</p><dl class="course-facts"><div><dt>Level</dt><dd>Beginner</dd></div><div><dt>Effort</dt><dd>30–60 min estimate</dd></div><div><dt>Prerequisites</dt><dd>Interest in '+t[0].toLowerCase()+'</dd></div></dl><p><strong>Skills</strong> · '+outcomes[i]+'.</p>'+pLink('course/'+i,'View course journey')+'</article>'}
 function pArea(i){
  const t=topics[i];if(!t)return pEmpty('Area not found','Choose one of the six technology areas.','paths','Explore learning paths')
- return pHeading('TECHNOLOGY AREA / '+t[0].toUpperCase(),t[1],outcomes[i]+'. Explore a roadmap from first concepts to practical decisions.')+
- '<div class="area-hero" style="--path-color:'+t[2]+'"><div class="path-icon">'+icon(t[3],52)+'</div><div><h2>Build toward '+t[4].toLowerCase()+' work.</h2><p>Explore the foundation now. Intermediate and advanced roadmap stages describe the planned curriculum.</p>'+pLink('course/'+i,'Open the sample journey','btn')+'</div></div>'+
- '<section><h2 class="section-title">Your learning roadmap</h2><div class="roadmap">'+[['Beginner','Concepts, a decision challenge and a small project brief.','Available introduction'],['Intermediate',t[11]+'.','Planned curriculum'],['Advanced','Design reviews, operational trade-offs and extended portfolio projects.','Planned curriculum']].map(([h,d,s],j)=>'<article><span class="step-number">0'+(j+1)+'</span>'+pTag(s)+'<h3>'+h+'</h3><p>'+d+'</p></article>').join('')+'</div></section>'+
- '<section class="platform-two"><div><h2 class="section-title">Learn through different modes</h2><div class="mode-list">'+[['Theory','Build the concept','topic/'+i+'/0'],['Hands-on labs','Experiment in a guided environment',i===0?'preview':'planned/labs'],['Games & quizzes','Test an idea and get feedback',i===0?'topic/0/2':'topic/'+i+'/3'],['Challenges','Explain a decision','topic/'+i+'/3'],['Real-world problems','Apply the idea to work','project/'+i],['Guided projects','Build portfolio evidence','project/'+i],['Assessments','Check one introductory concept','topic/'+i+'/3']].map(([h,d,r])=>'<a href="#'+r+'"><strong>'+h+'</strong><span>'+d+'</span><span aria-hidden="true">↗</span></a>').join('')+'</div></div>'+pCourse(i)+'</section>'+
- '<div class="section-tail">'+pLink('events/topic/'+i,'Related demonstration events')+pLink('role/'+i,'Explore the '+t[4]+' roadmap')+'</div>'
+ return pHeading('LEARNING PATH · '+t[0].toUpperCase(),t[1],outcomes[i]+'.')+
+ `<section class="area-hero" style="--path-color:${t[2]}"><div class="path-icon">${icon(t[3],52)}</div><div><h2>${lessonNames[i]}</h2><p>Start with one concept and finish with a project brief for a ${t[4].toLowerCase()}.</p>${pLink('course/'+i,'Open the introduction','btn')}</div></section>
+ <details class="panel"><summary>More practice and career resources</summary><div class="career-steps">${i===0?pLink('preview','Capacity simulator')+pLink('topic/0/2','Scaling game'):i===2?pLink('ai-workshop','AI decision workshop'):pLink('topic/'+i+'/3','Decision challenge')}${pLink('role/'+i,'Explore the role')}${pLink('events/topic/'+i,'Sample events')}</div></details>
+ <details class="panel"><summary>Planned topics</summary><p>${t[11]}. Advanced design reviews and extended portfolio projects are planned.</p>${pLink('planned/labs','Lab availability')}</details>`
 }
 function pCourseDetail(i){
  const t=topics[i];if(!t)return pEmpty('Course not found','Explore a current introductory sample.','paths')
- return pHeading('SAMPLE COURSE JOURNEY',t[0]+' foundations in practice','A representative introduction connecting theory, practice and a workplace project.')+
- '<div class="platform-two"><section class="panel"><h2>What you’ll work toward</h2><p>'+outcomes[i]+'.</p><dl class="course-facts"><div><dt>Level</dt><dd>Beginner</dd></div><div><dt>Estimated effort</dt><dd>30–60 minutes</dd></div><div><dt>Prerequisites</dt><dd>No prior '+t[0]+' expertise</dd></div></dl><p>Estimates cover this sample journey. They do not represent a complete qualification or job-readiness assessment.</p>'+pLink('topic/'+i,'Start the introduction','btn')+'<button class="text-button" onclick="pSavePath('+i+')">'+(saved.includes(i)?'Remove saved path':'Save this path')+'</button>'+'</section><section class="panel"><h2>Evidence you can build</h2><p>'+t[10]+'</p>'+pLink('project/'+i,'Open the project brief')+'</section></div>'+
- '<ol class="course-journey">'+[['Understand',t[5],'topic/'+i+'/0'],['Practise','Try a relevant scenario or outline an experiment.',i===0?'preview':'topic/'+i+'/3'],['Play','Make a choice and get explanatory feedback.',i===0?'topic/0/2':'topic/'+i+'/3'],['Solve',t[6],'topic/'+i+'/3'],['Build',t[10],'project/'+i],['Demonstrate','Explain the assumptions, evidence and trade-offs.','project/'+i]].map(([h,p,r],j)=>'<li><span class="step-number">0'+(j+1)+'</span><div><h3>'+h+'</h3><p>'+p+'</p>'+pLink(r,'Open activity')+'</div></li>').join('')+'</ol>'
+ const steps=[['Learn',lessonNames[i],'topic/'+i+'/0'],['Practise','Test your decision and see the reasoning.','topic/'+i+'/3'],['Apply',t[10],'project/'+i]]
+ return pHeading('BEGINNER · 30–60 MINUTES',t[0]+' foundations',outcomes[i]+'. No prior experience required.')+
+ `<ol class="course-journey">${steps.map(([label,text,route],j)=>`<li><span class="step-number">0${j+1}</span><div><h2>${label}</h2><p>${text}</p>${pLink(route,['Start lesson','Try challenge','View project'][j],j?'text-button':'btn')}</div></li>`).join('')}</ol>
+ <div class="career-steps"><button class="text-button" onclick="pSavePath(${i})">${saved.includes(i)?'Remove saved path':'Save this path'}</button>${pLink('area/'+i,'More about '+t[0])}</div>`
 }
 function pPractice(){
- main.innerHTML=pHeading('PRACTICE & PLAY','Make the idea work.','Try a sample, troubleshoot a scenario or develop a practical project. All effort estimates are illustrative.')+
+ main.innerHTML=pHeading('PRACTICE & PLAY','Choose a practice activity','Filter by topic or time, then choose a simulation, game or workplace scenario.')+
  '<div class="catalog-filters">'+pTopicSelect()+pSelect('filter-level','Difficulty',['Beginner','Intermediate','Advanced'])+pSelect('filter-type','Activity type',tcmCatalog.activityTypes)+pSelect('filter-duration','Duration',['Up to 10 minutes','11–30 minutes'])+'</div><p id="catalog-count" class="filter-count" role="status"></p><div id="practice-results" class="catalog-grid"></div>'
  const update=()=>{const topic=$('#filter-topic').value,level=$('#filter-level').value,type=$('#filter-type').value,duration=$('#filter-duration').value
  const list=tcmCatalog.practices.filter(a=>(!topic||topics[a.topic][0]===topic)&&(!level||a.level===level)&&(!type||a.type===type)&&(!duration||(duration==='Up to 10 minutes'?a.duration<=10:a.duration>10)))
@@ -79,7 +79,7 @@ function pProjects(){return pHeading('REAL-WORLD PROJECTS','Build something you 
 function pQuiz(){
  main.innerHTML=pHeading('PUBLIC SAMPLE QUIZ','Choose a resilient fleet.','No account is needed for this demonstration. It does not record course completion.')+'<section class="panel quiz-panel"><h2>A website serves 250 requests/sec.</h2><p>Each instance handles 100 requests/sec. What is the smallest fleet that can still serve every request after one instance fails?</p>'+['3 instances','4 instances','5 instances'].map((s,i)=>'<button class="option" onclick="pQuizAnswer('+i+')">'+s+'</button>').join('')+'<div id="quiz-feedback" role="status"></div></section>'
 }
-function pQuizAnswer(i){$('#quiz-feedback').innerHTML=i===1?'<div class="completion"><span aria-hidden="true">✧</span><h3>Good reasoning.</h3><p>Three healthy instances handle 250 requests/sec. One spare brings the fleet to four.</p>'+pLink('project/0','Apply the idea')+'</div>':'<p>Work out how many healthy instances you need, then add one spare. You can try again.</p>'}
+function pQuizAnswer(i){if(i===1&&learner)complete('cloud.quiz');$('#quiz-feedback').innerHTML=i===1?'<div class="completion"><span aria-hidden="true">✧</span><h3>Good reasoning.</h3><p>Three healthy instances handle 250 requests/sec. One spare brings the fleet to four.</p>'+pLink('project/0','Apply the idea')+'</div>':'<p>Work out how many healthy instances you need, then add one spare. You can try again.</p>'}
 function pOnboarding(preset){
  const profile=pState().profile
  main.innerHTML=pHeading('FIND YOUR STARTING POINT','A path that fits your direction.','Choose your goal and experience. Your recommendation is a simple starting suggestion, not a formal skills assessment.')+
@@ -148,8 +148,9 @@ const pCareerSections=[
  ['showcase','Project showcase','A public, permission-based portfolio gallery is planned.'],
  ['jobs','Job opportunities','Verified job feeds and filtering are planned. No vacancies are listed yet.']]
 function pCareer(){
- return '<div class="career-intro-link">'+pLink('goal','Build My Career Goal &amp; Learning Plan','btn')+'</div>'+pHeading('CAREER HUB','Give your next step a direction.','Explore role roadmaps, practise decisions and build work you can discuss. Learning supports preparation without guaranteeing employment.')+
- '<h2 class="section-title">Role-based roadmaps</h2><div class="catalog-grid">'+topics.map((t,i)=>'<article class="catalog-card">'+pTag(t[0])+'<h3>'+t[4]+'</h3><p>'+outcomes[i]+'.</p>'+pLink('role/'+i,'Explore role roadmap')+'</article>').join('')+'</div><h2 class="section-title">Tools for your next move</h2><div class="mode-list">'+pCareerSections.map(([id,h,p])=>'<a href="#career/'+id+'"><strong>'+h+'</strong><span>'+p+'</span><span aria-hidden="true">↗</span></a>').join('')+'</div>'
+ return pHeading('CAREER HUB','Plan your next move','Choose a goal, check your skills or get feedback on your CV.')+
+ '<div class="career-steps">'+pLink('goal','Build my plan','btn')+pLink('self-assessment/cloud-engineer','Check my skills')+pLink('cv-review','AI CV review')+'</div>'+
+ '<details class="panel"><summary>Explore role roadmaps</summary><div class="mode-list">'+topics.map((t,i)=>'<a href="#role/'+i+'"><strong>'+t[4]+'</strong><span>'+outcomes[i]+' ↗</span></a>').join('')+'</div></details><details class="panel"><summary>Interview, portfolio and certification tools</summary><div class="mode-list">'+pCareerSections.map(([id,h,p])=>'<a href="#career/'+id+'"><strong>'+h+'</strong><span>'+p+'</span></a>').join('')+'</div></details>'
 }
 function pCareerDetail(id){
  const item=pCareerSections.find(x=>x[0]===id);if(!item)return pCareer()
@@ -157,7 +158,7 @@ function pCareerDetail(id){
  if(id==='switch')body='<p>Choose your goal, experience, interests and target role. Use the recommendation as a starting point, then review the role roadmap.</p>'+pLink('onboarding/switch','Create a starting plan','btn')
  else if(id==='gaps')body='<p>Choose the statement that best describes your current confidence. This is a learning suggestion, not a validated skills assessment.</p><div class="gap-options">'+[['I am meeting these concepts for the first time.','Start with an introductory concept and one worked example.','paths'],['I understand the concepts but need practical experience.','Try the public Cloud simulator and explain your choices.','preview'],['I can implement solutions but want to explain trade-offs better.','Develop a workplace brief and document your decision.','projects']].map(([q,a,r])=>'<details><summary>'+q+'</summary><p>'+a+'</p>'+pLink(r,'Explore this next step')+'</details>').join('')+'</div>'
  else if(id==='interviews')body='<p>Use this sample interview prompt before reviewing the discussion points.</p><h3>A payment request times out. How should a client retry safely?</h3><textarea id="interview-answer" rows="5" aria-label="Your interview practice answer" placeholder="Write your reasoning here. It stays in this page and is not submitted."></textarea><details><summary>Review sample discussion points</summary><p>Reuse the idempotency key and the same payload. Explain lost responses, duplicate requests and how the service records an outcome. Describe what you would test. No automatic grading is performed.</p></details>'+pLink('project/3','Develop the related project')
- else if(id==='resume')body='<ol><li>State the workplace problem and constraints.</li><li>Explain the approach you chose and your contribution.</li><li>Include evidence from a test, diagram or worked example.</li><li>Describe the result accurately. Use measured results only.</li></ol><p>Example structure: “Designed [solution] for [problem], validated using [test or evidence], with [documented trade-off].”</p>'+pLink('projects','Choose a project brief')
+ else if(id==='resume')body=pLink('cv-review','Get AI feedback','btn')+'<ol><li>State the workplace problem and constraints.</li><li>Explain the approach you chose and your contribution.</li><li>Include evidence from a test, diagram or worked example.</li><li>Describe the result accurately. Use measured results only.</li></ol><p>Example structure: “Designed [solution] for [problem], validated using [test or evidence], with [documented trade-off].”</p>'+pLink('projects','Choose a project brief')
  else body=pEmpty(id==='jobs'?'No verified opportunities yet':id==='showcase'?'The showcase is taking shape':'Study resources are planned',item[2]+(id==='certifications'?' Platform completion badges are not accredited certifications.':''),'projects','Build portfolio evidence')
  return pHeading('CAREER TOOL',item[1],item[2])+'<section class="panel">'+body+'</section>'
 }
@@ -226,18 +227,72 @@ function pHomeEnhance(){
 }
 function pExplore(){return pHeading('EXPLORE TECHCURIOUSMINDS','Find the part that fits your next step.','Technology learning, practical experience, career development and opportunity discovery in one place.')+
  '<div class="explore-grid">'+[['paths','Learn','Six technology areas with sample journeys and structured roadmaps.'],['practice','Practice & Play','Labs, quizzes, troubleshooting and architecture scenarios.'],['challenges','Challenges & Hackathons','Sample competition briefs, rules and planned team participation.'],['events','Events','A directory foundation for webinars, workshops, conferences and meetups.'],['career','Career Hub','Role roadmaps, interview practice and portfolio guidance.'],['community','Community','Planned discussions, study groups, mentoring and collaboration.']].map(([r,h,d])=>'<a href="#'+r+'"><h2>'+h+'</h2><p>'+d+'</p><span aria-hidden="true">↗</span></a>').join('')+'</div>'+pLink('onboarding','Find my starting point','btn')}
+// Only required activities contribute. Catalogue effort supplies fixed weights.
+function learningScore(catalog,state,markers,portfolio){
+ const active=state?.active
+ const ids=active?[...new Set(active.plan.phases.flatMap(p=>p.activities.map(a=>a.contentId)))]:catalog.filter(a=>a.type!=='assessment').map(a=>a.id)
+ const groups={theory:'Courses & training',challenge:'Challenges',quiz:'Knowledge checks',assessment:'Knowledge checks',lab:'Practical labs',game:'Games',project:'Projects'}
+ const rows=ids.map(id=>{
+  const a=catalog.find(x=>x.id===id)
+  if(!a||!(a.minutes>0))throw Error('Incomplete catalogue')
+  const record=state?.progress?.[id]
+  const local=a.type==='project'?portfolio.includes(a.area):a.type==='challenge'&&id!=='ai.policy-workshop'?markers.includes(a.area):markers.includes(id)||(['lab','game'].includes(a.type)&&markers.includes(a.type))
+  let fraction=record?Number(record.status==='complete'):Number(local)
+  let note=record?'Plan record':local?(a.type==='project'?'Draft reported':'On this device'):'To do'
+  if(a.type==='assessment'){
+   const result=state.roleAssessments?.[a.roleId||a.route.split('/')[1]]
+   fraction=result?.total?Math.min(1,Math.max(0,result.correct/result.total)):0
+   note=result?.total?result.correct+' / '+result.total+' correct':'Save a role check'
+  }
+  return {...a,route:id==='cloud.lab'?'topic/0/1':a.route,group:groups[a.type]||'Other training',fraction,note}
+ })
+ const weight=rows.reduce((sum,r)=>sum+r.minutes,0)
+ if(!weight)throw Error('No activities')
+ const points=rows.reduce((sum,r)=>sum+r.minutes*r.fraction,0)
+ return {rows,weight,score:points===weight?100:Math.min(99,Math.round(100*points/weight))}
+}
+async function workspaceScore(host){
+ const uid=learner.uid
+ try{
+  const [{catalog},state]=await Promise.all([cApi('catalog'),cApi('state').catch(()=>null)])
+  if(learner?.uid!==uid||!host.isConnected)return
+  const {rows,weight,score}=learningScore(catalog,state,done,pState().portfolio)
+  const next=rows.find(r=>!r.fraction)||rows.find(r=>r.fraction<1)
+  const breakdown=[...new Set(rows.map(r=>r.group))].map(group=>{
+   const items=rows.filter(r=>r.group===group)
+   const total=items.reduce((s,a)=>s+a.minutes,0),earned=items.reduce((s,a)=>s+a.minutes*a.fraction,0)
+   return `<details><summary>${px(group)} <span>${(100*earned/weight).toFixed(1)} / ${(100*total/weight).toFixed(1)} pts</span><progress aria-label="${px(group)}" value="${earned}" max="${total}"></progress></summary>${items.map(a=>`<a class="score-task" href="#${a.route}"><strong>${px(a.title)}</strong><span>${a.note} · ${(100*a.minutes/weight).toFixed(1)} pts possible</span></a>`).join('')}</details>`
+  }).join('')
+  const scope=state?.active?'Active learning plan':state?'Foundations · all six paths':'Foundations · account plan unavailable'
+  host.innerHTML=`<div class="score-top"><div class="score-ring" style="--earned:${score}%" role="img" aria-label="Learning score ${score} out of 100"><strong>${score}<small>/100</small></strong></div>
+  <div><div class="eyebrow">LEARNING SCORE · ${scope}</div><h2>${next?'Next · '+px(next.title):'All required activities complete'}</h2>
+  <p>${rows.filter(a=>a.fraction===1).length} of ${rows.length} activities at full credit</p>
+  ${next?pLink(next.route,next.type==='assessment'?'Take the role check':'Continue learning','btn'):pLink('goal','Choose your next goal','btn')}</div></div>
+  <div class="score-body"><h2>Where your points come from</h2>
+  <p>${state?.active?'Your plan records take priority over this browser’s activity. Save activity updates in My Growth Dashboard.':'Using this account’s activity on this browser across the introductory catalogue.'} This measures learning progress, not job readiness.</p>
+  ${breakdown}
+  <details><summary>How scoring works</summary><p>Each activity’s share of 100 is based on its estimated minutes. Finishing it earns that share once. A saved role check earns the fraction answered correctly. Plan completions and project drafts can be self-reported. CV feedback and time spent do not earn points. Totals are rounded after adding the activities. Only full credit earns 100.</p></details>
+  ${state?'':'<button class="text-button" id="reload-account">Retry account sync</button>'}</div>`
+  const retry=host.querySelector('#reload-account')
+  if(retry)retry.onclick=()=>{retry.disabled=true;retry.textContent='Checking…';workspaceScore(host)}
+ }catch{
+  if(!host.isConnected)return
+  host.innerHTML='<p>Learning score unavailable. Your progress has not changed.</p><button class="text-button">Retry</button>'
+  host.querySelector('button').onclick=()=>workspaceScore(host)
+ }
+}
 function pDashboard(){
- const d=pState(),count=topics.filter((_,i)=>done.includes(i)).length,next=topics.findIndex((_,i)=>!done.includes(i)),i=next<0?0:next
- const goal=tcmCatalog.goals.find(g=>g[0]===d.profile.goal)
- const events=tcmCatalog.events.filter(e=>d.events.includes(e.id))
- main.innerHTML='<div class="learner-shell"><aside class="learner-sidebar"><div class="eyebrow">MY LEARNING AREA</div><a href="#dashboard" class="active">Overview</a><a href="#growth">My Growth Dashboard</a><a href="#goal">Career Goal &amp; Plan</a><a href="#paths">My learning paths</a><a href="#progress">Skills & progress</a><a href="#saved">Saved paths</a><a href="#projects">Labs & projects</a><a href="#events">Saved event directory</a><a href="#career">Career tools</a><a href="#community">Community</a><button class="text-button" onclick="window.tcmAuth.logout()">Sign out</button><p>Personal activity stays on this browser, scoped to your signed-in user ID.</p></aside><div class="learner-content">'+pHeading('YOUR NEXT USEFUL STEP','Keep your curiosity moving.','Your actual local activity appears below. Sample roadmaps and opportunities are labelled.')+
- '<section class="dashboard-next"><div><div class="eyebrow">CONTINUE LEARNING</div><h2>'+topics[i][0]+' foundations in practice</h2><p>'+outcomes[i]+'.</p>'+pLink('topic/'+i,'Open my next lesson','btn')+'</div><div class="dashboard-count"><strong>'+count+'<small>/6</small></strong><span>Introductions complete</span></div></section>'+
- '<section class="panel"><div class="row"><h2>My goals & interests</h2>'+pLink('onboarding','Update preferences')+'</div><p>'+(goal?px(goal[1]):'Choose a goal to give your next step a direction.')+'</p><div class="tag-row">'+(d.profile.interests?.length?d.profile.interests.filter(v=>topics[v]).map(v=>pTag(topics[v][0])).join(''):pTag('No interests selected'))+'</div></section>'+
- '<section class="platform-two"><article class="panel"><h2>Skills roadmap</h2><p>'+count+' introductions completed. Each introduction is marked complete after its challenge.</p><progress value="'+count+'" max="6"></progress>'+pLink('progress','Open my progress')+'<p class="storage-note">Sample roadmap · introductions → practical decisions → portfolio evidence. This is not a validated skills score.</p></article><article class="panel"><h2>Recommended next activity</h2><p>'+(done.includes('lab')?'Try a workplace project and explain your capacity assumptions.':'Explore the Cloud capacity simulator, then try the authenticated challenge.')+'</p>'+pLink(done.includes('lab')?'project/0':'preview',done.includes('lab')?'Open a project brief':'Open the simulator')+'</article></section>'+
- '<section class="panel"><h2>My learning paths</h2><div class="mode-list">'+topics.map((t,j)=>'<a href="#area/'+j+'"><strong>'+t[0]+'</strong><span>'+(done.includes(j)?'Introduction complete':saved.includes(j)?'Saved path':'Ready to explore')+'</span><span>↗</span></a>').join('')+'</div></section>'+
- '<section class="platform-two"><article class="panel"><h2>Labs & portfolio</h2><p>Cloud lab · '+(done.includes('lab')?'Complete':'Not yet complete')+'</p><p>'+d.portfolio.length+' project checklists marked drafted on this device.</p>'+pLink('projects','Build portfolio evidence')+'</article><article class="panel"><h2>A challenge for this week</h2>'+pTag('Sample recommendation')+'<h3>Keep a service running</h3><p>Document a capacity assumption and explain one failure case.</p>'+pLink('challenge/resilience','Read the brief')+'</article></section>'+
- '<section class="panel"><h2>Badges & activity history</h2><p>Local completion markers are not accredited certifications.</p>'+(done.length?'<ul>'+done.map(v=>Number.isInteger(v)&&topics[v]?'<li>'+topics[v][0]+' introduction complete</li>':v==='lab'?'<li>Cloud capacity lab complete</li>':v==='game'?'<li>Cloud scaling game complete</li>':'').join('')+'</ul>':'<p>No activity recorded yet. Complete an introduction to create your first marker.</p>')+'</section>'+
- '<section class="platform-two"><article class="panel"><h2>Saved events</h2>'+(events.length?'<ul>'+events.map(e=>'<li>'+pLink('event/'+e.id,e.title)+'<small>Undated demonstration listing</small></li>').join('')+'</ul>':'<p>No sample events saved yet.</p>')+'<h3>Upcoming registrations</h3><p>There are no platform registrations. Saving a sample event is not a booking.</p>'+pLink('events','Explore events')+'</article><article class="panel"><h2>Community activity</h2><p>No community activity exists yet. Discussions, study groups and mentorship are planned.</p>'+pLink('community','See what’s planned')+'</article></section></div></div>'
+ const d=pState(),events=tcmCatalog.events.filter(e=>d.events.includes(e.id))
+ main.innerHTML=`<div class="learner-shell"><aside class="learner-sidebar"><div class="eyebrow">MY LEARNING AREA</div>
+ <a href="#dashboard" class="active">Overview</a><a href="#growth">My Growth Dashboard</a><a href="#goal">Career goal & plan</a><a href="#paths">Learning paths</a><a href="#progress">Skills & progress</a><a href="#saved">Saved paths</a><a href="#projects">Projects</a><a href="#cv-review">AI CV review</a><a href="#career">Career Hub</a>
+ <button class="text-button" onclick="window.tcmAuth.logout()">Sign out</button></aside>
+ <div class="learner-content workspace"><h1>My learning workspace</h1>
+ <section id="learning-score" aria-live="polite">Calculating your learning score…</section>
+ <section class="panel"><h2>My learning paths</h2><p>${topics.filter((_,i)=>done.includes(i)).length} of 6 introductions complete on this device</p>
+ <div class="mode-list">${topics.map((t,i)=>`<a href="#area/${i}"><strong>${t[0]}</strong><span>${done.includes(i)?'Introduction complete':saved.includes(i)?'Saved':'Explore'} ↗</span></a>`).join('')}</div></section>
+ <details class="panel"><summary>Saved events</summary>${events.length?events.map(e=>pLink('event/'+e.id,e.title)).join(''):'<p>No sample events saved yet.</p>'}${pLink('events','Browse events')}</details>
+ </div></div>`
+ workspaceScore($('#learning-score'))
 }
 function platformSearch(){
  dialog.innerHTML='<div class="row"><h2>Find your next step</h2><button aria-label="Close search" onclick="dialog.close()">✕</button></div><label for="global-query">Search the platform</label><input id="global-query" type="search" placeholder="Try cloud, workshop, interview or study groups"><div id="global-results" class="search-results"></div>'
@@ -265,7 +320,7 @@ function platformRender(page,parts){
  else if(page==='community')main.innerHTML=pCommunity(id)
  else if(page==='planned')main.innerHTML=pPlanned(id)
  else if(page==='dashboard'){pDashboard()}
- else if(page==='paths')main.innerHTML=pHeading('LEARNING PATHS','Six technology areas. Many possible directions.','Explore the overview and roadmap for each area, then choose a representative introductory journey.')+pAreaCards()
+ else if(page==='paths')main.innerHTML=pHeading('LEARNING PATHS','Choose a technology','Open a path to learn the fundamentals, try a challenge and find a project.')+pAreaCards()
  else if(page==='preview'){main.innerHTML='<div class="preview-page">'+pHeading('PUBLIC LEARNING PREVIEW','Explore a Cloud concept.','Try theory, a capacity simulator and an application prompt. Your actions here are not recorded as course completion.')+'<div class="sample-panel"><div class="sample-header">CLOUD / RESILIENCE '+pTag('Public sample')+'</div><div role="tablist" aria-label="Sample lesson">'+[['concept','01. Understand'],['try','02. Experiment'],['apply','03. Apply']].map(([id,label])=>'<button role="tab" id="tab-'+id+'" aria-controls="sample-content" aria-selected="'+(id==='concept')+'" tabindex="'+(id==='concept'?0:-1)+'" onclick="sampleTab(\''+id+'\')">'+label+'</button>').join('')+'</div><div id="sample-content" role="tabpanel" aria-labelledby="tab-concept" tabindex="0"></div></div></div>';sampleTab('concept');pPreviewKeyboard()}
  else return false
  main.classList.add('platform-page');window.scrollTo(0,0);return true

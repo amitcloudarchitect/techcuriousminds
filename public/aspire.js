@@ -2,7 +2,7 @@ let tData=null,tAttempt=null,tResult=null,tEpoch=0
 async function tApi(path,method='GET',body,privateRoute=false){
  const uid=learner?.uid,headers={'Content-Type':'application/json'}
  if(privateRoute){if(!uid||!window.tcmAuth?.token)throw Error('Sign in to use account features.');headers.Authorization='Bearer '+await window.tcmAuth.token()}
- const r=await fetch('/api/talent/'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(20000)}),d=await r.json()
+ const r=await fetch('/api/talent/'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(path==='cv'?70000:20000)}),d=await r.json()
  if(privateRoute&&uid!==learner?.uid)throw Error('The signed-in account changed. Reload this page.')
  if(!r.ok)throw Error(d.error||'This service is unavailable.')
  return d
@@ -80,7 +80,7 @@ cDrawGrowth=function(s,sample){
  oldGrowth(s,sample)
  const container=$('#career-root .learner-content');if(!container)return
  const results=Object.values(s.roleAssessments||{})
- container.insertAdjacentHTML('beforeend','<section class="panel"><h2>Role self-assessment scores</h2><p>Scores reflect only the questions answered. They are not a job-readiness measure.</p>'+results.map(r=>'<div class="role-score"><strong>'+cEscape(tData?.roles.find(role=>role.id===r.roleId)?.name||r.roleId)+'</strong><span>'+r.correct+' / '+r.total+' correct</span><progress value="'+r.correct+'" max="'+r.total+'" aria-label="Correct answers"></progress><small>'+cEscape(r.version)+' · '+cEscape(r.takenAt.slice(0,10))+' · unproctored</small></div>').join('')+(results.length?'':'<p>No account-saved role checks yet.</p>')+pLink('self-assessment/'+(s.active?.profile.roleId||'cloud-engineer'),'Take a role knowledge check')+'</section><section class="panel"><h2>CV review progress</h2><p>'+((s.cvReview||[]).length)+' / '+(tData?.cvCriteria.length||10)+' checklist points marked reviewed.</p><progress value="'+((s.cvReview||[]).length)+'" max="10" aria-label="CV checklist points reviewed"></progress><p>This is a self-review checklist, separate from technical assessments and employer decisions.</p>'+pLink('cv-review','Review my CV checklist')+' '+pLink('discovery','Manage employer discovery')+'</section>')
+ container.insertAdjacentHTML('beforeend','<section class="panel"><h2>Role self-assessment scores</h2><p>Scores reflect only the questions answered. They are not a job-readiness measure.</p>'+results.map(r=>'<div class="role-score"><strong>'+cEscape(tData?.roles.find(role=>role.id===r.roleId)?.name||r.roleId)+'</strong><span>'+r.correct+' / '+r.total+' correct</span><progress value="'+r.correct+'" max="'+r.total+'" aria-label="Correct answers"></progress><small>'+cEscape(r.version)+' · '+cEscape(r.takenAt.slice(0,10))+' · unproctored</small></div>').join('')+(results.length?'':'<p>No account-saved role checks yet.</p>')+pLink('self-assessment/'+(s.active?.profile.roleId||'cloud-engineer'),'Take a role knowledge check')+'</section><section class="panel"><h2>AI CV review</h2><p>Get role-specific feedback on how you describe projects, contributions and results. Feedback stays separate from your learning score.</p>'+pLink('cv-review','Review my CV')+' '+pLink('discovery','Manage employer discovery')+'</section>')
  experienceGrowth()
 }
 function tFeed(){
@@ -104,12 +104,57 @@ function tMarket(){
  $('#market-area').onchange=draw;$('#market-segment').onchange=draw;draw()
 }
 function tCV(){
- const key='tcm-cv-checklist:'+(learner?.uid||'guest');let checked=[]
- try{checked=JSON.parse(localStorage[key]||'[]')}catch{}
- main.innerHTML=tShell(cHeader('CV SELF-REVIEW','Give your evidence a clearer presentation.','A ten-point self-review checklist. No CV upload, automated ATS score or hiring recommendation is produced.')+'<section class="panel"><h2 id="cv-count"></h2><progress id="cv-progress" max="'+tData.cvCriteria.length+'" value="'+checked.length+'" aria-label="CV checklist points reviewed"></progress><form id="cv-form">'+tData.cvCriteria.map((text,i)=>'<label class="check-label"><input type="checkbox" name="point" value="'+i+'" '+(checked.includes(i)?'checked':'')+'>'+cEscape(text)+'</label>').join('')+'<button class="btn" type="submit">Save checklist to my account</button></form><p class="storage-note">Changes save to this browser immediately. Account saving requires authentication and configured storage.</p></section>')
- const update=()=>{checked=Array.from(new FormData($('#cv-form')).getAll('point')).map(Number);$('#cv-count').textContent=checked.length+' / '+tData.cvCriteria.length+' points reviewed';$('#cv-progress').value=checked.length;try{localStorage[key]=JSON.stringify(checked)}catch{}}
- $('#cv-form').onchange=update;update()
- $('#cv-form').onsubmit=async e=>{e.preventDefault();if(!learner){pLogin('cv-review');return}try{await tApi('cv','PUT',{checked},true);tMessage('Self-review checklist saved to your authenticated account.')}catch(error){tMessage(error.message,true)}}
+ const intro=cHeader('CAREER HUB · AI CV REVIEW','Make your experience easier to see.','Choose a target role and get feedback on the evidence in your CV, with specific edits to try.')
+ if(!learner){
+  main.innerHTML=intro+'<section class="panel"><h2>Private feedback for you</h2><p>The reviewer checks ten writing and evidence criteria. It does not rank candidates or send your CV to employers.</p><button class="btn" id="cv-login">Sign in to review my CV</button></section>'
+  $('#cv-login').onclick=()=>pLogin('cv-review');return
+ }
+ const epoch=tEpoch
+ main.innerHTML=intro+`<section class="panel cv-agent"><p role="status" id="cv-status">Checking AI availability…</p>
+ <form id="cv-form" hidden>
+ <label>Target role<select name="roleId">${cOptions(tData.roles.map(r=>[r.id,r.name]),cReadDraft().roleId)}</select></label>
+ <label>CV text<textarea rows="9" name="cv" required minlength="100" maxlength="12000" placeholder="Paste your skills, experience and projects here. Remove your name, contact details and confidential information."></textarea></label>
+ <details><summary>Add a job description (optional)</summary><textarea name="job" aria-label="Job description" rows="5" maxlength="3000"></textarea></details>
+ <label class="check-label"><input required type="checkbox" name="consent">Send this text and role to Google Gemini for feedback. TechCuriousMinds does not save your CV or results. Leaving this page clears them.</label>
+ <button class="btn" type="submit">Review my CV</button>
+ </form><div id="cv-result" tabindex="-1"></div></section>`
+ const form=$('#cv-form'),status=$('#cv-status'),output=$('#cv-result')
+ async function availability(){
+  status.textContent='Checking AI availability…'
+  try{
+   const config=await cApi('status')
+   if(config.aiConfigured){
+    form.hidden=false
+    status.textContent='Remove identifying or confidential details before sharing. Paste 100 to 12,000 characters.'
+    return
+   }
+   status.textContent='AI CV review is not configured. No CV text has been collected.'
+  }catch{status.textContent='Could not check AI availability.'}
+  const retry=document.createElement('button')
+  retry.className='text-button';retry.textContent='Check again';retry.onclick=availability;status.append(' ',retry)
+ }
+ availability()
+ form.onsubmit=async event=>{
+  event.preventDefault()
+  const fields=new FormData(form)
+  const body={cv:fields.get('cv').trim(),job:fields.get('job'),roleId:fields.get('roleId'),consent:fields.has('consent')}
+  if(body.cv.length<100){status.textContent='Include at least 100 characters of CV text.';return}
+  output.replaceChildren();status.textContent='Reviewing your CV against the selected role…'
+  const controls=[...form.elements];controls.forEach(el=>el.disabled=true)
+  try{
+   const result=await tApi('cv','POST',body,true)
+   if(tEpoch!==epoch)return
+   const group=(key,label)=>{
+    const items=result.findings.filter(f=>f.status===key)
+    return items.length?`<h3>${label}</h3>`+items.map(f=>`<details><summary>${cEscape(tData.cvCriteria[f.criterion-1])}</summary>${f.evidence?'<blockquote>'+cEscape(f.evidence)+'</blockquote>':''}<p>${cEscape(f.advice)}</p></details>`).join(''):''
+   }
+   output.innerHTML='<h2>Feedback for '+cEscape(tData.roles.find(r=>r.id===body.roleId).name)+'</h2><p>'+cEscape(result.summary)+'</p>'+group('improve','Strengthen these examples')+group('missing','Evidence to consider adding')+group('supported','What already works')+'<button class="text-button" id="cv-clear">Clear text and feedback</button>'
+   $('#cv-clear').onclick=()=>{form.reset();output.replaceChildren();status.textContent='Review cleared.';form.elements.cv.focus()}
+   status.textContent='AI feedback can be wrong. Check each suggestion against your actual experience.'
+   output.focus()
+  }catch(e){status.textContent=e.message+' Your input is still here. Retry when ready.'}
+  finally{controls.forEach(el=>el.disabled=false)}
+ }
 }
 function tDiscovery(){
  const epoch=tEpoch
@@ -175,9 +220,6 @@ const tSegmentRoles={
  'Mid-market teams':['cloud-engineer','analytics-engineer','backend-engineer','security-analyst','data-engineer'],
  'Start-ups':['cloud-engineer','backend-engineer','ai-engineer','agentic-ai-developer','data-engineer','api-platform-engineer','quantum-software-developer']}
 function gHorizon(months){const date=new Date();date.setMonth(date.getMonth()+months);const input=document.querySelector('#goal-form input[name=targetDate]');if(input){input.value=date.toISOString().slice(0,10);cCapture()}}
-const beforeTalentSignIn=careerOnSignIn
-careerOnSignIn=function(user){beforeTalentSignIn(user);if(user)try{const key='tcm-cv-checklist:'+user.uid;if(!localStorage[key]&&localStorage['tcm-cv-checklist:guest'])localStorage[key]=localStorage['tcm-cv-checklist:guest']}catch{}}
-
 function gUpdateRoleChoices(){
  const form=$('#goal-form');if(!form)return
  const choices=[...form.querySelectorAll('input[name=secondaryRoles]')],count=choices.filter(e=>e.checked).length

@@ -31,12 +31,30 @@ try:
   assert draft['roleId']=='cloud-architect'
   assert draft['guided']['practice']['roleId']=='cloud-architect'
   page.goto(base+'/#cv-review')
-  page.wait_for_selector('#cv-form')
-  page.locator('#cv-form input').nth(0).check()
-  page.locator('#cv-form input').nth(1).check()
-  assert page.locator('#cv-count').inner_text()=='2 / 10 points reviewed'
-  page.reload();page.wait_for_selector('#cv-form')
-  assert page.locator('#cv-form input:checked').count()==2
+  page.locator('#cv-login').wait_for()
+  assert not page.locator('#cv-form').count()
+  page.evaluate('setLearner({uid:"cv-test"})')
+  page.wait_for_selector('#cv-status')
+  page.wait_for_function("document.querySelector('#cv-status').textContent.includes('not configured')")
+  assert page.locator('#cv-form').is_hidden()
+  page.route('**/api/career/status',lambda r:r.fulfill(json={'aiConfigured':True}))
+  page.get_by_text('Check again',exact=True).click()
+  cv='Maintained cloud systems and deployed virtual machines. '*3
+  page.fill('textarea[name=cv]',cv)
+  page.check('#cv-form input[name=consent]')
+  page.route('**/api/talent/cv',lambda r:r.fulfill(status=502,json={'error':'Retry later'}))
+  page.locator('#cv-form button').click()
+  page.get_by_text('Retry later',exact=False).wait_for()
+  assert page.locator('textarea[name=cv]').input_value()==cv
+  page.route('**/api/talent/cv',lambda r:r.fulfill(json={'summary':'Review your experience','findings':[{'criterion':1,'status':'improve','evidence':'Maintained cloud systems','advice':'<img src=x> Add context.'}]}))
+  page.locator('#cv-form button').click()
+  page.locator('#cv-result summary').click()
+  assert page.locator('#cv-result img').count()==0
+  assert 'Add context.' in page.locator('#cv-result').inner_text()
+  assert not page.evaluate("JSON.stringify(localStorage).includes('Maintained cloud systems')")
+  page.locator('#cv-clear').click()
+  assert page.locator('textarea[name=cv]').input_value()==''
+  page.evaluate('setLearner(null)')
   page.goto(base+'/#market');page.wait_for_selector('#market-results')
   page.select_option('#market-area','AI')
   page.select_option('#market-segment','Start-ups')
@@ -71,6 +89,6 @@ try:
   page.goto(base+'/#market');page.wait_for_selector('#market-results')
   page.screenshot(path='/tmp/aspire-market.png',full_page=True)
   assert not errors,errors
-  print(json.dumps({'passed':'role quiz scoring and progress, practice-to-plan mapping, guided role flow, CV persistence, market/source filters, industry links, publication opt-in and responsive new routes','errors':errors}))
+  print(json.dumps({'passed':'role quiz scoring and progress, practice-to-plan mapping, guided role flow, AI CV review with fixture responses, market/source filters, industry links, publication opt-in and responsive new routes','errors':errors}))
   b.close()
 finally:server.terminate()

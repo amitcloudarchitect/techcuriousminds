@@ -1,3 +1,4 @@
+import {reviewCV} from './cv-review.mjs'
 import {z} from 'zod'
 import {createHash} from 'node:crypto'
 import {verifyToken,respond,readBody,accountRefs} from './career-api.mjs'
@@ -13,7 +14,7 @@ export function publishView(uid,input,state){
 }
 export function directoryView(doc){const d=doc.data();return {id:doc.id,displayName:d.displayName,headline:d.headline,roleIds:d.roleIds,scores:d.scores,updatedAt:d.updatedAt,notice:d.notice}}
 export function contactView(doc,uid){const d=doc.data();if(d.learnerUid!==uid&&d.employerUid!==uid)throw fail(403,'This contact request is private.');return {id:doc.id,...d}}
-export async function talentApi(req,res,{authenticate=verifyToken,storeFactory=accountRefs,feedLoader=industryFeed}={}){
+export async function talentApi(req,res,{authenticate=verifyToken,storeFactory=accountRefs,feedLoader=industryFeed,cvFetch=fetch}={}){
  const url=new URL(req.url,'http://localhost'),path=url.pathname
  if(!path.startsWith('/api/talent/'))return false
  try{
@@ -21,10 +22,17 @@ export async function talentApi(req,res,{authenticate=verifyToken,storeFactory=a
   if(req.method==='GET'&&path==='/api/talent/assessment'){const {role,version,questions}=roleQuestions(url.searchParams.get('role'));respond(res,200,{role,version,questions:questions.map(({answer,...q})=>q)});return true}
   if(req.method==='POST'&&path==='/api/talent/practice'){const p=roleAnswers.parse(await readBody(req));respond(res,200,{result:gradeRole(p.roleId,p.answers),saved:false});return true}
   if(req.method==='GET'&&path==='/api/talent/feed'){respond(res,200,await feedLoader());return true}
-  const uid=await authenticate(req),{db,state}=storeFactory(uid)
+  const uid=await authenticate(req)
+  if(path==='/api/talent/cv'){
+   if(req.method!=='POST')throw fail(405,'Submit CV text for AI review.')
+   if(!req.headers['content-type']?.includes('application/json'))throw fail(415,'Send JSON.')
+   const result=await reviewCV(await readBody(req),cvFetch)
+   respond(res,200,result);return true
+  }
+  const {db,state}=storeFactory(uid)
   if(req.method==='GET'&&path==='/api/talent/me'){
    const s=(await state.get()).data()||{},profile=(await db.collection('talentCandidates').doc(encodeURIComponent(uid)).get()).data()
-   respond(res,200,{roleAssessments:s.roleAssessments||{},cvReview:s.cvReview||[],employer:s.employer||null,discovery:profile?{visible:profile.visible,displayName:profile.displayName,headline:profile.headline,roleIds:profile.roleIds,shareAssessment:!!profile.scores?.length}:null});return true
+   respond(res,200,{roleAssessments:s.roleAssessments||{},employer:s.employer||null,discovery:profile?{visible:profile.visible,displayName:profile.displayName,headline:profile.headline,roleIds:profile.roleIds,shareAssessment:!!profile.scores?.length}:null});return true
   }
   if(req.method==='GET'&&path==='/api/talent/candidates'){
    const s=(await state.get()).data()||{};if(!s.employer)throw fail(403,'Create a self-declared employer profile before browsing opted-in learners.')
@@ -43,12 +51,6 @@ export async function talentApi(req,res,{authenticate=verifyToken,storeFactory=a
    const p=roleAnswers.parse(body),result=gradeRole(p.roleId,p.answers)
    await db.runTransaction(async tx=>{const s=(await tx.get(state)).data()||{};tx.set(state,{...s,roleAssessments:{...(s.roleAssessments||{}),[p.roleId]:result}})})
    respond(res,200,{result,saved:true});return true
-  }
-  if(req.method==='PUT'&&path==='/api/talent/cv'){
-   const p=z.object({checked:z.array(z.number().int().min(0).max(cvCriteria.length-1)).max(cvCriteria.length)}).strict().parse(body)
-   const checked=[...new Set(p.checked)]
-   await db.runTransaction(async tx=>{const s=(await tx.get(state)).data()||{};tx.set(state,{...s,cvReview:checked})})
-   respond(res,200,{checked,completed:checked.length,total:cvCriteria.length,evidence:'Self-review checklist, not automated ATS screening'});return true
   }
   if(req.method==='PUT'&&path==='/api/talent/employer'){
    const p=z.object({company:z.string().trim().min(2).max(120),website:z.string().max(300).refine(s=>{try{return !s||new URL(s).protocol==='https:'}catch{return false}},'Use an HTTPS website URL.'),consent:z.literal(true)}).strict().parse(body)

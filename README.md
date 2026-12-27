@@ -44,7 +44,7 @@ Read PRODUCT_BRIEF.md for scope and delivery decisions. The existing plain JavaS
 
 Public destinations include Explore, learning areas, course previews, Practice & Play, Challenges & Hackathons, Events, Career Hub and Community. The onboarding form makes a deterministic recommendation from the visitor's goal, experience, interests, role and weekly time. It is not a validated skills assessment.
 
-The signed-in dashboard displays actual local lesson completion, saved paths, project checklists and saved demonstration events. No mock user login or fabricated community activity is provided. New platform preferences use a separate tcm-platform:<user ID or guest> browser-storage key. Original tcm:<user ID> progress keys are unchanged. These records do not sync across devices.
+The signed-in overview shows a weighted learning score, one next activity, expandable category details and saved events. See ASSESSMENTS_AND_DISCOVERY.md for scoring and AI CV review configuration. No mock user login or fabricated community activity is provided. New platform preferences use a separate tcm-platform:<user ID or guest> browser-storage key. Original tcm:<user ID> progress keys are unchanged. These records do not sync across devices.
 
 Events are fictional, undated samples. Filters and month navigation work, but no real event feed, registrations or external registration links are connected. Calendar download creates an all-day PERSONAL reminder on the visitor's chosen date, with the sample status stated in the file. Saving a demonstration event does not register or reserve attendance.
 
@@ -59,7 +59,7 @@ See [CAREER_PLANNING.md](CAREER_PLANNING.md) for the five-step goal flow, public
 
 ## Guided assessments and discovery
 
-See [ASSESSMENTS_AND_DISCOVERY.md](ASSESSMENTS_AND_DISCOVERY.md) for guided role questions, self-assessment scoring, CV self-review, official industry-feed integration, 2027 research limitations, and opt-in employer introductions. No placement promises, company partnerships or candidate rankings are fabricated.
+See [ASSESSMENTS_AND_DISCOVERY.md](ASSESSMENTS_AND_DISCOVERY.md) for guided role questions, self-assessment scoring, AI CV review, official industry-feed integration, 2027 research limitations, and opt-in employer introductions. No placement promises, company partnerships or candidate rankings are fabricated.
 
 ## Navigation and learner needs
 

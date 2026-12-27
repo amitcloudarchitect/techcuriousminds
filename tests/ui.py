@@ -68,14 +68,26 @@ try:
   page.locator('.option').nth(1).click()
   assert 'Correct' in page.locator('#feedback').inner_text()
   page.goto(base+'/#dashboard')
-  assert '1 of 6' not in page.locator('main').inner_text() # dashboard uses visual count
-  assert page.locator('.dashboard-count strong').inner_text().startswith('1')
+  score=page.locator('.score-ring strong')
+  assert int(score.inner_text().split('/')[0])>0
+  page.locator('.workspace details.panel summary').click()
   assert 'Designing for a busy website' in page.locator('main').inner_text()
   page.evaluate('setLearner({uid:"phase-b"})')
-  assert page.locator('.dashboard-count strong').inner_text().startswith('0')
+  assert score.text_content()=='0/100',score.text_content()
+  page.locator('.workspace details.panel summary').click()
   assert 'No sample events saved yet' in page.locator('main').inner_text()
   page.evaluate('setLearner({uid:"phase-a"})')
-  assert page.locator('.dashboard-count strong').inner_text().startswith('1')
+  assert int(score.inner_text().split('/')[0])>0
+  assert page.evaluate('''()=>{
+   const catalog=[{id:'a',type:'theory',minutes:10},{id:'b',type:'lab',minutes:30},{id:'c',route:'self-assessment/x',type:'assessment',minutes:20}]
+   const state={active:{plan:{phases:[{activities:['a','b','c','b'].map(contentId=>({contentId}))}]}},progress:{a:{status:'complete'},c:{status:'complete'}},roleAssessments:{x:{correct:1,total:2}}}
+   const score=()=>learningScore(catalog,state,[],[]).score
+   if(score()!==33)return false
+   state.progress.b={status:'complete'}
+   if(score()!==83)return false
+   state.roleAssessments.x.correct=2
+   return score()===100
+  }''')
   page.set_viewport_size({'width':320,'height':900})
   assert page.get_by_role('link',name='My learning dashboard',exact=True).is_visible()
   assert page.evaluate('document.documentElement.scrollWidth')<=320

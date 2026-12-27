@@ -10,7 +10,7 @@ const platformSections=[
  ]},
  {id:'career',label:'Career & Goals',description:'Connect your ambition, starting point and next action.',groups:[
   {title:'Plan your direction',items:[['goal','Build my learning plan','Guided role and experience questions'],['self-assessment/cloud-engineer','Role self-assessment','Introductory knowledge checks'],['sample-plan','Explore a sample plan','Illustrative roadmap'],['career','Career Hub','Role directions & interview prompts']]},
-  {title:'Build your evidence',items:[['cv-review','CV self-review','Private 10-point checklist'],['market','Career research','Roles and employer types'],['discovery','My employer visibility','Opt-in profile and score sharing'],['employers','For employers','Discover learners who choose to share']]}
+  {title:'Build your evidence',items:[['cv-review','AI CV review','Get role-specific feedback on your CV'],['market','Career research','Roles and employer types'],['discovery','My employer visibility','Opt-in profile and score sharing'],['employers','For employers','Discover learners who choose to share']]}
  ]},
  {id:'discover',label:'Discover',description:'Stay connected to technology and the wider learning community.',groups:[
   {title:'Keep exploring',items:[['industry','Industry updates','Read official publisher headlines'],['events','Events directory','Sample events & learning opportunities'],['community','Community','Study groups & collaboration · planned']]},
