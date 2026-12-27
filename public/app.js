@@ -136,7 +136,7 @@ function initLanding(){
  tabs.forEach((tab,i)=>tab.onkeydown=e=>{let next;if(e.key==='ArrowRight')next=(i+1)%3;if(e.key==='ArrowLeft')next=(i+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next!==undefined){e.preventDefault();tabs[next].click();tabs[next].focus()}})
 }
 function render(){
- main.classList.remove('platform-page');clearInterval(pOpportunityTimer);document.querySelectorAll('header details[open]').forEach(d=>d.open=false)
+ main.classList.remove('platform-page','experience-home');clearInterval(pOpportunityTimer);document.querySelectorAll('header details[open]').forEach(d=>d.open=false)
  clearInterval(wordTimer);revealObserver?.disconnect()
  const page=location.hash.slice(1).split('/')[0]||'home'
  $('#links').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false')
@@ -150,7 +150,7 @@ function render(){
  if(careerRender(page,location.hash.slice(1).split('/')))return
  if(platformRender(page,location.hash.slice(1).split('/')))return
 
- if(['home','how'].includes(page)){main.innerHTML=landing();pHomeEnhance();careerHome();initLanding();if(page==='how')$('#how-section').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else window.scrollTo(0,0);return}
+ if(['home','how'].includes(page)){renderExperienceHome();if(page==='how')$('#how-section').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else window.scrollTo(0,0);return}
  renderLearning()
 }
 const guestComplete=complete,guestBookmark=bookmark
@@ -160,6 +160,7 @@ $('#menu-toggle').onclick=()=>{const open=$('#links').classList.toggle('open');$
 window.addEventListener('scroll',()=>$('header').classList.toggle('scrolled',scrollY>10),{passive:true})
 window.addEventListener('auth-config-ready',()=>{if(['login','signup'].includes(location.hash.slice(1)))render()})
 onhashchange=render
+experienceFooter()
 render()
 
 document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()}

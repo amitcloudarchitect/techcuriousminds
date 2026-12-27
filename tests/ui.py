@@ -14,8 +14,8 @@ try:
   base='http://127.0.0.1:8365'
   page.goto(base)
   assert page.locator('.path-tile').count()==6
-  assert page.locator('.goal-grid>a').count()==6
-  assert page.locator('.journey li').count()==6
+  assert page.locator('.career-audiences>a').count()==5
+  assert page.locator('.journey li').count()==4
   assert page.locator('.learning-scene .node').count()==6
   page.wait_for_timeout(1000)
   page.screenshot(path='/tmp/phase1-home.png',full_page=True)
@@ -112,7 +112,7 @@ try:
   page.goto(base+'/#home')
   page.locator('#menu-toggle').click()
   page.locator('.nav-group summary').first.click()
-  page.get_by_role('link',name='Events',exact=True).first.click()
+  page.get_by_role('link',name='Events & Hackathons',exact=True).first.click()
   page.wait_for_function("document.querySelector('main h1')?.textContent==='Be where the ideas happen.'")
   page.goto(base+'/#home')
   page.emulate_media(reduced_motion='reduce')
