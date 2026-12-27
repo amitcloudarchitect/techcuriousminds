@@ -267,3 +267,8 @@
 @media(prefers-reduced-motion:reduce){.learner-sidebar{scroll-snap-type:none}}
 @media(max-width:600px){.check-label,#cv-form label{min-height:44px;line-height:1.8}.simple-table{table-layout:fixed}.career-form input[type=checkbox],.career-form input[type=radio]{margin-top:2px}}
 @media(max-width:900px){#links.open{display:block;flex-wrap:nowrap;overflow-x:hidden}#links .nav-group{display:block;max-width:100%}body.mobile-menu-open #tools .header-search{display:none}.structured-menu{max-width:100%}}
+/* Phones retain comfortable native controls when rotated to landscape. */
+@media(max-width:900px) and (pointer:coarse){
+ input:not([type=checkbox]):not([type=radio]),select,textarea,.career-form input:not([type=checkbox]):not([type=radio]),.career-form select,.career-form textarea,.growth-activity select{font-size:16px!important;min-height:48px}
+ input[type=range]{min-height:44px}
+}

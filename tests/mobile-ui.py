@@ -35,7 +35,7 @@ try:
    assert len(page.locator('select[name=primary] option').all())==5
    page.reload();page.locator('#goal-form').wait_for();page.locator('.secondary-role-picker summary').click()
    assert page.locator('.secondary-role-options input:checked').evaluate_all('(es)=>es.map(e=>e.value)')==selected
-   if width<=600:
+   if width<=900:
     assert page.locator('select[name=targetRole]').evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)')>=16
     assert page.locator('.secondary-role-options label').first.bounding_box()['height']>=44
    for route in ['solutions','guide','paths','practice','preview','events','market','industry','cv-review','sample-growth','login']:
