@@ -1,16 +1,16 @@
 /* Mobile interaction layer. Desktop and tablet feature styles remain in their modules. */
 .mobile-menu-tools,.needs-mobile-picker{display:none}
-.secondary-role-picker{margin:24px 0;border:1px solid #d4e2ef;border-radius:10px;background:#fbfdff}
-.secondary-role-picker>summary{display:flex;align-items:center;justify-content:space-between;gap:15px;cursor:pointer;padding:17px;font-size:12px;line-height:1.6;font-weight:600;color:#335773;min-height:52px}
-.secondary-role-picker>summary:after{content:'+';font-size:20px;font-weight:400;color:#526e87}
+.secondary-role-picker{margin:24px 0;border:1px solid var(--night-edge,#d4e2ef);border-radius:10px;background:var(--night-soft,#fbfdff)}
+.secondary-role-picker>summary{display:flex;align-items:center;justify-content:space-between;gap:15px;cursor:pointer;padding:17px;font-size:12px;line-height:1.6;font-weight:600;color:var(--night-muted,#335773);min-height:52px}
+.secondary-role-picker>summary:after{content:'+';font-size:20px;font-weight:400;color:var(--night-muted,#526e87)}
 .secondary-role-picker[open]>summary:after{content:'−'}
-.secondary-role-picker>summary>span{font-size:10px;font-weight:400;color:#526c82;margin-left:auto}
+.secondary-role-picker>summary>span{font-size:10px;font-weight:400;color:var(--night-muted,#526c82);margin-left:auto}
 .secondary-role-picker fieldset{padding:0 17px 17px;margin:0!important}
-.secondary-role-picker legend{font-size:11px!important;color:#526b80}
+.secondary-role-picker legend{font-size:11px!important;color:var(--night-muted,#526b80)}
 .secondary-role-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.secondary-role-options>label{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:12px;border:1px solid #e0e9f1;border-radius:7px;min-height:46px;font-size:11px!important;background:white;font-weight:500;line-height:1.6}
-.secondary-role-options>label:has(input:checked){background:#ecf5ff;border-color:#9dbfe8;color:#2355a7}
-.secondary-role-options>label:has(input:disabled){color:#637688;background:#f5f7fa}
+.secondary-role-options>label{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:12px;border:1px solid var(--night-edge,#e0e9f1);border-radius:7px;min-height:46px;font-size:11px!important;background:var(--night-panel,white);font-weight:500;line-height:1.6}
+.secondary-role-options>label:has(input:checked){background:var(--night-blue-panel,#ecf5ff);border-color:var(--night-focus,#9dbfe8);color:var(--night-link,#2355a7)}
+.secondary-role-options>label:has(input:disabled){color:var(--night-muted,#637688);background:var(--night-soft,#f5f7fa)}
 .secondary-role-options input{flex-shrink:0}
 @media(max-width:900px){
  body.mobile-menu-open{overflow:hidden}
@@ -25,8 +25,8 @@
  #menu-toggle,.header-search{min-width:44px;min-height:44px;display:grid;place-items:center;padding:10px}
 }
 @media(max-width:700px){
- .needs-mobile-picker{display:block;margin:25px 0 20px;font-size:13px;line-height:1.6;font-weight:600;color:#365c73}
- .needs-mobile-picker select{display:block;margin-top:10px;width:100%;font-size:16px;height:52px;padding:12px;border:1px solid #b6d3d5;border-radius:9px;background:#f8fcfc;color:#163d50}
+ .needs-mobile-picker{display:block;margin:25px 0 20px;font-size:13px;line-height:1.6;font-weight:600;color:var(--night-muted,#365c73)}
+ .needs-mobile-picker select{display:block;margin-top:10px;width:100%;font-size:16px;height:52px;padding:12px;border:1px solid var(--night-edge,#b6d3d5);border-radius:9px;background:var(--night-soft,#f8fcfc);color:var(--night-ink,#163d50)}
  .needs-choices{display:none}
  .need-detail{min-height:0;position:relative;top:auto}
  .need-detail .storage-note{font-size:12px!important;line-height:1.8!important}
@@ -79,7 +79,7 @@
  .career-form .interest-options label{min-height:46px;padding:12px;display:flex;align-items:center;font-size:13px;line-height:1.6}
  .career-form>h2{font-size:26px;line-height:1.25}
  .career-form .actions>.btn,.career-form .actions>.text-button{width:100%;min-height:48px;font-size:13px!important;justify-content:center;text-align:center}
- .career-form .actions>.text-button{border:1px solid #d9e5ef;border-radius:8px;padding:12px}
+ .career-form .actions>.text-button{border:1px solid var(--night-edge,#d9e5ef);border-radius:8px;padding:12px}
  .goal-stepper{gap:5px;padding:6px}
  .goal-stepper li{font-size:11px;line-height:1.5;min-height:50px;flex:1 1 43%;padding:10px 9px}
  .goal-stepper li>span{width:23px;height:23px;flex-shrink:0;font-size:10px}
@@ -92,7 +92,7 @@
  .secondary-role-options>label{font-size:14px!important;min-height:50px;padding:13px}
  .secondary-role-picker fieldset{padding:0 14px 14px}
  .planning-horizon>span,.planning-horizon p{font-size:13px;line-height:1.7}
- .planning-horizon .text-button{border:1px solid #d4e2ee;border-radius:7px;padding:10px 14px;min-height:44px;font-size:13px}
+ .planning-horizon .text-button{border:1px solid var(--night-edge,#d4e2ee);border-radius:7px;padding:10px 14px;min-height:44px;font-size:13px}
  .baseline-question legend{font-size:17px;line-height:1.6}
  .baseline-question label{min-height:52px;font-size:15px;line-height:1.7;padding:14px;align-items:flex-start}
  #role-assessment-form .btn{width:100%;min-height:48px}
@@ -106,7 +106,7 @@
  .catalog-filters select{font-size:16px!important;height:auto;min-height:48px}
  .catalog-toolbar{gap:15px}
  .view-toggle button{font-size:12px;min-width:70px;padding:12px}
- .learner-sidebar{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;gap:8px;padding:10px;margin:0 0 24px;scroll-snap-type:x proximity;max-width:100%;border:1px solid #dae6ef;border-radius:11px}
+ .learner-sidebar{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;gap:8px;padding:10px;margin:0 0 24px;scroll-snap-type:x proximity;max-width:100%;border:1px solid var(--night-edge,#dae6ef);border-radius:11px}
  .learner-sidebar .eyebrow,.learner-sidebar p{display:none}
  .learner-sidebar>a,.learner-sidebar>.text-button{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap;min-height:44px;font-size:12px!important;padding:10px 13px;margin:0;scroll-snap-align:start;outline-offset:-3px}
  .learner-content .page-heading h1{font-size:29px!important}

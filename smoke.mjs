@@ -7,7 +7,7 @@ try{
  let connected=false
  for(let i=0;i<150;i++){try{const r=await fetch(base);if(r.ok){connected=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}
  assert.ok(connected,'Test server starts')
- for(const path of ['/','/ai-learning.js','/ai-learning.css','/mobile.css','/navigation.js','/experience.js','/experience.css','/app.js','/career.js','/career.css','/aspire.js','/aspire.css','/platform.js','/auth.js','/style.css','/topics.js'])assert.equal((await fetch(base+path)).status,200,path)
+ for(const path of ['/','/theme.css','/ai-learning.js','/ai-learning.css','/mobile.css','/navigation.js','/experience.js','/experience.css','/app.js','/career.js','/career.css','/aspire.js','/aspire.css','/platform.js','/auth.js','/style.css','/topics.js'])assert.equal((await fetch(base+path)).status,200,path)
  assert.equal((await fetch(base+'/server.mjs')).status,404,'Server source stays private')
  const response=await fetch(base+'/auth-config'),config=await response.json()
  assert.equal(response.headers.get('cache-control'),'no-store')

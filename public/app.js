@@ -137,13 +137,35 @@ function initLanding(){
  const tabs=Array.from(document.querySelectorAll('[role="tab"]'))
  tabs.forEach((tab,i)=>tab.onkeydown=e=>{let next;if(e.key==='ArrowRight')next=(i+1)%3;if(e.key==='ArrowLeft')next=(i+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next!==undefined){e.preventDefault();tabs[next].click();tabs[next].focus()}})
 }
+function syncThemeButton(){
+ const button=$('#theme-toggle')
+ if(!button)return
+ const dark=document.documentElement.dataset.theme==='dark'
+ button.setAttribute('aria-checked',String(dark))
+ button.title=dark?'Switch to light theme':'Switch to dark theme'
+ button.innerHTML=icon(dark?'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5':'M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z',20)
+}
+function applyTheme(theme){
+ document.documentElement.dataset.theme=theme
+ $('meta[name="theme-color"]').content=theme==='dark'?'#0c1423':'#ffffff'
+ syncThemeButton()
+}
+function toggleTheme(){
+ const theme=document.documentElement.dataset.theme==='dark'?'light':'dark'
+ applyTheme(theme)
+ try{localStorage.setItem('tcm-theme',theme)}catch{}
+}
+window.addEventListener('storage',event=>{
+ if(event.key==='tcm-theme'||event.key===null)applyTheme(event.newValue==='dark'?'dark':'light')
+})
 function render(){
  main.classList.remove('platform-page','experience-home','solutions-page','career-front','ai-workshop-page');clearInterval(pOpportunityTimer);document.querySelectorAll('header details[open]').forEach(d=>d.open=false)
  clearInterval(wordTimer);revealObserver?.disconnect()
  const page=location.hash.slice(1).split('/')[0]||'home'
  experienceContext(page)
  setMobileMenu(false)
- $('#tools').innerHTML='<button class="header-search" aria-label="Search the platform" onclick="platformSearch()">'+icon('search',19)+'</button>'+(learner?'<a class="btn small account-link" href="#dashboard" aria-label="My learning dashboard"><span class="account-label">My Learning</span>'+icon('user',18)+'</a>':'<a class="signin" href="#login">Sign In</a>'+link('paths','Start Learning','btn small'))
+ $('#tools').innerHTML='<button id="theme-toggle" type="button" role="switch" aria-label="Dark theme" onclick="toggleTheme()"></button><button class="header-search" aria-label="Search the platform" onclick="platformSearch()">'+icon('search',19)+'</button>'+(learner?'<a class="btn small account-link" href="#dashboard" aria-label="My learning dashboard"><span class="account-label">My Learning</span>'+icon('user',18)+'</a>':'<a class="signin" href="#login">Sign In</a>'+link('paths','Start Learning','btn small'))
+ syncThemeButton()
  document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+page))
  dialog.close()
  const privatePage=['dashboard','progress','saved','topic'].includes(page)

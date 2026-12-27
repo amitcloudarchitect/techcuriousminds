@@ -1,0 +1,60 @@
+/* The base styles keep their original light values as fallbacks. */
+:root[data-theme="dark"] {
+ color-scheme:dark;
+ --night-ink:#f1f6ff;
+ --night-muted:#bfd0e3;
+ --night-link:#94bcff;
+ --night-teal:#62dfce;
+ --night-purple:#c9aeff;
+ --night-warning:#ffcb83;
+ --night-danger:#ffacb3;
+ --night-panel:#152237;
+ --night-soft:#1b2c44;
+ --night-blue-panel:#1c3559;
+ --night-mint:#11383e;
+ --night-lavender:#302c50;
+ --night-warm:#403122;
+ --night-track:#394e69;
+ --night-edge:#344862;
+ --night-focus:#80b2ff;
+ --ink:var(--night-ink);
+ --muted:var(--night-muted);
+ --blue:var(--night-link);
+ --teal:var(--night-teal);
+ --violet:var(--night-purple);
+ --line:var(--night-edge);
+ --surface:var(--night-soft);
+ background:#0c1423;
+ color:var(--ink);
+}
+[data-theme="dark"] body{background:#0c1423;color:var(--ink)}
+[data-theme="dark"] header{background:#0c1423f5}
+[data-theme="dark"] :is(input,textarea,select,dialog){background-color:var(--night-panel);color:var(--ink);border-color:#526b89}
+[data-theme="dark"] :is(input,textarea)::placeholder{color:#a6b9d2;opacity:1}
+[data-theme="dark"] :focus-visible{outline-color:#93c5ff}
+[data-theme="dark"] .btn:not(.secondary){background:#295ed4;color:#fff;border-color:#5785e5}
+[data-theme="dark"] .btn:not(.secondary):hover{background:#234fb9}
+[data-theme="dark"] .score-ring{background:conic-gradient(#78adff var(--earned),var(--night-track) 0)}
+[data-theme="dark"] .gradient-text{background-image:linear-gradient(100deg,#8dbbff,#cbaaff)}
+[data-theme="dark"] [style*="--path-color"] :is(.path-icon,.path-arrow){color:color-mix(in srgb,var(--path-color) 50%,white)}
+[data-theme="dark"] [style*="--c:"] .icon{color:color-mix(in srgb,var(--c) 50%,white)}
+[data-theme="dark"] ::selection{background:#355fa3;color:white}
+#theme-toggle{
+ display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
+ padding:0;border:1px solid var(--line);border-radius:50%;
+ background:var(--surface);color:var(--ink);
+}
+#theme-toggle[aria-checked=true]{color:#ffd78a}
+#theme-toggle:hover{border-color:var(--blue)}
+@media(min-width:901px) and (max-width:1130px){
+ header nav{gap:12px;padding-inline:18px}
+ header #tools{gap:9px}
+ header #links{gap:13px}
+ header nav .logo{font-size:16px}
+}
+@media(max-width:380px){
+ header nav{padding-inline:10px;gap:3px}
+ header nav .logo{gap:4px;font-size:12px}
+ header .logo small{display:none}
+ header #tools{gap:1px}
+}

@@ -41,3 +41,9 @@ The real content ID `ai.policy-workshop` maps the exercise into the career catal
 `tests/ai-learning-ui.py` checks wrong and correct feedback, all three decisions, reset, no model requests, registered content, career example selection, draft preservation, six screen widths and reduced motion.
 
 AI samples are available at `#sample-plan/ai` and `#sample-growth/ai`. These read an explicitly illustrative AI catalogue sample; existing sample URLs retain their Cloud defaults. The public sample API accepts `area=2` and does not load any learner account.
+
+## Theme preference
+
+The shared header switches Light and Dark without rendering the route again. Light is the default regardless of the OS preference. The browser stores only the theme name in `tcm-theme` and synchronises changes across tabs. When storage is unavailable, the preference lasts for the open page. The initial script in `index.html` applies the saved theme before styles load.
+
+Use the dark palette in `public/theme.css` with light fallback values in each component, such as `background:var(--night-panel,white)`. Run `python tests/theme-ui.py` to check keyboard use, storage behaviour, header bounds and route changes.
