@@ -1,7 +1,9 @@
+import {careerApi} from './backend/career-api.mjs'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
-const assets=new Map(Object.entries({'index.html':'text/html','style.css':'text/css','topics.js':'text/javascript','app.js':'text/javascript','platform.js':'text/javascript','auth.js':'text/javascript'}).map(([name,type])=>['/'+name,[type,readFileSync(new URL('./public/'+name,import.meta.url))]]))
-createServer((req,res)=>{
+const assets=new Map(Object.entries({'index.html':'text/html','style.css':'text/css','topics.js':'text/javascript','app.js':'text/javascript','career.js':'text/javascript','career.css':'text/css','career-catalog.json':'application/json','platform.js':'text/javascript','auth.js':'text/javascript'}).map(([name,type])=>['/'+name,[type,readFileSync(new URL('./public/'+name,import.meta.url))]]))
+createServer(async(req,res)=>{
+ if(await careerApi(req,res))return
  const path=req.url.split('?')[0]
  if(path==='/auth-config'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({apiKey:process.env.FIREBASE_API_KEY||'',authDomain:process.env.FIREBASE_AUTH_DOMAIN||'',projectId:process.env.FIREBASE_PROJECT_ID||'',enabledProviders:process.env.FIREBASE_API_KEY?(process.env.AUTH_ENABLED_PROVIDERS||'google.com,password').split(',').map(v=>v.trim()).filter(v=>['google.com','password','microsoft.com','facebook.com'].includes(v)):[]}))}
  const asset=assets.get(path==='/'?'/index.html':path)
@@ -9,5 +11,6 @@ createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':asset[0]+'; charset=utf-8','X-Content-Type-Options':'nosniff'})
  res.end(asset[1])
 }).listen(Number(process.env.PORT||8080),'0.0.0.0')
+
 
 

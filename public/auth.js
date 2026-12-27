@@ -26,6 +26,7 @@ async function attempt(action){
  }
 }
 window.tcmAuth={
+ token:async(force=false)=>{ready();if(!auth.currentUser)throw Error('Sign in to continue.');return auth.currentUser.getIdToken(force)},
  provider:i=>attempt(()=>{const provider=[new GoogleAuthProvider(),new OAuthProvider('microsoft.com'),new FacebookAuthProvider()][i];if(i===1)provider.setCustomParameters({tenant:'common'});return signInWithPopup(auth,provider)}),
  email:(email,password,signup)=>attempt(async()=>{
  if(signup){const result=await createUserWithEmailAndPassword(auth,email,password);await sendEmailVerification(result.user)}
@@ -34,4 +35,5 @@ window.tcmAuth={
  reset:email=>attempt(()=>sendPasswordResetEmail(auth,email)),
  logout:async()=>{await signOut(auth);location.hash='home'}
 }
+
 

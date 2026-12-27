@@ -4,7 +4,7 @@ A learning dashboard for students, career switchers and experienced engineers. S
 
 ## Preview
 
-Open public/index.html directly or run `node server.mjs` with Node 22 and visit http://localhost:8080. No package install is required. Run `node smoke.mjs` for syntax and server checks. Check desktop and phone layouts separately in a real browser.
+Run `npm ci` followed by `npm start` with Node 22 and visit http://localhost:8080. The server is required for authentication configuration and career APIs. Run `node smoke.mjs` for syntax and server checks. Check desktop and phone layouts separately in a real browser.
 
 ## Deploy to Google Cloud Run
 
@@ -31,7 +31,7 @@ Only Google and email/password are shown by default for the configured productio
 
 ### Verification
 
-No build step or frontend dependencies are required. Check JavaScript with node --check public/app.js and node --check public/auth.js.
+There is no frontend build step. Backend dependencies are installed with `npm ci`. Check JavaScript with node --check public/app.js and node --check public/auth.js.
 
 For browser tests, install Python Playwright and its Chromium browser, then run python tests/ui.py from the repository root. Optionally set BROWSER_PATH to an existing Chromium executable. The script starts a local server on port 8365. It checks responsive overflow at five widths, preview tabs and keyboard navigation, the simulator, banner pause and reduced motion, search, configured-provider display, authentication route gates, the existing Cloud challenge, and per-account progress isolation.
 
@@ -51,3 +51,8 @@ Events are fictional, undated samples. Filters and month navigation work, but no
 The public quiz and simulator work without an account. Existing authenticated course challenges continue to record completion. Portfolios use a local self-checklist. Uploads, code execution, cloud resource provisioning, formal assessments, real competitions, judging, leaderboards, discussion posting, matching, mentoring and verified job feeds remain planned. Completion markers are not accredited certifications.
 
 The browser suite covers 32 public routes at five widths, onboarding persistence, filters, public quiz, event calendars and reminder download, account-scoped saved events and paths, lesson completion, progress isolation, search, mobile navigation, keyboard tabs and reduced motion. Authentication is stubbed in browser tests. Real provider consent, email delivery and cloud synchronization are not tested by that suite.
+
+
+## Career goal planning
+
+See [CAREER_PLANNING.md](CAREER_PLANNING.md) for the five-step goal flow, public samples, growth dashboard, backend configuration, token verification, Firestore account persistence, Gemini integration boundary, evidence labels and test limits. AI and account storage remain unavailable until explicitly configured. Browser drafts and illustrative catalogue samples work independently.

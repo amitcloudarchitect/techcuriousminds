@@ -1,0 +1,311 @@
+[
+  {
+    "id": "cloud.theory",
+    "title": "Cloud introductory concept",
+    "area": 0,
+    "type": "theory",
+    "minutes": 10,
+    "route": "topic/0/0",
+    "skills": [
+      "Capacity planning"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "cloud.challenge",
+    "title": "Cloud decision challenge",
+    "area": 0,
+    "type": "challenge",
+    "minutes": 10,
+    "route": "topic/0/3",
+    "skills": [
+      "Capacity planning"
+    ],
+    "prerequisites": [
+      "cloud.theory"
+    ],
+    "status": "available"
+  },
+  {
+    "id": "cloud.project",
+    "title": "Cloud workplace project brief",
+    "area": 0,
+    "type": "project",
+    "minutes": 60,
+    "route": "project/0",
+    "skills": [
+      "Capacity planning"
+    ],
+    "prerequisites": [
+      "cloud.challenge"
+    ],
+    "status": "brief",
+    "deliverable": "Draw the traffic flow from a load balancer to two zones. Document spare capacity and explain what changes if an entire zone fails."
+  },
+  {
+    "id": "data.theory",
+    "title": "Data introductory concept",
+    "area": 1,
+    "type": "theory",
+    "minutes": 10,
+    "route": "topic/1/0",
+    "skills": [
+      "Event deduplication"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "data.challenge",
+    "title": "Data decision challenge",
+    "area": 1,
+    "type": "challenge",
+    "minutes": 10,
+    "route": "topic/1/3",
+    "skills": [
+      "Event deduplication"
+    ],
+    "prerequisites": [
+      "data.theory"
+    ],
+    "status": "available"
+  },
+  {
+    "id": "data.project",
+    "title": "Data workplace project brief",
+    "area": 1,
+    "type": "project",
+    "minutes": 60,
+    "route": "project/1",
+    "skills": [
+      "Event deduplication"
+    ],
+    "prerequisites": [
+      "data.challenge"
+    ],
+    "status": "brief",
+    "deliverable": "Build a sales report with a duplicate check. Show how you handle a replayed batch."
+  },
+  {
+    "id": "ai.theory",
+    "title": "AI introductory concept",
+    "area": 2,
+    "type": "theory",
+    "minutes": 10,
+    "route": "topic/2/0",
+    "skills": [
+      "Grounded AI answers"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "ai.challenge",
+    "title": "AI decision challenge",
+    "area": 2,
+    "type": "challenge",
+    "minutes": 10,
+    "route": "topic/2/3",
+    "skills": [
+      "Grounded AI answers"
+    ],
+    "prerequisites": [
+      "ai.theory"
+    ],
+    "status": "available"
+  },
+  {
+    "id": "ai.project",
+    "title": "AI workplace project brief",
+    "area": 2,
+    "type": "project",
+    "minutes": 60,
+    "route": "project/2",
+    "skills": [
+      "Grounded AI answers"
+    ],
+    "prerequisites": [
+      "ai.challenge"
+    ],
+    "status": "brief",
+    "deliverable": "Prototype a policy assistant. Collect questions, expected citations and examples where it should decline to guess."
+  },
+  {
+    "id": "microservices.theory",
+    "title": "Microservices introductory concept",
+    "area": 3,
+    "type": "theory",
+    "minutes": 10,
+    "route": "topic/3/0",
+    "skills": [
+      "Idempotent APIs"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "microservices.challenge",
+    "title": "Microservices decision challenge",
+    "area": 3,
+    "type": "challenge",
+    "minutes": 10,
+    "route": "topic/3/3",
+    "skills": [
+      "Idempotent APIs"
+    ],
+    "prerequisites": [
+      "microservices.theory"
+    ],
+    "status": "available"
+  },
+  {
+    "id": "microservices.project",
+    "title": "Microservices workplace project brief",
+    "area": 3,
+    "type": "project",
+    "minutes": 60,
+    "route": "project/3",
+    "skills": [
+      "Idempotent APIs"
+    ],
+    "prerequisites": [
+      "microservices.challenge"
+    ],
+    "status": "brief",
+    "deliverable": "Design a checkout API and demonstrate what happens when a response is lost."
+  },
+  {
+    "id": "quantum.theory",
+    "title": "Quantum introductory concept",
+    "area": 4,
+    "type": "theory",
+    "minutes": 10,
+    "route": "topic/4/0",
+    "skills": [
+      "Measurement probability"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "quantum.challenge",
+    "title": "Quantum decision challenge",
+    "area": 4,
+    "type": "challenge",
+    "minutes": 10,
+    "route": "topic/4/3",
+    "skills": [
+      "Measurement probability"
+    ],
+    "prerequisites": [
+      "quantum.theory"
+    ],
+    "status": "available"
+  },
+  {
+    "id": "quantum.project",
+    "title": "Quantum workplace project brief",
+    "area": 4,
+    "type": "project",
+    "minutes": 60,
+    "route": "project/4",
+    "skills": [
+      "Measurement probability"
+    ],
+    "prerequisites": [
+      "quantum.challenge"
+    ],
+    "status": "brief",
+    "deliverable": "Compare measured frequencies for 10, 100 and 1,000 trials and explain the variation."
+  },
+  {
+    "id": "cybersecurity.theory",
+    "title": "Cybersecurity introductory concept",
+    "area": 5,
+    "type": "theory",
+    "minutes": 10,
+    "route": "topic/5/0",
+    "skills": [
+      "Least privilege"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "cybersecurity.challenge",
+    "title": "Cybersecurity decision challenge",
+    "area": 5,
+    "type": "challenge",
+    "minutes": 10,
+    "route": "topic/5/3",
+    "skills": [
+      "Least privilege"
+    ],
+    "prerequisites": [
+      "cybersecurity.theory"
+    ],
+    "status": "available"
+  },
+  {
+    "id": "cybersecurity.project",
+    "title": "Cybersecurity workplace project brief",
+    "area": 5,
+    "type": "project",
+    "minutes": 60,
+    "route": "project/5",
+    "skills": [
+      "Least privilege"
+    ],
+    "prerequisites": [
+      "cybersecurity.challenge"
+    ],
+    "status": "brief",
+    "deliverable": "Prepare a role matrix for analysts, authors and administrators. Explain how you would verify it."
+  },
+  {
+    "id": "cloud.lab",
+    "title": "Capacity simulator",
+    "area": 0,
+    "type": "lab",
+    "minutes": 15,
+    "route": "preview",
+    "skills": [
+      "Capacity planning"
+    ],
+    "prerequisites": [
+      "cloud.theory"
+    ],
+    "status": "available"
+  },
+  {
+    "id": "cloud.game",
+    "title": "Traffic rush game",
+    "area": 0,
+    "type": "game",
+    "minutes": 15,
+    "route": "topic/0/2",
+    "skills": [
+      "Capacity planning"
+    ],
+    "prerequisites": [
+      "cloud.theory"
+    ],
+    "status": "available"
+  },
+  {
+    "id": "cloud.quiz",
+    "title": "Public resilience quiz",
+    "area": 0,
+    "type": "quiz",
+    "minutes": 5,
+    "route": "quiz",
+    "skills": [
+      "Capacity planning"
+    ],
+    "prerequisites": [
+      "cloud.theory"
+    ],
+    "status": "available"
+  }
+]

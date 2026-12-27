@@ -1,0 +1,17 @@
+{
+  "name": "techcuriousminds",
+  "version": "1.0.0",
+  "description": "Technology learning and career planning platform.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/planning.test.mjs tests/api.test.mjs && node smoke.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "firebase-admin": "13.10.0",
+    "zod": "4.6.7"
+  },
+  "private": true
+}

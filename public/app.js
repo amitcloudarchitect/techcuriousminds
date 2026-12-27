@@ -81,9 +81,10 @@ async function authAction(action){
 function providerLogin(i){authAction(()=>window.tcmAuth.provider(i))}
 function resetPassword(){authAction(async()=>{const email=$('#auth-form').email.value;if(!email)throw Error('Enter your email address first.');await window.tcmAuth.reset(email);$('#auth-message').textContent='If this email is registered, a reset email will be sent.'})}
 window.setLearner=user=>{
+ careerOnSignIn(user)
  learner=user;saved=[];done=[]
  if(user)try{[saved,done]=JSON.parse(localStorage['tcm:'+user.uid]||'[[],[]]')}catch{}
- if(user&&['login','signup'].includes(location.hash.slice(1))){let target='dashboard';try{const requested=sessionStorage.tcmReturn;if(/^(event|course|area|topic|dashboard|projects|project)(\/[-a-z0-9]+)*$/.test(requested||''))target=requested;sessionStorage.removeItem('tcmReturn')}catch{}location.hash=target}
+ if(user&&['login','signup'].includes(location.hash.slice(1))){let target='dashboard';try{const requested=sessionStorage.tcmReturn;if(/^(event|course|area|topic|dashboard|projects|project|goal|growth|plan|baseline)(\/[-a-z0-9]+)*$/.test(requested||''))target=requested;sessionStorage.removeItem('tcmReturn')}catch{}location.hash=target}
  else render()
 }
 const outcomes=['Design resilient cloud infrastructure','Turn raw data into reliable insights','Build AI grounded in useful information','Design APIs that handle retries safely','Understand quantum measurement','Apply least-privilege access']
@@ -145,9 +146,10 @@ function render(){
  const privatePage=['dashboard','progress','saved','topic'].includes(page)
  if(privatePage&&!learner){loginView();return}
  if(['login','signup'].includes(page)){if(learner){location.hash='dashboard';return}loginView(page==='signup');return}
+ if(careerRender(page,location.hash.slice(1).split('/')))return
  if(platformRender(page,location.hash.slice(1).split('/')))return
 
- if(['home','how'].includes(page)){main.innerHTML=landing();pHomeEnhance();initLanding();if(page==='how')$('#how-section').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else window.scrollTo(0,0);return}
+ if(['home','how'].includes(page)){main.innerHTML=landing();pHomeEnhance();careerHome();initLanding();if(page==='how')$('#how-section').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else window.scrollTo(0,0);return}
  renderLearning()
 }
 const guestComplete=complete,guestBookmark=bookmark
@@ -162,4 +164,5 @@ render()
 document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()}
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#links').classList.contains('open')){$('#links').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');$('#menu-toggle').focus()}})
+
 
