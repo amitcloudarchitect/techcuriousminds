@@ -1,8 +1,8 @@
 # Interface structure
 
-The homepage in `public/experience.js` opens with four examples covering a first job, a career switch, growth at work and technology certifications. Each choice updates the role check, planner link, trial question and sample roadmap. The public trial reuses the six topic questions and does not record account scores. The `#how` route opens that trial. Existing drafts take priority over examples.
+The homepage in `public/experience.js` opens with four examples covering a first job, a career switch, growth at work and technology certifications. Each choice sets the planner link and starting lesson. A free lesson advances through Learn, Practise and Apply, with one step visible at a time. Changing the lesson topic resets practice without overwriting the chosen career goal. Responses stay on the page. The `#how` route opens this sample. Existing drafts take priority over examples.
 
-Career planning, all six paths, a practical AI workshop, career resources and a help link follow. The AI workshop remains available separately at `#ai-workshop`.
+The homepage ends with six learning paths. The AI sample links to the AI workshop. Career resources, CV review, industry updates and events are available in their respective menus.
 
 `public/navigation.js` owns the shared information architecture: Learn, Practice & Play, Career & Goals and Discover. Grouped header menus, the four-column footer and the platform guide derive their links from that one model. The guide distinguishes existing samples, planned environments and account features. Breadcrumbs help visitors return from inner pages. Existing destination URLs and authentication gates are retained.
 

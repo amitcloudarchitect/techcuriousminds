@@ -14,8 +14,8 @@ try:
   base='http://127.0.0.1:8365'
   page.goto(base)
   assert page.locator('.path-tile').count()==6
-  assert page.locator('.career-audiences>a').count()==5
-  assert page.locator('#example-body li').count()==3
+  assert page.locator('[data-example]').count()==4
+  assert page.locator('[data-step]').count()==3
   assert page.locator('.decision-demo').count()==1
   assert 'Build skills' in page.locator('main h1').inner_text()
   page.wait_for_timeout(1000)

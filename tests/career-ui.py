@@ -17,11 +17,11 @@ try:
   page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.enabledProviders=["google.com","password"];window.tcmAuth={token:async()=>"test.token.signature"};'))
   base='http://127.0.0.1:8369'
   page.goto(base)
-  page.wait_for_selector('.career-home')
+  page.wait_for_selector('.route-example')
   page.select_option('#sample-goal-select','2')
-  assert 'AI engineer' in page.locator('#career-home-preview').inner_text()
+  assert 'AI engineer' in page.locator('#trial').inner_text()
   page.get_by_role('button',name='Technology certifications').click()
-  page.locator('.direction .btn').click()
+  page.locator('#example-body a').click()
   assert page.locator('select[name=goalKind]').input_value()=='certification'
   assert page.locator('select[name=targetRole]').input_value()=='cloud-architect'
   page.get_by_role('button',name='Save & continue',exact=False).click()
@@ -34,7 +34,7 @@ try:
   page.get_by_role('button',name='Save browser draft',exact=True).click()
   page.goto(base+'/#home')
   page.get_by_role('button',name='Technology certifications').click()
-  page.locator('.direction .btn').click()
+  page.locator('#example-body a').click()
   assert page.locator('select[name=certificationId]').input_value()=='azure-az104'
   page.evaluate("localStorage.removeItem('tcm-career-draft:guest')")
   page.goto(base+'/#goal/switch')

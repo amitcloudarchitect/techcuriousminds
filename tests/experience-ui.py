@@ -11,8 +11,8 @@ try:
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.enabledProviders=["google.com","password"];'))
   page.goto('http://localhost:8375');page.wait_for_selector('.decision-demo');page.wait_for_timeout(900)
-  assert page.locator('.career-home').evaluate('(e)=>!!(e.compareDocumentPosition(document.querySelector(".path-section")) & Node.DOCUMENT_POSITION_FOLLOWING)')
-  assert page.locator('.career-home').count()==1
+  assert page.locator('.route-example').evaluate('(e)=>!!(e.compareDocumentPosition(document.querySelector(".path-section")) & Node.DOCUMENT_POSITION_FOLLOWING)')
+  assert page.locator('.route-example').count()==1
   assert page.locator('.decision-demo').count()==1
   assert page.locator('.goal-section,.benefits,#industry-home').count()==0
   assert page.locator('main h1').count()==1

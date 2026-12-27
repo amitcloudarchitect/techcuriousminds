@@ -17,14 +17,15 @@ try:
   page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.enabledProviders=["google.com","password"];'))
   base='http://127.0.0.1:8387';page.goto(base)
   assert 'Build skills' in page.locator('main h1').inner_text()
-  assert page.locator('.field-notes a[href="#ai-workshop"]').count()==1
+  assert page.locator('[data-reply]').count()==0
   assert page.locator('.career-front .path-tile').count()==6
   assert page.locator('.decision-demo').count()==1
   assert page.locator('#platform-numbers,.opportunity-banner').count()==0
-  page.wait_for_selector('#career-home-preview')
+  page.screenshot(path='/tmp/tcm-guided-home.png',full_page=True)
+  page.locator('#start-example').click();assert page.locator('#how-section').evaluate('e=>e===document.activeElement')
   assert page.locator('#sample-goal-select').input_value()=='1'
   page.select_option('#sample-goal-select','2')
-  assert 'AI engineer' in page.locator('#career-home-preview').inner_text()
+  assert 'AI engineer' in page.locator('#trial').inner_text()
   page.wait_for_timeout(800);page.screenshot(path='/tmp/tcm-ai-home.png',full_page=True)
   page.goto(base+'/#sample-plan/ai');page.wait_for_selector('.growth-roadmap');assert 'AI Engineer' in page.locator('main').inner_text();assert 'Policy assistant decision workshop' in page.locator('main').inner_text()
   page.get_by_role('link',name='Explore the sample dashboard',exact=True).click();page.wait_for_selector('.growth-ring');assert 'AI Engineer' in page.locator('main').inner_text()
@@ -45,7 +46,7 @@ try:
   page.goto(base+'/#goal/ai-engineer');page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='ai-engineer'
   page.select_option('select[name=targetRole]','cloud-architect');page.get_by_role('button',name='Save browser draft',exact=True).click()
   page.goto(base+'/#ai-workshop');page.goto(base+'/#goal/ai-engineer');page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='cloud-architect'
-  page.evaluate("localStorage.removeItem('tcm-career-draft:guest')");page.goto(base);page.locator('.hero-copy .btn').click();page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='data-engineer';assert page.locator('select[name=goalKind]').input_value()=='first-role'
+  page.evaluate("localStorage.removeItem('tcm-career-draft:guest')");page.goto(base);page.locator('#example-body a').click();page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='data-engineer';assert page.locator('select[name=goalKind]').input_value()=='first-role'
   for width in [1440,1024,768,600,390,320]:
    page.set_viewport_size({'width':width,'height':900})
    for route in ['home','ai-workshop']:
@@ -54,16 +55,21 @@ try:
      for i,role,area in [(3,'cloud-architect',0),(1,'cloud-architect',0),(2,'cloud-security-engineer',5),(0,'data-engineer',1)]:
       page.locator(f'[data-example="{i}"]').click()
       if i==3:
-       assert 'AWS Solutions Architect' in page.locator('#career-home-preview h3').inner_text()
-       assert '#goal/certification~cloud-architect'==page.locator('.direction .btn').get_attribute('href')
-       assert page.locator('#example-body a').get_attribute('href')=='#self-assessment/cloud-architect'
+       assert 'AWS Solutions Architect' in page.locator('#example-body strong').inner_text()
+       assert '#goal/certification~cloud-architect'==page.locator('#example-body a').get_attribute('href')
+       page.locator('[data-step="2"]').click()
+       assert page.locator('#trial a[href="#self-assessment/cloud-architect"]').count()==1
        assert page.evaluate('document.documentElement.scrollWidth')<=width
-      assert role in page.locator('.direction .btn').get_attribute('href')
-      assert page.locator(f'[data-try="{area}"]').get_attribute('aria-pressed')=='true'
+      assert role in page.locator('#example-body a').get_attribute('href')
+      assert page.locator('#sample-goal-select').input_value()==str(area)
      for i,answer in enumerate([1,2,0,1,2,0]):
-      page.locator(f'[data-try="{i}"]').click()
+      page.select_option('#sample-goal-select',str(i))
+      page.locator('#lesson-next').click()
       page.locator(f'[data-reply="{answer}"]').click()
       assert 'Correct.' in page.locator('#reason').inner_text()
+      page.locator('#lesson-next').click()
+      assert page.locator(f'#trial a[href="#project/{i}"]').count()==1
+      if i==2:assert page.locator('#trial a[href="#ai-workshop"]').count()==1
       assert page.evaluate('document.documentElement.scrollWidth')<=width,(width,i)
      continue
     page.wait_for_selector('#ai-decision-form');page.wait_for_timeout(200)
