@@ -25,7 +25,7 @@ Next Cloud sequence: compute and scaling, storage, networking, identity, contain
 
 ## White interface redesign
 
-The homepage includes a connected-topic illustration, motion controls, six subject pathways, a four-step learning journey and a public Cloud sample. The authenticated learning routes and Firebase account flows are retained. The public sample does not write learner progress.
+The homepage includes a connected-topic illustration, motion controls, six subject pathways, a six-step learning journey and a public Cloud sample. The authenticated learning routes and Firebase account flows are retained. The public sample does not write learner progress.
 
 Only Google and email/password are shown by default for the configured production Firebase project. This reflects the enabled providers at setup. To change the displayed providers, set Cloud Run AUTH_ENABLED_PROVIDERS to a comma-separated list of enabled provider IDs: google.com,password,microsoft.com,facebook.com. Enable the corresponding providers in Firebase first. Microsoft and Facebook credentials remain in Firebase, outside the source code.
 
@@ -36,3 +36,18 @@ No build step or frontend dependencies are required. Check JavaScript with node 
 For browser tests, install Python Playwright and its Chromium browser, then run python tests/ui.py from the repository root. Optionally set BROWSER_PATH to an existing Chromium executable. The script starts a local server on port 8365. It checks responsive overflow at five widths, preview tabs and keyboard navigation, the simulator, banner pause and reduced motion, search, configured-provider display, authentication route gates, the existing Cloud challenge, and per-account progress isolation.
 
 The browser tests stub the authentication module. They do not exercise a live Google account login. Firebase provider consent and real email delivery require separate live account testing. Progress remains local to the current browser and user ID.
+
+
+## Connected platform foundation
+
+Read PRODUCT_BRIEF.md for scope and delivery decisions. The existing plain JavaScript stack is retained. public/platform.js contains structured sample directories and reusable page templates. Existing Firebase login and lesson URLs are preserved.
+
+Public destinations include Explore, learning areas, course previews, Practice & Play, Challenges & Hackathons, Events, Career Hub and Community. The onboarding form makes a deterministic recommendation from the visitor's goal, experience, interests, role and weekly time. It is not a validated skills assessment.
+
+The signed-in dashboard displays actual local lesson completion, saved paths, project checklists and saved demonstration events. No mock user login or fabricated community activity is provided. New platform preferences use a separate tcm-platform:<user ID or guest> browser-storage key. Original tcm:<user ID> progress keys are unchanged. These records do not sync across devices.
+
+Events are fictional, undated samples. Filters and month navigation work, but no real event feed, registrations or external registration links are connected. Calendar download creates an all-day PERSONAL reminder on the visitor's chosen date, with the sample status stated in the file. Saving a demonstration event does not register or reserve attendance.
+
+The public quiz and simulator work without an account. Existing authenticated course challenges continue to record completion. Portfolios use a local self-checklist. Uploads, code execution, cloud resource provisioning, formal assessments, real competitions, judging, leaderboards, discussion posting, matching, mentoring and verified job feeds remain planned. Completion markers are not accredited certifications.
+
+The browser suite covers 32 public routes at five widths, onboarding persistence, filters, public quiz, event calendars and reminder download, account-scoped saved events and paths, lesson completion, progress isolation, search, mobile navigation, keyboard tabs and reduced motion. Authentication is stubbed in browser tests. Real provider consent, email delivery and cloud synchronization are not tested by that suite.
