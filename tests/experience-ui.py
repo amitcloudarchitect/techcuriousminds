@@ -16,7 +16,7 @@ try:
   assert page.locator('.discovery-section').count()==1
   assert page.locator('.goal-section,.benefits,#industry-home').count()==0
   assert page.locator('main h1').count()==1
-  assert page.locator('.footer-group').count()==3
+  assert page.locator('.footer-group').count()==4
   page.screenshot(path='/tmp/tcm-home-desktop.png',full_page=True)
   for width in [1440,1024,900,768,600,390,320]:
    page.set_viewport_size({'width':width,'height':950})

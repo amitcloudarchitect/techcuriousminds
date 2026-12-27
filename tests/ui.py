@@ -111,8 +111,8 @@ try:
   assert page.locator('#tab-apply').get_attribute('aria-selected')=='true'
   page.goto(base+'/#home')
   page.locator('#menu-toggle').click()
-  page.locator('.nav-group summary').first.click()
-  page.get_by_role('link',name='Events & Hackathons',exact=True).first.click()
+  page.locator('.nav-discover summary').click()
+  page.get_by_role('link',name='Events directory',exact=True).first.click()
   page.wait_for_function("document.querySelector('main h1')?.textContent==='Be where the ideas happen.'")
   page.goto(base+'/#home')
   page.emulate_media(reduced_motion='reduce')

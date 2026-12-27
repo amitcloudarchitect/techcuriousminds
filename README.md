@@ -60,3 +60,7 @@ See [CAREER_PLANNING.md](CAREER_PLANNING.md) for the five-step goal flow, public
 ## Guided assessments and discovery
 
 See [ASSESSMENTS_AND_DISCOVERY.md](ASSESSMENTS_AND_DISCOVERY.md) for guided role questions, self-assessment scoring, CV self-review, official industry-feed integration, 2027 research limitations, and opt-in employer introductions. No placement promises, company partnerships or candidate rankings are fabricated.
+
+## Navigation and learner needs
+
+See [UI_STRUCTURE.md](UI_STRUCTURE.md) for the shared menu model, problem-to-solution homepage, public platform guide, breadcrumbs, responsive typography and keyboard behaviour.
