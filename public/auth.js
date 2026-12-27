@@ -1,11 +1,13 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,FacebookAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'
 const config=await fetch('/auth-config').then(r=>{if(!r.ok)throw Error('Configuration unavailable');return r.json()}).catch(()=>({}))
+window.enabledProviders=config.enabledProviders||[]
 let auth
 if(config.apiKey&&config.authDomain&&config.projectId){
  auth=getAuth(initializeApp(config))
  onAuthStateChanged(auth,user=>window.setLearner(user?{uid:user.uid}:null))
 }
+if(window.enabledProviders.length)window.dispatchEvent(new Event('auth-config-ready'))
 function ready(){if(!auth)throw Error('Sign-in is not available yet. Please return after account setup is complete.')}
 async function attempt(action){
  ready()
@@ -32,3 +34,4 @@ window.tcmAuth={
  reset:email=>attempt(()=>sendPasswordResetEmail(auth,email)),
  logout:async()=>{await signOut(auth);location.hash='home'}
 }
+
