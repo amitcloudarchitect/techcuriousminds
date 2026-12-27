@@ -60,12 +60,12 @@ try:
     page.wait_for_url('**/#guide')
     assert page.locator('#menu-toggle').get_attribute('aria-expanded')=='false'
   page.set_viewport_size({'width':390,'height':844});page.goto(base+'/#solutions')
-  page.locator('[data-need=real-world]').click()
+  page.select_option('#need-mobile-choice','real-world')
   page.get_by_role('button',name='Choose another challenge',exact=False).click()
-  assert page.locator('[data-need=real-world]').evaluate('(e)=>e===document.activeElement')
+  assert page.locator('#need-mobile-choice').evaluate('(e)=>e===document.activeElement')
   page.screenshot(path='/tmp/tcm-problems-mobile.png',full_page=True)
   page.goto(base+'/#home');assert not page.locator('#page-context').is_visible()
-  page.emulate_media(reduced_motion='reduce');page.locator('[data-need=fun]').click()
+  page.emulate_media(reduced_motion='reduce');page.select_option('#need-mobile-choice','fun')
   assert page.locator('[data-need=fun]').evaluate('(e)=>getComputedStyle(e).transitionDuration')=='0s'
   assert not errors,errors
   print(json.dumps({'passed':'six challenge previews, real destinations, shared menu/guide routes, breadcrumbs, search, menu bounds at seven widths, keyboard dismissal, mobile focus return, reduced motion','errors':errors}))

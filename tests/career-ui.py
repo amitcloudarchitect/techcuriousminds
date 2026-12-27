@@ -19,7 +19,8 @@ try:
   assert page.locator('#goal-form textarea').count()==0
   page.select_option('select[name=targetRole]','cloud-architect')
   page.select_option('select[name=goalKind]','switch')
-  page.select_option('select[name=secondaryRoles]',['ai-engineer'])
+  page.locator('.secondary-role-picker summary').click()
+  page.locator('input[name=secondaryRoles][value=ai-engineer]').check()
   page.get_by_role('button',name='Save browser draft',exact=True).click()
   page.get_by_role('button',name='Save & continue',exact=False).click()
   page.select_option('select[name=currentFamily]','operations')

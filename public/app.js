@@ -140,7 +140,7 @@ function render(){
  clearInterval(wordTimer);revealObserver?.disconnect()
  const page=location.hash.slice(1).split('/')[0]||'home'
  experienceContext(page)
- $('#links').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false')
+ setMobileMenu(false)
  $('#tools').innerHTML='<button class="header-search" aria-label="Search the platform" onclick="platformSearch()">'+icon('search',19)+'</button>'+(learner?'<a class="btn small account-link" href="#dashboard" aria-label="My learning dashboard"><span class="account-label">My Learning</span>'+icon('user',18)+'</a>':'<a class="signin" href="#login">Sign In</a>'+link('paths','Start Learning','btn small'))
  document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+page))
  dialog.close()
@@ -158,7 +158,7 @@ function render(){
 const guestComplete=complete,guestBookmark=bookmark
 complete=function(id){if(learner)guestComplete(id)}
 bookmark=function(i,btn){if(!learner){location.hash='login';return}guestBookmark(i,btn)}
-$('#menu-toggle').onclick=()=>{const open=$('#links').classList.toggle('open');$('#menu-toggle').setAttribute('aria-expanded',open)}
+$('#menu-toggle').onclick=()=>setMobileMenu(!$('#links').classList.contains('open'))
 window.addEventListener('scroll',()=>$('header').classList.toggle('scrolled',scrollY>10),{passive:true})
 window.addEventListener('auth-config-ready',()=>{if(['login','signup'].includes(location.hash.slice(1)))render()})
 onhashchange=render
@@ -168,6 +168,6 @@ render()
 
 document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()}
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#links').classList.contains('open')){$('#links').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');$('#menu-toggle').focus()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#links').classList.contains('open')){setMobileMenu(false,true)}})
 
 

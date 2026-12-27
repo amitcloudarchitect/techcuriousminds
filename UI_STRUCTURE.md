@@ -26,3 +26,13 @@ The decorative learning blueprint is CSS and inline SVG, with no external image 
 Validation: `npm test`, `tests/ui.py`, `tests/career-ui.py`, `tests/aspire-ui.py` `tests/experience-ui.py` and `tests/navigation-ui.py`. Set BROWSER_PATH when using an existing Chromium binary. Browser authentication and account-write tests use fixtures. Real AI and Firestore configuration remain a separate operational dependency.
 
 Supporting typography uses a native UI font stack, consistent heading weights and readable body spacing without an external font download. The palette uses navy text, cobalt actions, teal selection states and restrained violet accents.
+
+## Mobile interaction
+
+`public/mobile.css` is the final mobile layer. Phone layouts use larger text, at least 44px key tap targets, 48px form fields and 16px native input text to reduce automatic input zoom on iOS. Filters stack on narrow phones. Dashboard links scroll within their own horizontal strip. Code and dense content can scroll inside bounded containers. Safe-area padding and dynamic viewport heights support browser chrome and landscape screens without disabling pinch zoom.
+
+The mobile menu locks background scrolling and makes the page content inert while open. Escape, navigation and resizing to desktop restore normal interaction. Keyboard focus stays within the active header, and mobile search closes the menu before opening its dialog with a meaningful return focus target.
+
+On phones, a compact native selector replaces the long list of learner challenges. Its selected state stays synchronised with the desktop buttons. The career form uses a checkbox disclosure for additional roles across devices, enforces four selections, preserves browser drafts and updates primary-goal choices immediately.
+
+Run `tests/mobile-ui.py` for touch-enabled Chromium contexts at 320, 360, 390 and 430px plus landscape. It checks representative tap targets, input font sizes, role limits and persistence, menu scroll locking and recovery, search focus, native challenge selection, the simulator and public-route overflow. Existing responsive and account-flow suites remain applicable. These checks emulate mobile devices and do not replace physical iPhone/Android validation.
