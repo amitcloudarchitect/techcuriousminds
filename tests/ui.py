@@ -15,9 +15,9 @@ try:
   page.goto(base)
   assert page.locator('.path-tile').count()==6
   assert page.locator('.career-audiences>a').count()==5
-  assert page.locator('.journey li').count()==4
-  assert page.locator('.ai-workshop').count()==1
-  assert 'Learn AI.' in page.locator('main h1').inner_text()
+  assert page.locator('#example-body li').count()==3
+  assert page.locator('.decision-demo').count()==1
+  assert 'Build skills' in page.locator('main h1').inner_text()
   page.wait_for_timeout(1000)
   page.screenshot(path='/tmp/phase1-home.png',full_page=True)
   page.goto(base+'/#onboarding/switch')
@@ -109,7 +109,7 @@ try:
   page.wait_for_function("document.querySelector('main h1')?.textContent==='Be where the ideas happen.'")
   page.goto(base+'/#home')
   page.emulate_media(reduced_motion='reduce')
-  assert page.locator('.ai-board').evaluate('(e)=>getComputedStyle(e).animationName')=='none'
+  assert page.locator('#example-body').evaluate('(e)=>getComputedStyle(e).animationName')=='none'
   print(json.dumps({'passed':'phase-one navigation, 32 public routes at five widths, onboarding, practice filters, quiz, event filters/calendar/download/save, identity isolation, real course challenge, global search, keyboard tabs, motion controls and reduced motion','browser_errors':errors}))
   assert not errors,errors
   browser.close()

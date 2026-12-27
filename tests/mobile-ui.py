@@ -13,7 +13,7 @@ try:
    page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
    page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.enabledProviders=["google.com","password"];'))
    page.route('**/api/talent/feed',lambda r:r.fulfill(content_type='application/json',body=json.dumps({'items':[],'sources':[],'fetchedAt':'2026-12-27','note':'Test feed','cached':False})))
-   page.goto(base);page.wait_for_selector('.ai-workshop')
+   page.goto(base);page.wait_for_selector('.decision-demo')
    assert page.evaluate('document.documentElement.scrollWidth')<=width,(width,'home')
    page.locator('#menu-toggle').click()
    assert page.locator('body').evaluate('(e)=>getComputedStyle(e).overflow')=='hidden'

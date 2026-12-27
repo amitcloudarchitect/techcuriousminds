@@ -136,7 +136,7 @@ function initLanding(){
  tabs.forEach((tab,i)=>tab.onkeydown=e=>{let next;if(e.key==='ArrowRight')next=(i+1)%3;if(e.key==='ArrowLeft')next=(i+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next!==undefined){e.preventDefault();tabs[next].click();tabs[next].focus()}})
 }
 function render(){
- main.classList.remove('platform-page','experience-home','solutions-page','ai-home','ai-workshop-page');clearInterval(pOpportunityTimer);document.querySelectorAll('header details[open]').forEach(d=>d.open=false)
+ main.classList.remove('platform-page','experience-home','solutions-page','career-front','ai-workshop-page');clearInterval(pOpportunityTimer);document.querySelectorAll('header details[open]').forEach(d=>d.open=false)
  clearInterval(wordTimer);revealObserver?.disconnect()
  const page=location.hash.slice(1).split('/')[0]||'home'
  experienceContext(page)

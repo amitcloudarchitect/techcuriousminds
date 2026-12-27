@@ -11,13 +11,14 @@ try:
   page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:requests.append(r.url))
   page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.enabledProviders=["google.com","password"];'))
   base='http://127.0.0.1:8387';page.goto(base)
-  assert 'Learn AI.' in page.locator('main h1').inner_text()
-  assert page.locator('.hero-copy a[href="#ai-workshop"]').count()==1
-  assert page.locator('.ai-home .path-tile').count()==6
-  assert page.locator('.ai-workshop').count()==1
+  assert 'Build skills' in page.locator('main h1').inner_text()
+  assert page.locator('.field-notes a[href="#ai-workshop"]').count()==1
+  assert page.locator('.career-front .path-tile').count()==6
+  assert page.locator('.decision-demo').count()==1
   assert page.locator('#platform-numbers,.opportunity-banner').count()==0
   page.wait_for_selector('#career-home-preview')
-  assert page.locator('#sample-goal-select').input_value()=='2'
+  assert page.locator('#sample-goal-select').input_value()=='1'
+  page.select_option('#sample-goal-select','2')
   assert 'AI engineer' in page.locator('#career-home-preview').inner_text()
   page.wait_for_timeout(800);page.screenshot(path='/tmp/tcm-ai-home.png',full_page=True)
   page.goto(base+'/#sample-plan/ai');page.wait_for_selector('.growth-roadmap');assert 'AI Engineer' in page.locator('main').inner_text();assert 'Policy assistant decision workshop' in page.locator('main').inner_text()
@@ -39,11 +40,23 @@ try:
   page.goto(base+'/#goal/ai-engineer');page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='ai-engineer'
   page.select_option('select[name=targetRole]','cloud-architect');page.get_by_role('button',name='Save browser draft',exact=True).click()
   page.goto(base+'/#ai-workshop');page.goto(base+'/#goal/ai-engineer');page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='cloud-architect'
-  page.evaluate("localStorage.removeItem('tcm-career-draft:guest')");page.goto(base);page.locator('.career-audiences a').first.click();page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='ai-engineer';assert page.locator('select[name=goalKind]').input_value()=='first-role'
+  page.evaluate("localStorage.removeItem('tcm-career-draft:guest')");page.goto(base);page.locator('.hero-copy .btn').click();page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='data-engineer';assert page.locator('select[name=goalKind]').input_value()=='first-role'
   for width in [1440,1024,768,600,390,320]:
    page.set_viewport_size({'width':width,'height':900})
    for route in ['home','ai-workshop']:
-    page.goto(base+'/#'+route);page.wait_for_selector('#ai-decision-form');page.wait_for_timeout(200)
+    page.goto(base+'/#'+route)
+    if route=='home':
+     for i,role,area in [(1,'cloud-architect',0),(2,'cloud-security-engineer',5),(0,'data-engineer',1)]:
+      page.locator(f'[data-example="{i}"]').click()
+      assert role in page.locator('.direction .btn').get_attribute('href')
+      assert page.locator(f'[data-try="{area}"]').get_attribute('aria-pressed')=='true'
+     for i,answer in enumerate([1,2,0,1,2,0]):
+      page.locator(f'[data-try="{i}"]').click()
+      page.locator(f'[data-reply="{answer}"]').click()
+      assert 'Correct.' in page.locator('#reason').inner_text()
+      assert page.evaluate('document.documentElement.scrollWidth')<=width,(width,i)
+     continue
+    page.wait_for_selector('#ai-decision-form');page.wait_for_timeout(200)
     assert page.evaluate('document.documentElement.scrollWidth')<=width,(width,route)
     if width<=700:
      assert page.locator('.ai-case-switcher').is_hidden();page.select_option('#ai-case-select','1')
@@ -54,7 +67,7 @@ try:
     assert 'well-supported' in page.locator('#ai-feedback').inner_text()
   page.set_viewport_size({'width':320,'height':568});page.goto(base);box=page.locator('.hero-copy .btn').bounding_box();assert box['y']+box['height']<=568
   page.set_viewport_size({'width':390,'height':844});page.goto(base);page.wait_for_timeout(800);page.screenshot(path='/tmp/tcm-ai-mobile.png',full_page=True)
-  page.emulate_media(reduced_motion='reduce');assert page.locator('.ai-board').evaluate('(e)=>getComputedStyle(e).animationName')=='none'
+  page.emulate_media(reduced_motion='reduce');assert page.locator('#example-body').evaluate('(e)=>getComputedStyle(e).animationName')=='none'
   assert not errors,errors
-  print(json.dumps({'passed':'AI-first homepage, three teaching decisions, correct/incorrect feedback, reset, no model calls, registered content, AI goal default without draft overwrite, mobile selectors, six viewport widths and reduced motion','errors':errors}));b.close()
+  print(json.dumps({'passed':'career-first homepage, three teaching decisions, correct/incorrect feedback, reset, no model calls, registered content, AI goal default without draft overwrite, mobile selectors, six viewport widths and reduced motion','errors':errors}));b.close()
 finally:s.terminate()

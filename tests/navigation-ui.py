@@ -11,7 +11,7 @@ try:
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.enabledProviders=["google.com","password"];'))
   base='http://127.0.0.1:8378'
-  page.goto(base);page.locator('.ai-workshop').wait_for();page.goto(base+'/#solutions');page.locator('.learning-needs').wait_for()
+  page.goto(base);page.locator('.decision-demo').wait_for();page.goto(base+'/#solutions');page.locator('.learning-needs').wait_for()
   assert page.locator('.needs-choices button').count()==6
   assert page.locator('.footer-group').count()==4
   for i in range(6):

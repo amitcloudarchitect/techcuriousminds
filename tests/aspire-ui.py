@@ -12,8 +12,8 @@ try:
   page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.enabledProviders=["google.com","password"];window.tcmAuth={token:async()=>"test.token.signature"};'))
   page.route('**/api/talent/feed',lambda r:r.fulfill(content_type='application/json',body=json.dumps({'items':[{'title':'An official cloud update','link':'https://cloud.google.com/blog/','source':'Google Cloud Blog','publishedAt':'2026-12-26T00:00:00Z','areas':[0,2]}],'fetchedAt':'2026-12-27T00:00:00Z','cached':False,'sources':[{'name':'Google Cloud Blog','page':'https://cloud.google.com/blog/','status':'available'}],'note':'Publisher headlines only.'})))
   base='http://127.0.0.1:8370'
-  page.goto(base);page.wait_for_selector('.ai-workshop')
-  assert page.locator('.ai-workshop').count()==1
+  page.goto(base);page.wait_for_selector('.decision-demo')
+  assert page.locator('.decision-demo').count()==1
   page.goto(base+'/#self-assessment/cloud-architect')
   page.wait_for_selector('#role-assessment-form')
   for name,value in [('c-capacity',1),('c-monitor',1),('c-failure',2)]:

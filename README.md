@@ -1,6 +1,6 @@
 # TechCuriousMinds
 
-A technology learning platform for students, career switchers and experienced engineers. The public homepage leads with practical AI learning: evidence, permission boundaries and evaluation in a fictional policy-assistant exercise. Cloud, Data, Microservices, Quantum and Cybersecurity remain available. Introductions are free; advanced labs are planned. See [UI_STRUCTURE.md](UI_STRUCTURE.md) for the current homepage and shared navigation.
+A technology learning platform for students, career switchers and experienced engineers. Visitors can explore first jobs, career changes and growth at work through example paths and interactive decisions across Cloud, Data, AI, Microservices, Quantum and Cybersecurity. Introductions are free; advanced labs are planned. See [UI_STRUCTURE.md](UI_STRUCTURE.md) for the current homepage and shared navigation.
 
 ## Preview
 

@@ -1,16 +1,8 @@
 # Interface structure
 
-The public homepage is composed by `renderAIHome` in `public/ai-learning.js`, called from the shared experience entry point. Its story is “Learn AI. Make it useful.” The order is:
+The homepage in `public/experience.js` opens with three career examples. Each choice updates the role check, planner link, trial question and sample roadmap. The public trial reuses the six topic questions and does not record account scores. The `#how` route opens that trial. Existing drafts take priority over examples.
 
-1. An AI support-assistant problem and an illustrative source-to-review workflow.
-2. Three concrete questions about knowledge, action and evaluation.
-3. A working public policy-assistant decision exercise.
-4. An introductory learning sequence: grounding, boundaries, uncertain cases and a design brief.
-5. Career planning with AI Engineer as the initial public sample.
-6. All six technology areas, with AI first and the supporting engineering context explained.
-7. A compact help/resource strip, invitation and FAQs.
-
-The homepage omits the former role-count strip, generic problem catalogue and opportunity carousel. Common learning problems remain available on `#solutions`; events and other platform areas remain in the shared menus and guide.
+Career planning, all six paths, a practical AI workshop, career resources and a help link follow. The AI workshop remains available separately at `#ai-workshop`.
 
 `public/navigation.js` owns the shared information architecture: Learn, Practice & Play, Career & Goals and Discover. Grouped header menus, the four-column footer and the platform guide derive their links from that one model. The guide distinguishes existing samples, planned environments and account features. Breadcrumbs help visitors return from inner pages. Existing destination URLs and authentication gates are retained.
 
@@ -22,7 +14,7 @@ The `#solutions` help page provides six challenge-to-solution previews: role-spe
 
 Growth dashboards retain separate activity, self-report and assessment evidence. Roadmap phases are presented horizontally on desktop and vertically on phones. The weekly activity widgets use two columns where space permits. Section shortcuts move focus to the requested heading without changing the active plan or router state. Assessment and CV widgets are paired. Personal records stay behind authentication, and the public dashboard is labelled illustrative.
 
-The AI workflow illustration uses HTML and inline SVG. It is explicitly illustrative, with a fictional policy and no claimed live response. Entrance motion respects reduced motion; the new homepage has no persistent moving banner.
+Entrance motion respects reduced motion; the new homepage has no persistent moving banner.
 
 Validation: `npm test`, `tests/ui.py`, `tests/career-ui.py`, `tests/aspire-ui.py` `tests/experience-ui.py` and `tests/navigation-ui.py`. Set BROWSER_PATH when using an existing Chromium binary. Browser authentication and account-write tests use fixtures. Real AI and Firestore configuration remain a separate operational dependency.
 
@@ -40,12 +32,12 @@ Run `tests/mobile-ui.py` for touch-enabled Chromium contexts at 320, 360, 390 an
 
 ## Public AI teaching exercise
 
-`#ai-workshop` and the homepage use the same three-decision component. Fictional policy text is supplied in full. Learners practise citing relevant evidence, respecting read-only permissions and recognising missing exception rules. Fixed explanations give feedback on each choice; a session-only result counts checked decisions and correct answers. Reset clears it. Nothing is sent to a model, stored as an account assessment or interpreted as job readiness.
+`#ai-workshop` contains a three-decision component. Fictional policy text is supplied in full. Learners practise citing relevant evidence, respecting read-only permissions and recognising missing exception rules. Fixed explanations give feedback on each choice; a session-only result counts checked decisions and correct answers. Reset clears it. Nothing is sent to a model, stored as an account assessment or interpreted as job readiness.
 
 The real content ID `ai.policy-workshop` maps the exercise into the career catalogue, with `ai.theory` as a roadmap prerequisite. The public activity library and global search expose it. Advanced tool-calling labs remain explicitly planned. The existing project brief asks for sources, expected citations and cases where an assistant should decline to guess.
 
 `#goal/ai-engineer` seeds an AI role only for an empty draft. Existing learner goals are preserved. Other role presets and the other five technology areas remain available.
 
-`tests/ai-learning-ui.py` checks wrong and correct feedback, all three decisions, reset, no model requests, registered content, AI-first sample selection, draft preservation, six screen widths and reduced motion.
+`tests/ai-learning-ui.py` checks wrong and correct feedback, all three decisions, reset, no model requests, registered content, career example selection, draft preservation, six screen widths and reduced motion.
 
-The AI homepage links to `#sample-plan/ai` and `#sample-growth/ai`. These read an explicitly illustrative AI catalogue sample; existing sample URLs retain their Cloud defaults. The public sample API accepts `area=2` and does not load any learner account.
+AI samples are available at `#sample-plan/ai` and `#sample-growth/ai`. These read an explicitly illustrative AI catalogue sample; existing sample URLs retain their Cloud defaults. The public sample API accepts `area=2` and does not load any learner account.
