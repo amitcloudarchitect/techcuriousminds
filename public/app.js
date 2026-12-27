@@ -31,7 +31,7 @@ function renderLearning(){
  document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(page==='topic'?'paths':page||'home')))
  const count=done.filter(Number.isInteger).length
  if(page==='topic'&&t&&modes[mode]){
- main.innerHTML=`<a href="#paths" class="blue">← Learning paths</a><div class="panel"><div class="eyebrow">${t[0]} / Free introduction</div><h2>${t[1]}</h2>
+ main.innerHTML=`<a href="#paths" class="blue">← Learning paths</a><div class="panel"><div class="eyebrow">${t[0]} / Free introduction</div><h1 class="lesson-title">${t[1]}</h1>
  <div class="filters">${modes.map((s,j)=>`<a class="${mode===j?'active':''}" href="#topic/${i}/${j}">${s}</a>`).join('')}</div>
  <section id="lesson"></section></div><div class="panel"><div class="eyebrow">Planned · Paid advanced lab</div><h3>${t[11]}</h3></div>`
  const lesson=$('#lesson')
@@ -60,7 +60,7 @@ function renderLearning(){
 function answer(i,j){
  const t=topics[i],correct=j===t[8]
  if(correct)complete(i)
- $('#feedback').innerHTML=correct?`<b>Correct · Introduction complete</b><p>${t[9]}</p>${link('topic/'+i+'/4','Apply it at work')}`:`<b>Try again</b><p>${t[5]}</p>`
+ $('#feedback').innerHTML=correct?`<div class="completion"><b>Correct · Introduction complete</b></div><p>${t[9]}</p>${link('topic/'+i+'/4','Apply it at work')}`:`<b>Try again</b><p>${t[5]}</p>`
 }
 function game(round){
  const demand=[175,410,300][round]
@@ -83,7 +83,7 @@ function resetPassword(){authAction(async()=>{const email=$('#auth-form').email.
 window.setLearner=user=>{
  learner=user;saved=[];done=[]
  if(user)try{[saved,done]=JSON.parse(localStorage['tcm:'+user.uid]||'[[],[]]')}catch{}
- if(user&&['login','signup'].includes(location.hash.slice(1)))location.hash='dashboard'
+ if(user&&['login','signup'].includes(location.hash.slice(1))){let target='dashboard';try{const requested=sessionStorage.tcmReturn;if(/^(event|course|area|topic|dashboard|projects|project)(\/[-a-z0-9]+)*$/.test(requested||''))target=requested;sessionStorage.removeItem('tcmReturn')}catch{}location.hash=target}
  else render()
 }
 const outcomes=['Design resilient cloud infrastructure','Turn raw data into reliable insights','Build AI grounded in useful information','Design APIs that handle retries safely','Understand quantum measurement','Apply least-privilege access']
@@ -135,17 +135,19 @@ function initLanding(){
  tabs.forEach((tab,i)=>tab.onkeydown=e=>{let next;if(e.key==='ArrowRight')next=(i+1)%3;if(e.key==='ArrowLeft')next=(i+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next!==undefined){e.preventDefault();tabs[next].click();tabs[next].focus()}})
 }
 function render(){
+ main.classList.remove('platform-page');clearInterval(pOpportunityTimer);document.querySelectorAll('header details[open]').forEach(d=>d.open=false)
  clearInterval(wordTimer);revealObserver?.disconnect()
  const page=location.hash.slice(1).split('/')[0]||'home'
  $('#links').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false')
- $('#tools').innerHTML=learner?link('dashboard','My Learning','btn small'):'<a class="signin" href="#login">Sign In</a>'+link('paths','Start Learning','btn small')
+ $('#tools').innerHTML='<button class="header-search" aria-label="Search the platform" onclick="platformSearch()">'+icon('search',19)+'</button>'+(learner?'<a class="btn small account-link" href="#dashboard" aria-label="My learning dashboard"><span class="account-label">My Learning</span>'+icon('user',18)+'</a>':'<a class="signin" href="#login">Sign In</a>'+link('paths','Start Learning','btn small'))
  document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+page))
  dialog.close()
  const privatePage=['dashboard','progress','saved','topic'].includes(page)
  if(privatePage&&!learner){loginView();return}
  if(['login','signup'].includes(page)){if(learner){location.hash='dashboard';return}loginView(page==='signup');return}
- if(page==='dashboard'){const count=topics.filter((_,i)=>done.includes(i)).length;main.innerHTML='<div class="page-heading"><div class="eyebrow">MY LEARNING WORKSPACE</div><h1>Your curiosity. Your progress.</h1><p>Keep exploring and put something new into practice.</p></div><div class="panel"><h2>'+count+' of 6 introductions complete</h2><progress max="6" value="'+count+'"></progress><p>Cloud lab · '+(done.includes('lab')?'Complete':'Ready to explore')+' / Cloud game · '+(done.includes('game')?'Complete':'Ready to play')+'</p><div class="actions">'+link('progress','View progress')+link('saved','Saved paths','text-button')+'<button class="text-button" onclick="window.tcmAuth.logout()">Sign out</button></div></div>'+cards();window.scrollTo(0,0);return}
- if(['home','how'].includes(page)){main.innerHTML=landing();initLanding();if(page==='how')$('#how-section').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else window.scrollTo(0,0);return}
+ if(platformRender(page,location.hash.slice(1).split('/')))return
+
+ if(['home','how'].includes(page)){main.innerHTML=landing();pHomeEnhance();initLanding();if(page==='how')$('#how-section').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else window.scrollTo(0,0);return}
  renderLearning()
 }
 const guestComplete=complete,guestBookmark=bookmark
@@ -160,3 +162,4 @@ render()
 document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()}
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#links').classList.contains('open')){$('#links').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');$('#menu-toggle').focus()}})
+
