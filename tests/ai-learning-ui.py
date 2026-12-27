@@ -4,7 +4,12 @@ import os,json,time,subprocess
 root=Path(__file__).resolve().parents[1]
 s=subprocess.Popen(['node','server.mjs'],cwd=root,env={**os.environ,'PORT':'8387','CAREER_STORE':'','GEMINI_API_KEY':''})
 try:
- time.sleep(1)
+ import socket
+ for attempt in range(100):
+  try:
+   with socket.create_connection(('127.0.0.1',8387),timeout=.2):break
+  except OSError:time.sleep(.1)
+ else:raise RuntimeError('Test server did not start')
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path=os.environ.get('BROWSER_PATH',p.chromium.executable_path),args=['--no-sandbox','--single-process','--no-zygote'])
   page=b.new_page(viewport={'width':1440,'height':1000});errors=[];requests=[]
@@ -46,8 +51,13 @@ try:
    for route in ['home','ai-workshop']:
     page.goto(base+'/#'+route)
     if route=='home':
-     for i,role,area in [(1,'cloud-architect',0),(2,'cloud-security-engineer',5),(0,'data-engineer',1)]:
+     for i,role,area in [(3,'cloud-architect',0),(1,'cloud-architect',0),(2,'cloud-security-engineer',5),(0,'data-engineer',1)]:
       page.locator(f'[data-example="{i}"]').click()
+      if i==3:
+       assert 'AWS Solutions Architect' in page.locator('#career-home-preview h3').inner_text()
+       assert '#goal/certification~cloud-architect'==page.locator('.direction .btn').get_attribute('href')
+       assert page.locator('#example-body a').get_attribute('href')=='#self-assessment/cloud-architect'
+       assert page.evaluate('document.documentElement.scrollWidth')<=width
       assert role in page.locator('.direction .btn').get_attribute('href')
       assert page.locator(f'[data-try="{area}"]').get_attribute('aria-pressed')=='true'
      for i,answer in enumerate([1,2,0,1,2,0]):

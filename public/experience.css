@@ -60,7 +60,8 @@ select,textarea,input,button{font-family:inherit}
 .choice-line button,.responses button{background:white;border:1px solid #d0dded;color:var(--ink);min-height:45px;padding:10px 15px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .18s}
 .choice-line button:hover,.responses button:hover{border-color:#2858d6}
 .choice-line button[aria-pressed=true]{background:#224dc4;color:#fff;border-color:#224dc4}
-.route-example button{flex:1 1 auto;padding-inline:8px}
+.route-example .choice-line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.route-example button{padding-inline:8px;line-height:1.3}
 #example-body{animation:exampleEnter .38s ease-out}
 @keyframes exampleEnter{from{opacity:0;transform:translateY(8px)}}
 #example-body p{color:#243e61;font-size:18px;line-height:1.45;margin:21px 0;font-weight:500}
@@ -102,7 +103,7 @@ select,textarea,input,button{font-family:inherit}
  .decision-demo .choice-line{grid-template-columns:1fr 1fr}
  .decision-demo .choice-line button,.route-example button{font-size:13px;padding-inline:4px;gap:4px}
  .route-example{padding:18px 14px}
- .route-example .choice-line{display:grid;grid-template-columns:.8fr 1fr 1fr;gap:4px}
+ .route-example .choice-line{gap:6px}
  #example-body p{font-size:16px}
  .career-front .preview-skills{display:grid;grid-template-columns:1fr}
  .career-front .closing h2{font-size:32px}

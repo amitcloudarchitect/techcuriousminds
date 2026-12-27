@@ -1,6 +1,6 @@
 # Interface structure
 
-The homepage in `public/experience.js` opens with three career examples. Each choice updates the role check, planner link, trial question and sample roadmap. The public trial reuses the six topic questions and does not record account scores. The `#how` route opens that trial. Existing drafts take priority over examples.
+The homepage in `public/experience.js` opens with four examples covering a first job, a career switch, growth at work and technology certifications. Each choice updates the role check, planner link, trial question and sample roadmap. The public trial reuses the six topic questions and does not record account scores. The `#how` route opens that trial. Existing drafts take priority over examples.
 
 Career planning, all six paths, a practical AI workshop, career resources and a help link follow. The AI workshop remains available separately at `#ai-workshop`.
 

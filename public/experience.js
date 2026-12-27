@@ -2,7 +2,8 @@
 const careerExamples=[
  {label:'First job',kind:'first-role',area:1,role:'data-engineer',title:'Data Engineer',problem:'“How do I show experience when I haven’t had my first job?”',steps:['Learn how transaction IDs work.','Spot a duplicate payment in a sales feed.','Show the corrected total and explain your rule in an interview.']},
  {label:'Career switch',kind:'switch',area:0,role:'cloud-architect',title:'Cloud Architect',problem:'“I support servers today. How do I start designing cloud systems?”',steps:['Check what you know about cloud infrastructure.','Size a service that can survive a server failure.','Sketch a two-zone design and explain the cost of spare capacity.']},
- {label:'Grow at work',kind:'strengthen',area:5,role:'cloud-security-engineer',title:'Cloud Security Engineer',problem:'“I manage access requests. How can I lead our next permissions review?”',steps:['Learn how least privilege works.','Decide what access a dashboard viewer needs.','Bring a role matrix and a way to test it to your next team review.']}
+ {label:'Grow at work',kind:'strengthen',area:5,role:'cloud-security-engineer',title:'Cloud Security Engineer',problem:'“I manage access requests. How can I lead our next permissions review?”',steps:['Learn how least privilege works.','Decide what access a dashboard viewer needs.','Bring a role matrix and a way to test it to your next team review.']},
+ {label:'Technology certifications',kind:'certification',area:0,role:'cloud-architect',certificationId:'aws-saa',title:'AWS Solutions Architect – Associate',problem:'“I want to earn a certification. How do I know what to study first?”',steps:['Compare your skills with the official exam guide.','Practise sizing a cloud service for a server failure.','Explain your design, then revisit the topics you found difficult.']}
 ]
 function renderExperienceHome(){
  main.classList.add('experience-home','career-front')
@@ -57,6 +58,10 @@ function renderExperienceHome(){
   $('.direction .btn').href='#goal/'+e.kind+'~'+e.role
   $('#sample-goal-select').value=String(e.area)
   $('#sample-goal-select').onchange()
+  if(e.certificationId){
+   $('#career-home-preview h3').textContent=e.title
+   $('#career-home-preview .storage-note').textContent='Introductory cloud practice only. Use the official exam guide to check full coverage.'
+  }
   showTrial(e.area)
  }
  document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>choose(Number(b.dataset.example)))

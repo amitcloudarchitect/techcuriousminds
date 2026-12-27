@@ -21,6 +21,7 @@ cCapture=function(){
  gSetup();const data=new FormData(f),g=cProfile.guided
  if(cStep===0){
   const anchorId=String(data.get('targetRole')||g.anchorRole||cProfile.roleId);g.anchorRole=anchorId;const role=tData.roles.find(r=>r.id===anchorId),kind=String(data.get('goalKind')||'other')
+  if(!g.contextAnswered&&cProfile.goals[0]?.kind==='certification'&&(kind!=='certification'||anchorId!==cProfile.roleId))cProfile.certificationId=''
   g.secondaryRoles=data.getAll('secondaryRoles').filter(id=>id!==role.id).slice(0,4)
   cProfile.goals=[{text:({ 'first-role':'Prepare for a first role as ',switch:'Move toward ',senior:'Grow toward ',internal:'Progress internally toward ',strengthen:'Strengthen skills for ',certification:'Prepare relevant certification foundations for ',other:'Explore '})[kind]+role.name,kind},...g.secondaryRoles.map(id=>({text:'Build toward '+tData.roles.find(r=>r.id===id).name,kind:'other'}))]
   cProfile.primary=Math.min(Number(data.get('primary')||0),cProfile.goals.length-1);cProfile.roleId=[anchorId,...g.secondaryRoles][cProfile.primary]

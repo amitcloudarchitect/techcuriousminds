@@ -64,6 +64,7 @@ function cGoalFlow(kind){
  if(example&&!cProfile.goals.some(g=>g.text)&&!cProfile.guided){
   cProfile.roleId=example.role
   cProfile.areas=[example.area]
+  if(example.certificationId)cProfile.certificationId=example.certificationId
   kind=example.kind
  }
  const aiKinds={'ai-first-role':'first-role','ai-switch':'switch','ai-senior':'senior','ai-internal':'internal','ai-certification':'certification'}

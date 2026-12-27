@@ -3,8 +3,13 @@ import subprocess,time,os,json,copy
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 server=subprocess.Popen(['node',str(root/'server.mjs')],env={**os.environ,'PORT':'8369','CAREER_STORE':'','GEMINI_API_KEY':'','GEMINI_MODEL':''})
-time.sleep(.7)
 try:
+ import socket
+ for attempt in range(100):
+  try:
+   with socket.create_connection(('127.0.0.1',8369),timeout=.2):break
+  except OSError:time.sleep(.1)
+ else:raise RuntimeError('Test server did not start')
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path=os.environ.get('BROWSER_PATH',p.chromium.executable_path),args=['--no-sandbox','--single-process','--no-zygote'])
   page=b.new_page(viewport={'width':1440,'height':1000})
@@ -15,6 +20,23 @@ try:
   page.wait_for_selector('.career-home')
   page.select_option('#sample-goal-select','2')
   assert 'AI engineer' in page.locator('#career-home-preview').inner_text()
+  page.get_by_role('button',name='Technology certifications').click()
+  page.locator('.direction .btn').click()
+  assert page.locator('select[name=goalKind]').input_value()=='certification'
+  assert page.locator('select[name=targetRole]').input_value()=='cloud-architect'
+  page.get_by_role('button',name='Save & continue',exact=False).click()
+  page.select_option('select[name=currentFamily]','operations')
+  page.select_option('select[name=experienceBand]','1-3')
+  page.select_option('select[name=education]','bachelor')
+  page.get_by_role('button',name='Save & continue',exact=False).click()
+  assert page.locator('select[name=certificationId]').input_value()=='aws-saa'
+  page.select_option('select[name=certificationId]','azure-az104')
+  page.get_by_role('button',name='Save browser draft',exact=True).click()
+  page.goto(base+'/#home')
+  page.get_by_role('button',name='Technology certifications').click()
+  page.locator('.direction .btn').click()
+  assert page.locator('select[name=certificationId]').input_value()=='azure-az104'
+  page.evaluate("localStorage.removeItem('tcm-career-draft:guest')")
   page.goto(base+'/#goal/switch')
   assert page.locator('#goal-form textarea').count()==0
   page.select_option('select[name=targetRole]','cloud-architect')
