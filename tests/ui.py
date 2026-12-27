@@ -19,8 +19,11 @@ try:
   assert page.locator('.learning-scene .node').count()==6
   page.wait_for_timeout(1000)
   page.screenshot(path='/tmp/phase1-home.png',full_page=True)
-  page.get_by_role('button',name='Next opportunity',exact=True).click()
-  assert '2 / 3' in page.locator('#opportunity-status').inner_text()
+  next_opportunity=page.get_by_role('button',name='Next opportunity',exact=True)
+  next_opportunity.focus() # Focus pauses rotation before reading its current position.
+  current,total=map(int,page.locator('#opportunity-status').inner_text().split('/'))
+  next_opportunity.click()
+  assert f'{current % total + 1} / {total}' in page.locator('#opportunity-status').inner_text()
   assert page.locator('#opportunity-pause').get_attribute('aria-pressed')=='true'
   page.get_by_role('button',name='Pause animations',exact=True).click()
   assert page.locator('.ribbon-track').evaluate('(e)=>getComputedStyle(e).animationPlayState')=='paused'
@@ -121,3 +124,4 @@ try:
   browser.close()
 finally:
  server.terminate()
+
