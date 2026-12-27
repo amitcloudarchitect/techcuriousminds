@@ -56,3 +56,7 @@ The browser suite covers 32 public routes at five widths, onboarding persistence
 ## Career goal planning
 
 See [CAREER_PLANNING.md](CAREER_PLANNING.md) for the five-step goal flow, public samples, growth dashboard, backend configuration, token verification, Firestore account persistence, Gemini integration boundary, evidence labels and test limits. AI and account storage remain unavailable until explicitly configured. Browser drafts and illustrative catalogue samples work independently.
+
+## Guided assessments and discovery
+
+See [ASSESSMENTS_AND_DISCOVERY.md](ASSESSMENTS_AND_DISCOVERY.md) for guided role questions, self-assessment scoring, CV self-review, official industry-feed integration, 2027 research limitations, and opt-in employer introductions. No placement promises, company partnerships or candidate rankings are fabricated.

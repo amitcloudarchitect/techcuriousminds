@@ -13,13 +13,13 @@ export async function verifyToken(req){
  if(!header.startsWith('Bearer ')||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(header.slice(7)))throw fail(401,'Sign in to access your career plans.')
  try{return (await getAuth(app()).verifyIdToken(header.slice(7),true)).uid}catch(error){if(['auth/id-token-expired','auth/id-token-revoked','auth/argument-error','auth/invalid-id-token','auth/user-disabled','auth/user-not-found'].includes(error.code))throw fail(401,'Your sign-in session could not be verified. Sign in again.');throw fail(503,'Server authentication is unavailable. Your browser draft is preserved; retry after the authentication service is configured.')}
 }
-function refs(uid){
+export function accountRefs(uid){
  if(process.env.CAREER_STORE!=='firestore')throw fail(503,'Account planning storage is not configured. Your browser draft is safe; account saving and activation are unavailable.')
  const db=getFirestore(app(),process.env.FIRESTORE_DATABASE_ID||'(default)'),user=db.collection('careerLearners').doc(encodeURIComponent(uid))
  return {db,state:user.collection('private').doc('state'),plans:user.collection('plans')}
 }
 const defaultState=()=>({revision:0,draft:null,profile:null,assessments:[],progress:{},activeVersion:null,reviewVersion:null,history:[]})
-async function readState(uid,storeFactory=refs){
+async function readState(uid,storeFactory=accountRefs){
  const {state,plans}=storeFactory(uid),snap=await state.get(),s={...defaultState(),...(snap.data()||{})}
  s.active=s.activeVersion?(await plans.doc(s.activeVersion).get()).data()||null:null
  s.review=s.reviewVersion?(await plans.doc(s.reviewVersion).get()).data()||null:null
@@ -31,7 +31,7 @@ export async function readBody(req){
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}')}catch{throw fail(400,'The request must contain valid JSON.')}
 }
 export function respond(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))}
-export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=refs,model=generateAI}={}){
+export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=accountRefs,model=generateAI}={}){
  const path=new URL(req.url,'http://localhost').pathname
  if(!path.startsWith('/api/career/'))return false
  try{
@@ -62,7 +62,7 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=r
    if(duplicate.exists){respond(res,200,{candidate:duplicate.data()});return true}
    await db.runTransaction(async tx=>{const s={...defaultState(),...(await tx.get(state)).data()},ms=Date.now(),recent=(s.generations||[]).filter(t=>ms-t<3600000);if((s.lockUntil||0)>ms)throw fail(409,'Another plan request is in progress. Wait, then reload to check the saved review.');if(recent.length>=10)throw fail(429,'Plan-generation limit reached. Your draft is safe; try again later.');tx.set(state,{...s,lockId:input.requestId,lockUntil:ms+90000,generations:[...recent,ms]})})
    try{
-    const plan=validatePlan(input.mode==='ai'?await model(input.profile,prior,input.reviewNote):starter(input.profile))
+    const plan=validatePlan(input.mode==='ai'?await model(input.profile,prior,input.reviewNote):starter(input.profile,prior))
     const candidate={id:input.requestId,revision:1,origin:input.mode==='ai'?'AI-generated proposal':'Catalogue starter · not AI-generated',plan,offeredPlan:plan,model:input.mode==='ai'?process.env.GEMINI_MODEL:null,profile:input.profile,baseActiveVersion:prior.activeVersion,status:'review',createdAt:now(),schedule:schedule(plan,input.profile.hours,input.profile.targetDate,new Date(),prior.progress),certification:certifications.find(c=>c.id===input.profile.certificationId)||null,reviewNote:input.reviewNote||''}
     await db.runTransaction(async tx=>{const s={...defaultState(),...(await tx.get(state)).data()};if(s.lockId!==input.requestId||s.activeVersion!==prior.activeVersion)throw fail(409,'The active plan changed during generation. Retry after reviewing the current plan.');tx.set(plans.doc(candidate.id),candidate);tx.set(state,{...s,draft:s.revision===prior.revision?input.profile:s.draft,reviewVersion:candidate.id,lockUntil:0,lockId:null,revision:s.revision+1})})
     respond(res,200,{candidate});return true

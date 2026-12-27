@@ -1,0 +1,71 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Readable} from 'node:stream'
+import {roles,roleQuestions,gradeRole,cvCriteria} from '../backend/role-assessment.mjs'
+import {talentApi,directoryView,contactView} from '../backend/talent-api.mjs'
+import {industryFeed} from '../backend/industry.mjs'
+import {starter,validatePlan} from '../backend/planning.mjs'
+import {sampleProfile} from '../backend/career-api.mjs'
+function memory(){
+ const data=new Map()
+ const snap=path=>({id:path.split('/').at(-1),exists:data.has(path),data:()=>structuredClone(data.get(path))})
+ const doc=path=>({path,id:path.split('/').at(-1),get:async()=>snap(path)})
+ function collection(prefix,filters=[],limit=50){return {doc:id=>doc(prefix+'/'+id),where:(key,op,value)=>collection(prefix,[...filters,[key,value]],limit),limit:n=>collection(prefix,filters,n),get:async()=>({docs:[...data.keys()].filter(p=>p.startsWith(prefix+'/')&&p.split('/').length===prefix.split('/').length+1).filter(p=>filters.every(([k,v])=>data.get(p)[k]===v)).slice(0,limit).map(snap)})}}
+ const db={collection,async runTransaction(fn){const writes=[];const r=await fn({get:ref=>ref.get(),set:(ref,v)=>writes.push([ref.path,structuredClone(v)]),update:(ref,v)=>writes.push([ref.path,{...data.get(ref.path),...structuredClone(v)}])});writes.forEach(([p,v])=>data.set(p,v));return r}}
+ return {data,storeFactory:uid=>({db,state:doc('private/'+uid)})}
+}
+async function call(store,uid,path,method='GET',body){
+ const req=Readable.from(body===undefined?[]:[JSON.stringify(body)]);req.url='/api/talent/'+path;req.method=method;req.headers={'content-type':'application/json'}
+ let status,result
+ await talentApi(req,{writeHead(s){status=s},end(s){result=JSON.parse(s)}},{storeFactory:store.storeFactory,authenticate:async()=>uid})
+ return {status,body:result}
+}
+test('18 role profiles use a finite introductory question bank, separate from job readiness',()=>{
+ assert.equal(roles.length,18);assert.equal(cvCriteria.length,10)
+ for(const r of roles){const {questions}=roleQuestions(r.id),answers=Object.fromEntries(questions.map(q=>[q.id,q.answer])),result=gradeRole(r.id,answers);assert.equal(result.correct,3);assert.equal(result.total,3);assert.match(result.evidence,/unproctored/)}
+ assert.throws(()=>gradeRole('cloud-engineer',{}))
+ const p={...sampleProfile(),roleId:'cloud-architect'}
+ assert.ok(validatePlan(starter(p)).phases.flatMap(p=>p.activities).some(a=>a.contentId==='role.cloud-architect.assessment'))
+ const bad=gradeRole('cloud-architect',Object.fromEntries(roleQuestions('cloud-architect').questions.map(q=>[q.id,(q.answer+1)%3])))
+ const personalised=starter(p,{roleAssessments:{'cloud-architect':bad}})
+ assert.ok(personalised.gaps.some(g=>g.reason.includes('quiz suggests')))
+
+})
+test('publication is opt-in; only selected scores are exposed and contacts require learner approval',async()=>{
+ const s=memory(),roleId='cloud-engineer',answers=Object.fromEntries(roleQuestions(roleId).questions.map(q=>[q.id,q.answer]))
+ assert.equal((await call(s,'alice','assessment','POST',{roleId,answers})).status,200)
+ const profile={visible:true,displayName:'Learner A',headline:'Cloud learning portfolio',roleIds:[roleId],shareAssessment:true,consent:true}
+ assert.equal((await call(s,'alice','profile','PUT',{...profile,consent:false})).status,400)
+ assert.equal((await call(s,'alice','profile','PUT',profile)).status,200)
+ assert.equal((await call(s,'bob','candidates')).status,403)
+ assert.equal((await call(s,'bob','employer','PUT',{company:'Example team',website:'https://example.test',consent:true})).status,200)
+ const directory=(await call(s,'bob','candidates')).body
+ assert.equal(directory.profiles.length,1);assert.equal(directory.profiles[0].scores[0].correct,3)
+ assert.equal(directory.profiles[0].learnerUid,undefined);assert.equal(directory.profiles[0].approvedEmail,undefined)
+ const sent=await call(s,'bob','contact','POST',{candidateId:directory.profiles[0].id,jobTitle:'Cloud engineer discussion',message:'We would like to discuss your role-relevant project evidence.'})
+ assert.equal(sent.status,200)
+ const incoming=(await call(s,'alice','contacts')).body.incoming
+ assert.equal(incoming.length,1);assert.equal(incoming[0].approvedEmail,null)
+ assert.equal((await call(s,'charlie','contacts')).body.incoming.length,0)
+ const id=incoming[0].id
+ assert.equal((await call(s,'charlie','respond','POST',{id,decision:'accepted',email:'no@example.test',consent:true})).status,403)
+ assert.equal((await call(s,'alice','respond','POST',{id,decision:'accepted',email:'chosen@example.test',consent:true})).status,200)
+ assert.equal((await call(s,'bob','contacts')).body.outgoing[0].approvedEmail,'chosen@example.test')
+ assert.equal((await call(s,'alice','profile','PUT',{...profile,visible:false})).status,200)
+ assert.equal((await call(s,'bob','candidates')).body.profiles.length,0)
+ assert.equal((await call(s,'alice','respond','POST',{id,decision:'declined',email:'',consent:true})).status,200)
+ assert.equal((await call(s,'bob','contacts')).body.outgoing[0].approvedEmail,null)
+})
+test('CV review is a private self-checklist, not automated screening',async()=>{
+ const s=memory()
+ const r=await call(s,'alice','cv','PUT',{checked:[0,0,1,2]})
+ assert.equal(r.body.completed,3);assert.match(r.body.evidence,/not automated ATS/)
+ assert.equal((await call(s,'bob','me')).body.cvReview.length,0)
+ assert.equal((await call(s,'alice','me')).body.cvReview.length,3)
+})
+test('industry feeds use publisher links and expose unavailable sources instead of invented news',async()=>{
+ const xml='<rss><channel><item><title>A cloud announcement</title><link>https://cloud.google.com/blog/example</link><pubDate>Sat, 26 Dec 2026 10:00:00 GMT</pubDate></item><item><title>Unsafe</title><link>javascript:alert(1)</link></item></channel></rss>'
+ const result=await industryFeed(async url=>{if(!url.includes('withgoogle'))throw Error('unavailable');return {ok:true,body:[Buffer.from(xml)]}})
+ assert.equal(result.items.length,1);assert.equal(result.items[0].source,'Google Cloud Blog')
+ assert.equal(result.sources.filter(s=>s.status==='unavailable').length,2)
+})

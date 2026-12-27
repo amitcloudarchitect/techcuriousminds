@@ -2,5 +2,7 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   match /careerLearners/{document=**} { allow read, write: if false; }
+    match /talentCandidates/{document=**} { allow read, write: if false; }
+    match /talentContacts/{document=**} { allow read, write: if false; }
  }
 }

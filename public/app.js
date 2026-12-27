@@ -84,7 +84,7 @@ window.setLearner=user=>{
  careerOnSignIn(user)
  learner=user;saved=[];done=[]
  if(user)try{[saved,done]=JSON.parse(localStorage['tcm:'+user.uid]||'[[],[]]')}catch{}
- if(user&&['login','signup'].includes(location.hash.slice(1))){let target='dashboard';try{const requested=sessionStorage.tcmReturn;if(/^(event|course|area|topic|dashboard|projects|project|goal|growth|plan|baseline)(\/[-a-z0-9]+)*$/.test(requested||''))target=requested;sessionStorage.removeItem('tcmReturn')}catch{}location.hash=target}
+ if(user&&['login','signup'].includes(location.hash.slice(1))){let target='dashboard';try{const requested=sessionStorage.tcmReturn;if(/^(event|course|area|topic|dashboard|projects|project|goal|growth|plan|baseline|self-assessment|discovery|employers|contacts|cv-review)(\/[-a-z0-9]+)*$/.test(requested||''))target=requested;sessionStorage.removeItem('tcmReturn')}catch{}location.hash=target}
  else render()
 }
 const outcomes=['Design resilient cloud infrastructure','Turn raw data into reliable insights','Build AI grounded in useful information','Design APIs that handle retries safely','Understand quantum measurement','Apply least-privilege access']
@@ -146,6 +146,7 @@ function render(){
  const privatePage=['dashboard','progress','saved','topic'].includes(page)
  if(privatePage&&!learner){loginView();return}
  if(['login','signup'].includes(page)){if(learner){location.hash='dashboard';return}loginView(page==='signup');return}
+ if(aspireRender(page,location.hash.slice(1).split('/')))return
  if(careerRender(page,location.hash.slice(1).split('/')))return
  if(platformRender(page,location.hash.slice(1).split('/')))return
 

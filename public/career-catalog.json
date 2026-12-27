@@ -307,5 +307,293 @@
       "cloud.theory"
     ],
     "status": "available"
+  },
+  {
+    "id": "role.cloud-engineer.assessment",
+    "title": "Cloud Engineer introductory knowledge check",
+    "roleId": "cloud-engineer",
+    "area": 0,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/cloud-engineer",
+    "skills": [
+      "Virtual machines",
+      "Networking",
+      "Monitoring"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.senior-cloud-engineer.assessment",
+    "title": "Senior Cloud Engineer introductory knowledge check",
+    "roleId": "senior-cloud-engineer",
+    "area": 0,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/senior-cloud-engineer",
+    "skills": [
+      "Automation",
+      "Reliability",
+      "Operations"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.cloud-architect.assessment",
+    "title": "Cloud Architect introductory knowledge check",
+    "roleId": "cloud-architect",
+    "area": 0,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/cloud-architect",
+    "skills": [
+      "Architecture trade-offs",
+      "Reliability",
+      "Cost awareness"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.data-engineer.assessment",
+    "title": "Data Engineer introductory knowledge check",
+    "roleId": "data-engineer",
+    "area": 1,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/data-engineer",
+    "skills": [
+      "SQL and data models",
+      "Pipelines",
+      "Data quality"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.analytics-engineer.assessment",
+    "title": "Analytics Engineer introductory knowledge check",
+    "roleId": "analytics-engineer",
+    "area": 1,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/analytics-engineer",
+    "skills": [
+      "SQL transformations",
+      "Data testing",
+      "Reporting models"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.data-platform-engineer.assessment",
+    "title": "Data Platform Engineer introductory knowledge check",
+    "roleId": "data-platform-engineer",
+    "area": 1,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/data-platform-engineer",
+    "skills": [
+      "Platform operations",
+      "Streaming concepts",
+      "Reliability"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.ai-engineer.assessment",
+    "title": "AI Engineer introductory knowledge check",
+    "roleId": "ai-engineer",
+    "area": 2,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/ai-engineer",
+    "skills": [
+      "Programming",
+      "Retrieval",
+      "AI evaluation"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.agentic-ai-developer.assessment",
+    "title": "Agentic AI Developer introductory knowledge check",
+    "roleId": "agentic-ai-developer",
+    "area": 2,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/agentic-ai-developer",
+    "skills": [
+      "Tool boundaries",
+      "Workflow state",
+      "Evaluation"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.ml-platform-engineer.assessment",
+    "title": "ML Platform Engineer introductory knowledge check",
+    "roleId": "ml-platform-engineer",
+    "area": 2,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/ml-platform-engineer",
+    "skills": [
+      "Deployment",
+      "Data pipelines",
+      "Observability"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.backend-engineer.assessment",
+    "title": "Backend Engineer introductory knowledge check",
+    "roleId": "backend-engineer",
+    "area": 3,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/backend-engineer",
+    "skills": [
+      "HTTP and APIs",
+      "Data persistence",
+      "Testing"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.distributed-systems-engineer.assessment",
+    "title": "Distributed Systems Engineer introductory knowledge check",
+    "roleId": "distributed-systems-engineer",
+    "area": 3,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/distributed-systems-engineer",
+    "skills": [
+      "Idempotency",
+      "Failure modes",
+      "Consistency"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.api-platform-engineer.assessment",
+    "title": "API Platform Engineer introductory knowledge check",
+    "roleId": "api-platform-engineer",
+    "area": 3,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/api-platform-engineer",
+    "skills": [
+      "API contracts",
+      "Access control",
+      "Operations"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.quantum-software-developer.assessment",
+    "title": "Quantum Software Developer introductory knowledge check",
+    "roleId": "quantum-software-developer",
+    "area": 4,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/quantum-software-developer",
+    "skills": [
+      "Linear algebra foundations",
+      "Probability",
+      "Circuit concepts"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.quantum-applications-researcher.assessment",
+    "title": "Quantum Applications Researcher introductory knowledge check",
+    "roleId": "quantum-applications-researcher",
+    "area": 4,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/quantum-applications-researcher",
+    "skills": [
+      "Experiment design",
+      "Measurement",
+      "Noise"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.quantum-platform-engineer.assessment",
+    "title": "Quantum Platform Engineer introductory knowledge check",
+    "roleId": "quantum-platform-engineer",
+    "area": 4,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/quantum-platform-engineer",
+    "skills": [
+      "Programming tools",
+      "Simulation",
+      "Reproducibility"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.cloud-security-engineer.assessment",
+    "title": "Cloud Security Engineer introductory knowledge check",
+    "roleId": "cloud-security-engineer",
+    "area": 5,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/cloud-security-engineer",
+    "skills": [
+      "Identity",
+      "Least privilege",
+      "Cloud boundaries"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.security-analyst.assessment",
+    "title": "Security Analyst introductory knowledge check",
+    "roleId": "security-analyst",
+    "area": 5,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/security-analyst",
+    "skills": [
+      "Logs",
+      "Triage",
+      "Access review"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "role.security-architect.assessment",
+    "title": "Security Architect introductory knowledge check",
+    "roleId": "security-architect",
+    "area": 5,
+    "type": "assessment",
+    "minutes": 10,
+    "route": "self-assessment/security-architect",
+    "skills": [
+      "Trust boundaries",
+      "Architecture review",
+      "Governance"
+    ],
+    "prerequisites": [],
+    "status": "available"
   }
 ]

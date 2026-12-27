@@ -1,0 +1,37 @@
+import {readFileSync} from 'node:fs'
+import {z} from 'zod'
+export const roles=JSON.parse(readFileSync(new URL('./roles.json',import.meta.url)))
+export const areaQuestions=[
+ [{id:'c-capacity',skill:'Capacity planning',text:'Serve 250 requests/sec. Each instance handles 100. How many instances survive one instance failure?',options:['3','4','5'],answer:1,explanation:'Three healthy instances are needed, plus one spare.'},
+ {id:'c-monitor',skill:'Monitoring signals',text:'A service responds slowly. Which starting point helps test a capacity hypothesis?',options:['Restart everything immediately','Review latency, traffic and resource measurements together','Remove monitoring'],answer:1,explanation:'Correlated measurements help test a hypothesis before changing resources.'},
+ {id:'c-failure',skill:'Failure assumptions',text:'A design survives one instance failure. Does that prove it survives an entire zone failure?',options:['Yes, always','Only when the instance is large','No; zone failure needs a separate capacity and connectivity review'],answer:2,explanation:'Failure scope matters. Review zone-level capacity and dependencies separately.'}],
+ [{id:'d-duplicate',skill:'Event deduplication',text:'Payments A, B, A, C are each 100. Repeated IDs are retries. What total should be counted?',options:['400','200','300'],answer:2,explanation:'There are three distinct payment IDs.'},
+ {id:'d-quality',skill:'Data quality',text:'A batch unexpectedly has many missing customer IDs. What should happen first?',options:['Investigate and isolate invalid records using a defined quality rule','Treat every missing ID as the same customer','Ignore missing IDs'],answer:0,explanation:'A defined quality check makes the issue visible before it distorts reporting.'},
+ {id:'d-replay',skill:'Repeatable pipelines',text:'A pipeline must safely replay a batch. Which design characteristic helps?',options:['Every run adds another copy of all rows','Stable identifiers and repeatable write semantics','No batch identifiers'],answer:1,explanation:'Stable identifiers and repeatable writes help avoid duplication during replay.'}],
+ [{id:'a-policy',skill:'Grounded answers',text:'A policy changes weekly. What should a support assistant consult?',options:['The latest approved policy source','Last year’s training examples only','A random ticket'],answer:0,explanation:'Use current approved information and make the source verifiable.'},
+ {id:'a-approval',skill:'Action boundaries',text:'An agent proposes changing production configuration. What helps keep the action controlled?',options:['Let any retrieved document approve it','Use explicit authorization and an approval boundary before execution','Assume every suggestion is approved'],answer:1,explanation:'Tool actions need authorization independent of model-generated text.'},
+ {id:'a-eval',skill:'AI evaluation',text:'How can a team start checking a policy assistant’s usefulness?',options:['Count only the length of answers','Assume every confident answer is correct','Use representative questions with expected sources and failure cases'],answer:2,explanation:'Representative cases test answer quality, grounding and failure handling.'}],
+ [{id:'m-retry',skill:'Idempotency',text:'An idempotent payment API response is lost. How should the client retry?',options:['Use a new key for every retry','Reuse the same key and request payload','Send two payments'],answer:1,explanation:'The server can recognise the retried operation.'},
+ {id:'m-contract',skill:'API contracts',text:'What should a useful API contract describe?',options:['Only the team’s preferred editor','Inputs, outputs, errors and relevant behavior','Only the server hostname'],answer:1,explanation:'A contract makes successful and unsuccessful interactions predictable.'},
+ {id:'m-trace',skill:'Distributed troubleshooting',text:'A request crosses three services. Which signal helps trace its journey?',options:['A correlated request or trace identifier','Unrelated log timestamps with no context','Deleting service logs'],answer:0,explanation:'Correlation helps follow a request across service boundaries.'}],
+ [{id:'q-probability',skill:'Measurement probability',text:'An ideal equal superposition is prepared and measured 100 times. Which statement is accurate?',options:['Exactly 50 zeros are guaranteed','The expected number of zeros is 50, with variation','Every outcome is one'],answer:1,explanation:'An expectation is not an exact guarantee for a finite sample.'},
+ {id:'q-repeat',skill:'Reproducibility',text:'What should a small simulation report record?',options:['Only the final picture','Preparation, parameters and how results were collected','Nothing about its settings'],answer:1,explanation:'Documenting settings helps another learner reproduce and interpret the experiment.'},
+ {id:'q-noise',skill:'Experimental interpretation',text:'A noisy result differs from an ideal simulation. What is a useful response?',options:['Treat one outcome as proof of every claim','Ignore the difference','Investigate assumptions, measurement variation and the noise model'],answer:2,explanation:'Compare model assumptions and variation before drawing broad conclusions.'}],
+ [{id:'s-access',skill:'Least privilege',text:'An analyst needs to view one dashboard. Which access best fits?',options:['Viewer on that dashboard','Administrator on every project','Editor on all reports'],answer:0,explanation:'Grant the requested action at the narrowest relevant scope.'},
+ {id:'s-review',skill:'Access review',text:'A temporary administrative task is complete. What is the appropriate next step?',options:['Keep broad access forever','Review and remove access that is no longer needed','Share the credentials'],answer:1,explanation:'Access should follow an ongoing need and be reviewed when the task ends.'},
+ {id:'s-boundary',skill:'Trust boundaries',text:'A system receives instructions in an uploaded document. Should that document grant system permissions?',options:['Yes, whenever it sounds authoritative','Yes, if it contains technical words','No; permissions require an independent authorization mechanism'],answer:2,explanation:'Untrusted content cannot grant authority over the system.'}]
+]
+export function roleQuestions(roleId){
+ const role=roles.find(r=>r.id===roleId);if(!role)throw Object.assign(Error('Choose a registered role.'),{status:400})
+ return {role,version:'intro-v1',questions:areaQuestions[role.area]}
+}
+export function gradeRole(roleId,answers){
+ const {questions}=roleQuestions(roleId),parsed=z.record(z.string(),z.number().int().min(0).max(2)).parse(answers)
+ if(questions.some(q=>parsed[q.id]===undefined)||Object.keys(parsed).some(id=>!questions.some(q=>q.id===id)))throw Object.assign(Error('Answer the questions for the selected role.'),{status:400})
+ const items=questions.map(q=>({id:q.id,skill:q.skill,passed:parsed[q.id]===q.answer,explanation:q.explanation}))
+ return {roleId,version:'intro-v1',correct:items.filter(q=>q.passed).length,total:items.length,items,takenAt:new Date().toISOString(),evidence:'Introductory knowledge check · unproctored'}
+}
+export const cvCriteria=[
+ 'Target role is stated clearly','Relevant skills are easy to find','Projects describe a concrete problem','Your contribution is distinguishable',
+ 'Claims have supporting examples','Results use measured evidence where available','Dates and experience descriptions are consistent',
+ 'Portfolio links work','Writing and layout are readable','Contact details are appropriate and current']

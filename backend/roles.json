@@ -1,0 +1,290 @@
+[
+  {
+    "id": "cloud-engineer",
+    "name": "Cloud Engineer",
+    "area": 0,
+    "level": "foundation",
+    "skills": [
+      "Virtual machines",
+      "Networking",
+      "Monitoring"
+    ],
+    "questions": [
+      "Have you deployed a virtual machine?",
+      "Have you configured a subnet or firewall rule?",
+      "Have you investigated a service alert?"
+    ]
+  },
+  {
+    "id": "senior-cloud-engineer",
+    "name": "Senior Cloud Engineer",
+    "area": 0,
+    "level": "experienced",
+    "skills": [
+      "Automation",
+      "Reliability",
+      "Operations"
+    ],
+    "questions": [
+      "Have you automated repeatable infrastructure tasks?",
+      "Have you tested recovery from a failure?",
+      "Have you explained operational trade-offs?"
+    ]
+  },
+  {
+    "id": "cloud-architect",
+    "name": "Cloud Architect",
+    "area": 0,
+    "level": "experienced",
+    "skills": [
+      "Architecture trade-offs",
+      "Reliability",
+      "Cost awareness"
+    ],
+    "questions": [
+      "Have you compared architecture options against requirements?",
+      "Have you documented failure assumptions?",
+      "Have you estimated capacity or cost?"
+    ]
+  },
+  {
+    "id": "data-engineer",
+    "name": "Data Engineer",
+    "area": 1,
+    "level": "foundation",
+    "skills": [
+      "SQL and data models",
+      "Pipelines",
+      "Data quality"
+    ],
+    "questions": [
+      "Have you queried structured data?",
+      "Have you described a repeatable ingestion pipeline?",
+      "Have you checked duplicates or missing values?"
+    ]
+  },
+  {
+    "id": "analytics-engineer",
+    "name": "Analytics Engineer",
+    "area": 1,
+    "level": "foundation",
+    "skills": [
+      "SQL transformations",
+      "Data testing",
+      "Reporting models"
+    ],
+    "questions": [
+      "Have you transformed raw data into a model?",
+      "Have you tested a metric definition?",
+      "Have you explained a reporting discrepancy?"
+    ]
+  },
+  {
+    "id": "data-platform-engineer",
+    "name": "Data Platform Engineer",
+    "area": 1,
+    "level": "experienced",
+    "skills": [
+      "Platform operations",
+      "Streaming concepts",
+      "Reliability"
+    ],
+    "questions": [
+      "Have you operated a data service?",
+      "Have you reasoned about replayed events?",
+      "Have you planned data-platform recovery?"
+    ]
+  },
+  {
+    "id": "ai-engineer",
+    "name": "AI Engineer",
+    "area": 2,
+    "level": "foundation",
+    "skills": [
+      "Programming",
+      "Retrieval",
+      "AI evaluation"
+    ],
+    "questions": [
+      "Have you used a model API?",
+      "Have you connected an answer to source documents?",
+      "Have you compared expected and generated answers?"
+    ]
+  },
+  {
+    "id": "agentic-ai-developer",
+    "name": "Agentic AI Developer",
+    "area": 2,
+    "level": "experienced",
+    "skills": [
+      "Tool boundaries",
+      "Workflow state",
+      "Evaluation"
+    ],
+    "questions": [
+      "Have you designed an approval step before a tool action?",
+      "Have you planned recovery from a failed workflow step?",
+      "Have you defined a task-level evaluation?"
+    ]
+  },
+  {
+    "id": "ml-platform-engineer",
+    "name": "ML Platform Engineer",
+    "area": 2,
+    "level": "experienced",
+    "skills": [
+      "Deployment",
+      "Data pipelines",
+      "Observability"
+    ],
+    "questions": [
+      "Have you described how to deploy a model service?",
+      "Have you monitored a data or model pipeline?",
+      "Have you explained model-service failure handling?"
+    ]
+  },
+  {
+    "id": "backend-engineer",
+    "name": "Backend Engineer",
+    "area": 3,
+    "level": "foundation",
+    "skills": [
+      "HTTP and APIs",
+      "Data persistence",
+      "Testing"
+    ],
+    "questions": [
+      "Have you designed an HTTP endpoint?",
+      "Have you handled invalid input?",
+      "Have you tested a failed request?"
+    ]
+  },
+  {
+    "id": "distributed-systems-engineer",
+    "name": "Distributed Systems Engineer",
+    "area": 3,
+    "level": "experienced",
+    "skills": [
+      "Idempotency",
+      "Failure modes",
+      "Consistency"
+    ],
+    "questions": [
+      "Have you reasoned about a lost response?",
+      "Have you designed safe retries?",
+      "Have you compared consistency and availability needs?"
+    ]
+  },
+  {
+    "id": "api-platform-engineer",
+    "name": "API Platform Engineer",
+    "area": 3,
+    "level": "experienced",
+    "skills": [
+      "API contracts",
+      "Access control",
+      "Operations"
+    ],
+    "questions": [
+      "Have you documented an API contract?",
+      "Have you applied access restrictions?",
+      "Have you tracked an API failure across services?"
+    ]
+  },
+  {
+    "id": "quantum-software-developer",
+    "name": "Quantum Software Developer",
+    "area": 4,
+    "level": "foundation",
+    "skills": [
+      "Linear algebra foundations",
+      "Probability",
+      "Circuit concepts"
+    ],
+    "questions": [
+      "Have you studied vectors and matrices?",
+      "Have you explained probability from repeated trials?",
+      "Have you interpreted a simple circuit result?"
+    ]
+  },
+  {
+    "id": "quantum-applications-researcher",
+    "name": "Quantum Applications Researcher",
+    "area": 4,
+    "level": "experienced",
+    "skills": [
+      "Experiment design",
+      "Measurement",
+      "Noise"
+    ],
+    "questions": [
+      "Have you formulated an experiment with a measurable outcome?",
+      "Have you compared simulated measurement results?",
+      "Have you explained the effect of noise on results?"
+    ]
+  },
+  {
+    "id": "quantum-platform-engineer",
+    "name": "Quantum Platform Engineer",
+    "area": 4,
+    "level": "experienced",
+    "skills": [
+      "Programming tools",
+      "Simulation",
+      "Reproducibility"
+    ],
+    "questions": [
+      "Have you used a scientific programming environment?",
+      "Have you documented simulation settings?",
+      "Have you reproduced a small experiment?"
+    ]
+  },
+  {
+    "id": "cloud-security-engineer",
+    "name": "Cloud Security Engineer",
+    "area": 5,
+    "level": "foundation",
+    "skills": [
+      "Identity",
+      "Least privilege",
+      "Cloud boundaries"
+    ],
+    "questions": [
+      "Have you scoped permissions to a resource?",
+      "Have you reviewed an access request?",
+      "Have you explained a trust boundary?"
+    ]
+  },
+  {
+    "id": "security-analyst",
+    "name": "Security Analyst",
+    "area": 5,
+    "level": "foundation",
+    "skills": [
+      "Logs",
+      "Triage",
+      "Access review"
+    ],
+    "questions": [
+      "Have you read service or access logs?",
+      "Have you separated a symptom from a cause?",
+      "Have you documented an access-review decision?"
+    ]
+  },
+  {
+    "id": "security-architect",
+    "name": "Security Architect",
+    "area": 5,
+    "level": "experienced",
+    "skills": [
+      "Trust boundaries",
+      "Architecture review",
+      "Governance"
+    ],
+    "questions": [
+      "Have you documented identity boundaries?",
+      "Have you reviewed a design for unnecessary access?",
+      "Have you explained a control and its limitations?"
+    ]
+  }
+]
