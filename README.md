@@ -1,6 +1,6 @@
 # TechCuriousMinds
 
-A learning dashboard for students, career switchers and experienced engineers. Start with [the product prompt](PROMPT.md). Cloud is the first priority. Introductions are free, with paid advanced labs planned for later.
+A technology learning platform for students, career switchers and experienced engineers. The public homepage leads with practical AI learning: evidence, permission boundaries and evaluation in a fictional policy-assistant exercise. Cloud, Data, Microservices, Quantum and Cybersecurity remain available. Introductions are free; advanced labs are planned. See [UI_STRUCTURE.md](UI_STRUCTURE.md) for the current homepage and shared navigation.
 
 ## Preview
 

@@ -2,7 +2,7 @@ import {talentApi} from './backend/talent-api.mjs'
 import {careerApi} from './backend/career-api.mjs'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
-const assets=new Map(Object.entries({'mobile.css':'text/css','navigation.js':'text/javascript','experience.js':'text/javascript','experience.css':'text/css','index.html':'text/html','style.css':'text/css','topics.js':'text/javascript','app.js':'text/javascript','career.js':'text/javascript','aspire.js':'text/javascript','aspire.css':'text/css','career.css':'text/css','career-catalog.json':'application/json','platform.js':'text/javascript','auth.js':'text/javascript'}).map(([name,type])=>['/'+name,[type,readFileSync(new URL('./public/'+name,import.meta.url))]]))
+const assets=new Map(Object.entries({'ai-learning.js':'text/javascript','ai-learning.css':'text/css','mobile.css':'text/css','navigation.js':'text/javascript','experience.js':'text/javascript','experience.css':'text/css','index.html':'text/html','style.css':'text/css','topics.js':'text/javascript','app.js':'text/javascript','career.js':'text/javascript','aspire.js':'text/javascript','aspire.css':'text/css','career.css':'text/css','career-catalog.json':'application/json','platform.js':'text/javascript','auth.js':'text/javascript'}).map(([name,type])=>['/'+name,[type,readFileSync(new URL('./public/'+name,import.meta.url))]]))
 createServer(async(req,res)=>{
  if(await talentApi(req,res))return
  if(await careerApi(req,res))return

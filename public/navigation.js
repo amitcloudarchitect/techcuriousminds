@@ -1,11 +1,11 @@
 /* One information architecture for the header, guide, breadcrumbs and footer. */
 const platformSections=[
  {id:'learn',label:'Learn',description:'Choose a technology and build the foundations.',groups:[
-  {title:'Find a starting point',items:[['solutions','How we can help','Start with the challenge you face'],['paths','All learning paths','Six technology areas'],['how','How learning works','Concepts → practice → application']]},
+  {title:'Find a starting point',items:[['solutions','How we can help','Start with the challenge you face'],['area/2','Start learning AI','Generative & agentic AI foundations'],['paths','All learning paths','Six technology areas'],['how','How learning works','Concepts → practice → application']]},
   {title:'Technology areas',items:[['area/0','Cloud','Cloud-native & hybrid infrastructure'],['area/1','Data','Engineering & analytics platforms'],['area/2','AI','Generative & agentic AI'],['area/3','Microservices','Distributed systems & APIs'],['area/4','Quantum','Readiness & computing'],['area/5','Cybersecurity','Zero Trust & cloud security']]}
  ]},
  {id:'practice',label:'Practice & Play',description:'Test an idea, make a decision and explain your work.',groups:[
-  {title:'Try something now',items:[['practice','Activity library','Browse available activities'],['preview','Cloud lesson & simulator','Public preview · no account needed'],['quiz','Quick knowledge quiz','Try a concept and get feedback'],['topic/0/2','Traffic rush game','Sign in · practise capacity decisions']]},
+  {title:'Try something now',items:[['ai-workshop','AI decision workshop','Free public practice · evidence, boundaries, testing'],['practice','Activity library','Browse available activities'],['preview','Cloud lesson & simulator','Public preview · no account needed'],['quiz','Quick knowledge quiz','Try a concept and get feedback'],['topic/0/2','Traffic rush game','Sign in · practise capacity decisions']]},
   {title:'Apply your knowledge',items:[['projects','Workplace project briefs','Build an example you can explain'],['challenges','Challenges & hackathons','Explore sample competition briefs'],['labs','Lab environments','Provisioned environments · planned']]}
  ]},
  {id:'career',label:'Career & Goals',description:'Connect your ambition, starting point and next action.',groups:[

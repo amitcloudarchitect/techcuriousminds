@@ -16,17 +16,10 @@ try:
   assert page.locator('.path-tile').count()==6
   assert page.locator('.career-audiences>a').count()==5
   assert page.locator('.journey li').count()==4
-  assert page.locator('.learning-scene .node').count()==6
+  assert page.locator('.ai-workshop').count()==1
+  assert 'Learn AI.' in page.locator('main h1').inner_text()
   page.wait_for_timeout(1000)
   page.screenshot(path='/tmp/phase1-home.png',full_page=True)
-  next_opportunity=page.get_by_role('button',name='Next opportunity',exact=True)
-  next_opportunity.focus() # Focus pauses rotation before reading its current position.
-  current,total=map(int,page.locator('#opportunity-status').inner_text().split('/'))
-  next_opportunity.click()
-  assert f'{current % total + 1} / {total}' in page.locator('#opportunity-status').inner_text()
-  assert page.locator('#opportunity-pause').get_attribute('aria-pressed')=='true'
-  page.get_by_role('button',name='Pause animations',exact=True).click()
-  assert page.locator('.ribbon-track').evaluate('(e)=>getComputedStyle(e).animationPlayState')=='paused'
   page.goto(base+'/#onboarding/switch')
   page.select_option('select[name=experience]','Some experience')
   page.select_option('select[name=role]','2')
@@ -116,9 +109,7 @@ try:
   page.wait_for_function("document.querySelector('main h1')?.textContent==='Be where the ideas happen.'")
   page.goto(base+'/#home')
   page.emulate_media(reduced_motion='reduce')
-  assert page.locator('.ribbon-track').evaluate('(e)=>getComputedStyle(e).animationName')=='none'
-  assert page.locator('.node').first.evaluate('(e)=>getComputedStyle(e).animationName')=='none'
-  assert not page.locator('#opportunity-pause').is_visible()
+  assert page.locator('.ai-board').evaluate('(e)=>getComputedStyle(e).animationName')=='none'
   print(json.dumps({'passed':'phase-one navigation, 32 public routes at five widths, onboarding, practice filters, quiz, event filters/calendar/download/save, identity isolation, real course challenge, global search, keyboard tabs, motion controls and reduced motion','browser_errors':errors}))
   assert not errors,errors
   browser.close()

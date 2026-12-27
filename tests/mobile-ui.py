@@ -13,7 +13,7 @@ try:
    page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
    page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.enabledProviders=["google.com","password"];'))
    page.route('**/api/talent/feed',lambda r:r.fulfill(content_type='application/json',body=json.dumps({'items':[],'sources':[],'fetchedAt':'2026-12-27','note':'Test feed','cached':False})))
-   page.goto(base);page.wait_for_selector('#platform-numbers')
+   page.goto(base);page.wait_for_selector('.ai-workshop')
    assert page.evaluate('document.documentElement.scrollWidth')<=width,(width,'home')
    page.locator('#menu-toggle').click()
    assert page.locator('body').evaluate('(e)=>getComputedStyle(e).overflow')=='hidden'
@@ -49,7 +49,7 @@ try:
     if width<=600 and route=='login':
      assert page.locator('input[name=email]').evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)')>=16
      assert page.get_by_role('button',name='Sign in',exact=True).bounding_box()['height']>=44
-   page.goto(base+'/#home')
+   page.goto(base+'/#solutions')
    if width<=600:
     assert page.locator('.needs-choices').is_hidden()
     page.select_option('#need-mobile-choice','real-world')

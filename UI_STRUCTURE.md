@@ -1,19 +1,20 @@
 # Interface structure
 
-The public homepage is composed by `renderExperienceHome` in `public/experience.js`. It reuses the functioning lesson preview, topic ribbon, learning path data, FAQs and career planning preview. It replaces the former sequence of independently appended promotional sections with one deliberate order:
+The public homepage is composed by `renderAIHome` in `public/ai-learning.js`, called from the shared experience entry point. Its story is “Learn AI. Make it useful.” The order is:
 
-1. Platform introduction and illustrative learning blueprint.
-2. Technology ribbon and counts derived from the public catalogue.
-3. Six selectable learner challenges connected to concrete examples and working next steps.
-4. Career planning, audience entry points and interactive sample-goal selector.
-5. An editorial directory of all six technology areas.
-6. Four learning steps and the working public Cloud simulator.
-7. One discovery section linking assessments, career tools, updates, events and employers.
-8. Featured opportunities, closing invitation and FAQs.
+1. An AI support-assistant problem and an illustrative source-to-review workflow.
+2. Three concrete questions about knowledge, action and evaluation.
+3. A working public policy-assistant decision exercise.
+4. An introductory learning sequence: grounding, boundaries, uncertain cases and a design brief.
+5. Career planning with AI Engineer as the initial public sample.
+6. All six technology areas, with AI first and the supporting engineering context explained.
+7. A compact help/resource strip, invitation and FAQs.
+
+The homepage omits the former role-count strip, generic problem catalogue and opportunity carousel. Common learning problems remain available on `#solutions`; events and other platform areas remain in the shared menus and guide.
 
 `public/navigation.js` owns the shared information architecture: Learn, Practice & Play, Career & Goals and Discover. Grouped header menus, the four-column footer and the platform guide derive their links from that one model. The guide distinguishes existing samples, planned environments and account features. Breadcrumbs help visitors return from inner pages. Existing destination URLs and authentication gates are retained.
 
-The homepage and `#solutions` share six challenge-to-solution previews: role-specific direction, real-world practice, complexity, learning sequence, engaging activities and evidence of understanding. Each selection provides a concrete example, three small steps, relevant links and an honest capability note. Selection uses native buttons with pressed state and a polite live region. On phones, a selection brings its explanation into view, with a return action that restores focus to the selected challenge. No human mentoring, provisioned labs or AI availability is implied without configuration.
+The `#solutions` help page provides six challenge-to-solution previews: role-specific direction, real-world practice, complexity, learning sequence, engaging activities and evidence of understanding. Each selection provides a concrete example, three small steps, relevant links and an honest capability note. Selection uses native buttons with pressed state and a polite live region. On phones, a selection brings its explanation into view, with a return action that restores focus to the selected challenge. No human mentoring, provisioned labs or AI availability is implied without configuration.
 
 `#guide` is a public platform directory grouped by purpose. The guide and help page are included in global search. Public marketing pages remain separate from personal learner records.
 
@@ -21,7 +22,7 @@ The homepage and `#solutions` share six challenge-to-solution previews: role-spe
 
 Growth dashboards retain separate activity, self-report and assessment evidence. Roadmap phases are presented horizontally on desktop and vertically on phones. The weekly activity widgets use two columns where space permits. Section shortcuts move focus to the requested heading without changing the active plan or router state. Assessment and CV widgets are paired. Personal records stay behind authentication, and the public dashboard is labelled illustrative.
 
-The decorative learning blueprint is CSS and inline SVG, with no external image dependency. It is a sample sequence rather than invented learner progress. Persistent scene and banner movement responds to the existing pause control and reduced-motion setting.
+The AI workflow illustration uses HTML and inline SVG. It is explicitly illustrative, with a fictional policy and no claimed live response. Entrance motion respects reduced motion; the new homepage has no persistent moving banner.
 
 Validation: `npm test`, `tests/ui.py`, `tests/career-ui.py`, `tests/aspire-ui.py` `tests/experience-ui.py` and `tests/navigation-ui.py`. Set BROWSER_PATH when using an existing Chromium binary. Browser authentication and account-write tests use fixtures. Real AI and Firestore configuration remain a separate operational dependency.
 
@@ -33,6 +34,18 @@ Supporting typography uses a native UI font stack, consistent heading weights an
 
 The mobile menu locks background scrolling and makes the page content inert while open. Escape, navigation and resizing to desktop restore normal interaction. Keyboard focus stays within the active header, and mobile search closes the menu before opening its dialog with a meaningful return focus target.
 
-On phones, a compact native selector replaces the long list of learner challenges. Its selected state stays synchronised with the desktop buttons. The career form uses a checkbox disclosure for additional roles across devices, enforces four selections, preserves browser drafts and updates primary-goal choices immediately.
+On the phone help page, a compact native selector replaces the long list of learner challenges. Its selected state stays synchronised with the desktop buttons. The career form uses a checkbox disclosure for additional roles across devices, enforces four selections, preserves browser drafts and updates primary-goal choices immediately.
 
 Run `tests/mobile-ui.py` for touch-enabled Chromium contexts at 320, 360, 390 and 430px plus landscape. It checks representative tap targets, input font sizes, role limits and persistence, menu scroll locking and recovery, search focus, native challenge selection, the simulator and public-route overflow. Existing responsive and account-flow suites remain applicable. These checks emulate mobile devices and do not replace physical iPhone/Android validation.
+
+## Public AI teaching exercise
+
+`#ai-workshop` and the homepage use the same three-decision component. Fictional policy text is supplied in full. Learners practise citing relevant evidence, respecting read-only permissions and recognising missing exception rules. Fixed explanations give feedback on each choice; a session-only result counts checked decisions and correct answers. Reset clears it. Nothing is sent to a model, stored as an account assessment or interpreted as job readiness.
+
+The real content ID `ai.policy-workshop` maps the exercise into the career catalogue, with `ai.theory` as a roadmap prerequisite. The public activity library and global search expose it. Advanced tool-calling labs remain explicitly planned. The existing project brief asks for sources, expected citations and cases where an assistant should decline to guess.
+
+`#goal/ai-engineer` seeds an AI role only for an empty draft. Existing learner goals are preserved. Other role presets and the other five technology areas remain available.
+
+`tests/ai-learning-ui.py` checks wrong and correct feedback, all three decisions, reset, no model requests, registered content, AI-first sample selection, draft preservation, six screen widths and reduced motion.
+
+The AI homepage links to `#sample-plan/ai` and `#sample-growth/ai`. These read an explicitly illustrative AI catalogue sample; existing sample URLs retain their Cloud defaults. The public sample API accepts `area=2` and does not load any learner account.

@@ -595,5 +595,22 @@
     ],
     "prerequisites": [],
     "status": "available"
+  },
+  {
+    "id": "ai.policy-workshop",
+    "title": "Policy assistant decision workshop",
+    "area": 2,
+    "type": "challenge",
+    "minutes": 10,
+    "route": "ai-workshop",
+    "skills": [
+      "Evidence grounding",
+      "Permission boundaries",
+      "Handling uncertainty"
+    ],
+    "prerequisites": [
+      "ai.theory"
+    ],
+    "status": "available"
   }
 ]

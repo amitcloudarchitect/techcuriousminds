@@ -11,9 +11,7 @@ try:
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.enabledProviders=["google.com","password"];'))
   base='http://127.0.0.1:8378'
-  page.goto(base);page.locator('.learning-needs').wait_for()
-  sections=page.locator('main>section').evaluate_all('(es)=>es.map(e=>e.className)')
-  assert sections.index('learning-needs')<sections.index('career-home')
+  page.goto(base);page.locator('.ai-workshop').wait_for();page.goto(base+'/#solutions');page.locator('.learning-needs').wait_for()
   assert page.locator('.needs-choices button').count()==6
   assert page.locator('.footer-group').count()==4
   for i in range(6):
@@ -65,6 +63,7 @@ try:
   assert page.locator('#need-mobile-choice').evaluate('(e)=>e===document.activeElement')
   page.screenshot(path='/tmp/tcm-problems-mobile.png',full_page=True)
   page.goto(base+'/#home');assert not page.locator('#page-context').is_visible()
+  page.goto(base+'/#solutions')
   page.emulate_media(reduced_motion='reduce');page.select_option('#need-mobile-choice','fun')
   assert page.locator('[data-need=fun]').evaluate('(e)=>getComputedStyle(e).transitionDuration')=='0s'
   assert not errors,errors

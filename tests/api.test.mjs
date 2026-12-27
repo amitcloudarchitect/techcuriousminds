@@ -85,3 +85,8 @@ test('an in-flight proposal preserves a newer account draft',async()=>{
   assert.equal(state.activeVersion,null)
  }finally{release?.();if(oldKey===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldKey;if(oldModel===undefined)delete process.env.GEMINI_MODEL;else process.env.GEMINI_MODEL=oldModel}
 })
+
+test('public AI samples use registered introductory activities without accessing learner accounts',async()=>{
+ const sample=await request('sample?area=2',{auth:false});assert.equal(sample.status,200);assert.deepEqual(sample.body.profile.areas,[2]);assert.equal(sample.body.profile.roleId,'ai-engineer');assert.match(sample.body.origin,/not AI/)
+ const ids=sample.body.plan.phases.flatMap(p=>p.activities.map(a=>a.contentId));assert.ok(ids.includes('ai.policy-workshop'));assert.ok(!ids.includes('cloud.theory'))
+})

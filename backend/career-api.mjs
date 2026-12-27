@@ -37,7 +37,7 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=a
  try{
   if(req.method==='GET'&&path==='/api/career/status'){respond(res,200,{aiConfigured:!!(process.env.GEMINI_API_KEY&&process.env.GEMINI_MODEL),storageConfigured:process.env.CAREER_STORE==='firestore',provider:'Gemini',scope:'Introductory catalogue only; gaps are explicit.'});return true}
   if(req.method==='GET'&&path==='/api/career/catalog'){respond(res,200,{catalog,certifications,baselines:baselines.map(({answer,...q})=>q)});return true}
-  if(req.method==='GET'&&path==='/api/career/sample'){const profile=sampleProfile();respond(res,200,{profile,plan:starter(profile),schedule:schedule(starter(profile),profile.hours,''),origin:'Illustrative catalogue sample, not AI-generated',certification:null});return true}
+  if(req.method==='GET'&&path==='/api/career/sample'){const profile=sampleProfile(new URL(req.url,'http://localhost').searchParams.get('area')==='2'?2:0);respond(res,200,{profile,plan:starter(profile),schedule:schedule(starter(profile),profile.hours,''),origin:'Illustrative catalogue sample, not AI-generated',certification:null});return true}
   const uid=await authenticate(req)
   if(req.method==='GET'&&path==='/api/career/state'){respond(res,200,await readState(uid,storeFactory));return true}
   if(!['POST','PUT'].includes(req.method))throw fail(405,'This operation is not supported.')
@@ -111,4 +111,4 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=a
   return true
  }
 }
-export function sampleProfile(){return {goals:[{text:'Build a foundation toward a Cloud Architect role',kind:'switch'}],primary:0,areas:[0],currentRole:'Illustrative learner',experience:'Some technical experience',skills:[{name:'Capacity planning',confidence:'some'}],projects:'Example practice only',certifications:'',certificationId:'',targetDate:'',hours:3,methods:['theory','labs','challenges','projects'],budget:'free',access:['none'],jobDescription:'',consent:false}}
+export function sampleProfile(area=0){const profile={goals:[{text:'Build a foundation toward a Cloud Architect role',kind:'switch'}],primary:0,areas:[0],currentRole:'Illustrative learner',experience:'Some technical experience',skills:[{name:'Capacity planning',confidence:'some'}],projects:'Example practice only',certifications:'',certificationId:'',targetDate:'',hours:3,methods:['theory','labs','challenges','projects'],budget:'free',access:['none'],jobDescription:'',consent:false};if(area===2)Object.assign(profile,{goals:[{text:'Build a foundation toward an AI Engineer role',kind:'switch'}],areas:[2],roleId:'ai-engineer',skills:[{name:'Evidence grounding',confidence:'new'}]});return profile}
