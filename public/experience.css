@@ -26,3 +26,5 @@ main.platform-page{max-width:1376px;padding:44px 64px 70px;margin:auto}.page-hea
 @media(min-width:601px) and (max-width:1200px){.blueprint-scene{min-height:510px}.blueprint-window{top:5%}.scene-callout{bottom:0}}
 @media(max-width:600px){.blueprint-scene{aspect-ratio:auto;height:430px;min-height:430px}.blueprint-window{top:5%}.scene-callout{bottom:0}}
 @media(max-width:360px){.blueprint-scene{height:380px;min-height:380px}}
+/* Small supporting copy retains readable contrast on white surfaces. */
+.footer-intro>span,.footer-group>a,.footer-bottom,.footer-bottom>a,.learner-sidebar .eyebrow,.hero-caption,.ribbon-label{color:#526b81}.hero-caption .rotator{color:#365b9d}.growth-section-nav>a{color:#49657e}
