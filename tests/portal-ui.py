@@ -18,7 +18,7 @@ try:
    if 'career/catalog' in route.request.url:
     result={'catalog':json.loads(open('public/career-catalog.json').read()),'certifications':json.loads(open('backend/certifications.json').read()),'baselines':[]}
    elif 'assessment?' in route.request.url:
-    result={'role':{'id':'cloud-engineer','name':'Cloud Engineer'},'questions':[dict(id=str(i),text='Practice question '+str(i),options=['A','B','C'],skill='Cloud') for i in range(3)]}
+    result={'version':'intro-v1','role':{'id':'cloud-engineer','name':'Cloud Engineer'},'questions':[dict(id=str(i),text='Practice question '+str(i),options=['A','B','C'],skill='Cloud') for i in range(3)]}
    else:
     result={'result':dict(roleId='cloud-engineer',correct=3,total=3,items=[],takenAt='2026-12-28T00:00:00Z')}
    route.fulfill(content_type='application/json',body=json.dumps(result))
@@ -102,6 +102,11 @@ try:
   page.wait_for_selector('.dial')
   for w in [1440,1024,768,390,320]:
    check('dashboard',w)
+   page.wait_for_selector('.workspace-tools')
+   assert not page.locator('.shortcuts').is_visible()
+   page.locator('.workspace-tools summary').click()
+   assert page.locator('.shortcuts a').count()==8
+   assert page.evaluate('document.documentElement.scrollWidth')<=w
    check('scores',w)
    page.click('#theme-toggle')
   page.click('#menu-toggle')

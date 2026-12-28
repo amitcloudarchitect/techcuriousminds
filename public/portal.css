@@ -337,3 +337,116 @@ footer.site-footer{
  .site-links a{font-size:14px;padding:10px 0}
  .site-credit{flex-direction:column-reverse;gap:4px;padding-top:8px}
 }
+
+/* Shared spacing for public pages and the workspace. */
+#main{
+ --section-space:clamp(40px,5vw,76px);
+ --block-space:clamp(26px,2.8vw,44px);
+ --card-space:clamp(22px,2.3vw,34px);
+ --item-space:clamp(18px,1.8vw,28px);
+ --copy-space:clamp(14px,1.2vw,19px)
+}
+body #main.showroom:not(.front),body #main.platform-page,.inside #main{
+ padding-block:clamp(44px,4.6vw,76px) clamp(52px,6vw,100px)
+}
+#main.front{padding-block:clamp(50px,5vw,84px) var(--section-space)}
+#main :is(h1,h2,h3){line-height:1.23;letter-spacing:-.028em;text-wrap:balance}
+#main .eyebrow{margin-bottom:18px;line-height:1.55}
+#main .welcome-line h1{line-height:1.15;letter-spacing:-.035em}
+#main .welcome-line p{margin:26px auto 0;max-width:65ch;line-height:1.75}
+#main #reel{margin-top:clamp(32px,3.4vw,52px)}
+#main .goal-buttons{gap:14px;margin-bottom:32px}
+#main #scene{padding-block:clamp(44px,4vw,64px);gap:7%}
+#main #scene p{margin-top:20px;line-height:1.7}
+#main .controls{padding-block:14px;gap:18px}
+#main .tour-next{margin-top:20px}
+#main .subject-strip{margin-block:var(--block-space) var(--section-space);padding-block:25px}
+#main .benefit-list{margin-top:20px}
+#main .benefit-list a{padding-block:var(--card-space);gap:var(--item-space)}
+#main .benefit-list strong{line-height:1.4}
+#main .benefit-list span{max-width:52ch;line-height:1.75}
+#main .trail{gap:var(--item-space);margin-block:var(--block-space)}
+#main .trail>div{padding-block:24px;line-height:1.6}
+#main.showroom>p,#main .page-heading p,#main .slate>p,#main .panel>p,#main .catalog-card>p{
+ max-width:66ch;line-height:1.75
+}
+#main.showroom>h1+p,#main .page-heading h1+p,#main .slate>h2+p,#main .panel>:is(h2,h3)+p{margin-top:var(--copy-space)}
+#main.showroom>section.slate,#main .focus-step,#main.showroom>div>section.slate{margin-block:var(--block-space)}
+#main.showroom.about-page>section{margin-top:var(--section-space)}
+#main .pick{margin-top:var(--block-space)}
+#main :is(.catalog-grid,.area-directory,.platform-two,.dash-grid,.career-flow-layout,.growth-activities,.review-activities,.form-columns){gap:var(--item-space)}
+#main .catalog-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));margin-block:var(--block-space)}
+#main .area-directory{grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr))}
+#main .catalog-filters{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:22px;padding:var(--card-space);margin-block:var(--block-space)}
+#main :is(.panel,.area-entry,.catalog-card,.growth-activity,.slate){padding:var(--card-space);min-width:0}
+#main .catalog-card{gap:18px;line-height:1.6}
+#main .catalog-card>:is(h3,p){margin-block:0}
+#main .catalog-card .tag-row{gap:9px}
+#main .area-entry p{margin-block:10px}
+#main :is(.area-entry,.catalog-card) small{line-height:1.65}
+.inside #main .page-heading{max-width:100%;padding:var(--block-space);margin-bottom:var(--block-space)}
+#main .road-steps{gap:var(--item-space);margin-block:var(--block-space)}
+#main .road-steps a{padding-top:19px;line-height:1.45}
+#main .dash-grid .slate{margin:0}
+#main .dash-grid .meter{margin-block:24px;gap:11px}
+#main .dash-grid h2+progress{margin-top:22px}
+#main .dash-grid .slate>p{margin-block:18px}
+#main :is(.slate,.panel,.focus-step)>p:last-child{margin-bottom:0}
+#main .shortcuts{gap:15px;margin-top:24px}
+#main .workspace-tools{margin-top:var(--block-space)}
+#main .workspace-tools+details.slate{margin-top:var(--item-space)}
+#main .goal-stepper{margin-block:var(--block-space)}
+#main .career-form-grid{gap:var(--item-space)}
+#main .career-form :is(label,legend),#main .catalog-filters label{line-height:1.55}
+#main .career-form label>:is(select,textarea,input:not([type=radio],[type=checkbox])),#main .catalog-filters label>select{margin-top:10px}
+#main .panel+.panel,#main .page-heading+.panel,#main .panel+.platform-two{margin-top:var(--block-space)}
+#main .platform-two>.panel,#main .dash-grid>.panel{margin:0}
+#main .panel>.actions,#main .career-form .actions{gap:16px 24px;margin-top:28px}
+#main .option{line-height:1.6;margin-top:14px}
+#main .filters{gap:12px;margin-block:var(--block-space)}
+#main #lesson{margin-top:var(--block-space)}
+#main #lesson>h3{line-height:1.5;max-width:58ch;margin-bottom:20px}
+#main #lesson p{max-width:65ch;line-height:1.75}
+#main .baseline-question,.inside #main fieldset{margin-block:24px}
+#main .baseline-question legend,#main fieldset legend{line-height:1.6;margin-bottom:12px}
+#main fieldset label{line-height:1.6}
+#main.account-page{padding-block:clamp(40px,6vw,90px)}
+#main.account-page form{gap:22px}
+#main.account-page h1{margin-bottom:34px}
+.inside #rail details{padding-block:9px}
+.inside #rail details a{padding-block:13px;line-height:1.4}
+@media(min-width:901px){
+ .inside #main{padding-inline:clamp(32px,4vw,66px)}
+ #main .career-form-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+}
+@media(min-width:901px) and (max-width:1199px){
+ #main :is(.career-flow-layout,.platform-two){grid-template-columns:1fr}
+ #main .career-flow-aside{position:static}
+}
+@media(max-width:760px){
+ #main .goal-buttons{gap:10px;margin-bottom:24px}
+ #main .welcome-line p{margin-top:18px}
+ #main #scene{gap:22px;padding-block:28px}
+ #main .controls{gap:8px;padding-block:12px}
+ #main .trail>div{padding-block:12px}
+ #main .benefit-list a{gap:12px 16px;padding-block:26px}
+ #main .subject-strip{padding-block:20px;gap:14px 8px}
+ #main .road-steps{gap:12px}
+ #main :is(.catalog-card,.area-entry,.slate,.panel,.catalog-filters,.page-heading){padding:20px}
+ #main .career-form-grid{row-gap:22px}
+ #main .career-form .actions{gap:14px}
+ #main .page-heading h1{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ #main :is(.catalog-card,.area-entry,.panel,.catalog-filters,.page-heading){padding:16px}
+ #main .benefit-list strong{font-size:20px}
+}
+#main .page-heading p{font-size:16px!important;max-width:66ch!important}
+#main .catalog-filters label,#main .career-form :is(label,legend){font-size:14px}
+#main .catalog-card .catalog-tag{font-size:12px;line-height:1.55;padding:6px 9px;white-space:normal}
+#main .catalog-card .catalog-meta{font-size:14px;line-height:1.65}
+#main .catalog-card p:not(.catalog-meta),#main .panel>p:not(.storage-note){font-size:16px}
+#main .catalog-card .text-button{font-size:15px;line-height:1.5}
+@media(min-width:1081px){
+ #main .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
