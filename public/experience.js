@@ -123,10 +123,6 @@ function renderSampleLesson(){
  topic.onchange=resetLesson
 }
 
-function experienceFooter(){
- $('footer').innerHTML='<div class="footer-intro"><a class="logo" href="#home">TechCurious<span class="brand-accent">Minds</span></a><p>Stay curious.<br>Build what’s next.</p><span>Concepts. Practice. Possibility.</span></div>'+platformSections.map(section=>'<div class="footer-group"><strong>'+section.label+'</strong>'+section.groups.flatMap(g=>g.items).slice(0,4).map(([r,h])=>'<a href="#'+r+'">'+h+'</a>').join('')+'</div>').join('')+'<div class="footer-bottom"><span>TechCuriousMinds · Learn it. Build it. Apply it.</span><a href="#guide">Explore the platform guide ↗︎</a></div>' 
-}
-
 function experienceGrowth(){
  const host=$('#career-root .learner-content');if(!host)return
  const sections=[...host.querySelectorAll(':scope>section')]

@@ -297,3 +297,43 @@ body main.account-page section{border:1px solid var(--line);padding:clamp(20px,3
 .inside :is(#rail,#links) details{padding:5px 0;margin:0}
 .inside #main{margin-block:0}
 @media(max-width:900px){.visitor #links .public-group summary{font-size:18px}}
+
+/* Shared footer */
+footer.site-footer{
+ display:grid;grid-template-columns:1.1fr 1fr;align-items:start;gap:42px 8%;
+ width:calc(100% - 6vw);max-width:1460px;margin:24px auto 0;
+ padding:clamp(32px,4.4vw,70px) clamp(26px,5vw,84px) calc(18px + env(safe-area-inset-bottom));
+ border:1px solid #273654;border-bottom:none;border-radius:32px 32px 0 0;
+ background:radial-gradient(ellipse at top left,#162b52,transparent 55%),#081120;
+ color:#f5f8ff;color-scheme:dark
+}
+.site-brand>a{display:inline-flex;align-items:center;font:730 clamp(20px,1.7vw,26px)/1.25 Sora,Inter,sans-serif;letter-spacing:-.05em}
+.site-brand>a img{margin-right:12px}
+.site-brand>a span{color:#91bbff}
+.site-brand p{color:#c7d6ed;font-size:16px;line-height:1.75;max-width:48ch;margin:18px 0 0}
+#storage-notice:empty{display:none}
+.site-links{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.site-links h2{grid-column:1/-1;font:720 14px/1.5 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#76e6d8;margin:0 0 14px}
+.site-links a,.site-credit button{display:flex;align-items:center;font-size:16px;font-weight:540;line-height:1.45;min-height:44px;padding:6px 0}
+.site-links a:hover,.site-credit button:hover{color:#83f4e1;text-decoration:underline;text-underline-offset:4px}
+.site-footer :focus-visible{outline-color:#95c6ff}
+.site-credit{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #2a3951;padding-top:16px}
+.site-credit small,.site-credit button{font-size:14px;color:#bdcce3}
+.site-credit button span{font-size:20px;margin-left:9px;color:#80edde}
+@media(max-width:1050px){
+ footer.site-footer{grid-template-columns:1fr 1.15fr;column-gap:5%}
+ .site-links a{font-size:15px}
+}
+@media(max-width:860px){
+ footer.site-footer{grid-template-columns:1fr;gap:28px}
+ .site-brand p{max-width:60ch}
+}
+@media(max-width:520px){
+ footer.site-footer{border-radius:24px 24px 0 0;padding-inline:20px}
+ .site-brand>a{font-size:18px}
+ .site-brand>a img{width:36px;height:36px;margin-right:8px}
+ .site-brand p{font-size:15px;margin-top:12px}
+ .site-links{gap:0 12px}
+ .site-links a{font-size:14px;padding:10px 0}
+ .site-credit{flex-direction:column-reverse;gap:4px;padding-top:8px}
+}

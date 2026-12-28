@@ -207,7 +207,6 @@ function shell(page){
  $('#tools').innerHTML='<button id="theme-toggle" type="button" role="switch" aria-label="Dark theme" onclick="toggleTheme()"></button>'+
  (inside?'<button aria-label="Search" onclick="platformSearch()">'+icon('search')+'</button><a class="btn small" href="#dashboard">My Learning Workspace</a>':auth?'':link(entry,learner?'My Learning Workspace':'Transform My Career','btn small'))
  syncThemeButton()
- $('footer').innerHTML='<a href="#home">TechCuriousMinds</a><a href="#about">About Us</a><a href="#catalogue">Explore technologies</a>'
  if(publicRoute){publicPage(page,route.split('/')[1]);return true}
  if(!learner){
   if(!auth&&!authResolved){

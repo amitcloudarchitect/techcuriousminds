@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Plan your tech career with learning paths, practical challenges and portfolio projects across Cloud, Data, AI, Microservices, Quantum and Cybersecurity.">
-<meta name="theme-color" content="#ffffff"><script>
+<meta name="theme-color" content="#0c1423"><script>
 try {
- if (localStorage.getItem('tcm-theme') === 'dark') {
-  document.documentElement.dataset.theme = 'dark'
-  document.querySelector('meta[name="theme-color"]').content = '#0c1423'
+ if (localStorage.getItem('tcm-theme') === 'light') {
+  document.documentElement.dataset.theme = 'light'
+  document.querySelector('meta[name="theme-color"]').content = '#ffffff'
  }
 } catch {}
 </script>
@@ -22,7 +22,25 @@ try {
 <button id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="links">☰</button>
 <div id="links"></div><div id="tools"></div>
 </nav></header><div id="page-context" hidden></div><div id="frame"><aside id="rail" hidden></aside><main id="main" tabindex="-1"></main></div>
-<footer><a class="logo" href="#home">TechCurious<span class="brand-accent">Minds</span></a><span>Learn it. Build it. Apply it.</span><a href="#paths">Explore paths ↗</a></footer>
+<footer class="site-footer">
+ <div class="site-brand">
+  <a href="#home" aria-label="TechCuriousMinds home"><img src="/mark.svg" width="46" height="46" alt="">TechCurious<span>Minds</span></a>
+  <p>Build skills for your next role with a learning plan, hands-on practice and projects you can talk about in interviews.</p>
+  <p role="status" id="storage-notice"></p>
+ </div>
+ <div role="navigation" aria-label="Quick links" class="site-links">
+  <h2>Quick links</h2>
+  <a href="#tour">How It Works</a>
+  <a href="#experience">Learning Experience</a>
+  <a href="#careers">Career Growth</a>
+  <a href="#profile-demo">Interview Preparation</a>
+  <a href="#insights">Industry Insights</a>
+  <a href="#employers">For Employers</a>
+ </div>
+ <div class="site-credit"><small>© <time id="site-year"></time> TechCuriousMinds</small>
+  <button type="button" id="back-top">Back to top <span aria-hidden="true">↑</span></button>
+ </div>
+</footer>
 <dialog aria-label="Find a learning path"></dialog>
 <script src="/topics.js"></script><script src="/platform.js"></script><script src="/career.js"></script><script src="/aspire.js"></script><script src="/navigation.js"></script><script src="/ai-learning.js"></script><script src="/experience.js"></script><script src="/portal.js"></script><script src="/app.js"></script><script type="module" src="/auth.js"></script></body></html>
 

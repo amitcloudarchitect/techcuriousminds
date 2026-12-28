@@ -5,7 +5,7 @@ const link=(url,label,cls='btn')=>`<a class="${cls}" href="#${url}">${label} ${i
 let saved=[],done=[]
 let learner=null,authResolved=false
 
-function persist(){try{if(learner)localStorage['tcm:'+learner.uid]=JSON.stringify([saved,done])}catch{$('footer span').textContent='Progress available for this session only'}}
+function persist(){try{if(learner)localStorage['tcm:'+learner.uid]=JSON.stringify([saved,done])}catch{$('#storage-notice').textContent='Progress available for this session only'}}
 function complete(id){if(!done.includes(id))done.push(id);persist()}
 
 function search(){
@@ -209,7 +209,7 @@ function toggleTheme(){
  try{localStorage.setItem('tcm-theme',theme)}catch{}
 }
 window.addEventListener('storage',event=>{
- if(event.key==='tcm-theme'||event.key===null)applyTheme(event.newValue==='dark'?'dark':'light')
+ if(event.key==='tcm-theme'||event.key===null)applyTheme(event.newValue==='light'?'light':'dark')
 })
 function render(){
  main.classList.remove('platform-page','experience-home','solutions-page','career-front','ai-workshop-page');clearInterval(pOpportunityTimer);document.querySelectorAll('header details[open]').forEach(d=>d.open=false)
@@ -236,6 +236,11 @@ bookmark=function(i,btn){if(!learner){location.hash='login';return}guestBookmark
 $('#menu-toggle').onclick=()=>setMobileMenu(!$('#links').classList.contains('open'))
 window.addEventListener('scroll',()=>$('header').classList.toggle('scrolled',scrollY>10),{passive:true})
 window.addEventListener('auth-config-ready',()=>{if(['login','signup'].includes(location.hash.slice(1)))render()})
+$('#site-year').textContent=new Date().getFullYear()
+$('#back-top').onclick=()=>{
+ $('header .logo').focus({preventScroll:true})
+ window.scrollTo(0,0)
+}
 onhashchange=render
 $('#links').addEventListener('click',event=>{if(event.target.closest('a'))setMobileMenu(false)})
 render()
