@@ -1,5 +1,27 @@
 // Public routes show examples only. All activity routes require a session.
-const visitorMenu=[['home','Home'],['tour','How It Works'],['catalogue','Explore Technologies'],['experience','Learning Experience'],['careers','Career Growth'],['insights','Industry Insights'],['employers','For Employers'],['about','About Us']]
+const visitorMenu=[
+ ['tour','How It Works'],
+ ['learn','Learn',[['catalogue','Explore Technologies'],['experience','Learning Experience']]],
+ ['careers','Careers',[['careers','Career Growth'],['insights','Industry Insights']]],
+ ['employers','For Employers'],['about','About Us']
+]
+const publicLinks=visitorMenu.flatMap(item=>item[2]||[item])
+function visitorNavigation(page){
+ const anchor=([key,label])=>`<a href="#${key}" ${page===key?'aria-current="page"':''}>${label}</a>`
+ return visitorMenu.map(([key,label,children])=>children?
+  `<details class="public-group" name="sections"><summary>${label} ${icon('M6 9l6 6 6-6',17)}</summary><div>${children.map(anchor).join('')}</div></details>`:anchor([key,label])).join('')
+}
+function closePublicGroups(event){
+ for(const group of document.querySelectorAll('.public-group[open]')){
+  if(!group.contains(event.target)||event.target.closest('a'))group.open=false
+ }
+}
+document.addEventListener('click',closePublicGroups)
+document.addEventListener('focusin',event=>{
+ if(!matchMedia('(max-width:900px)').matches){
+  for(const group of document.querySelectorAll('.public-group[open]'))if(!group.contains(event.target))group.open=false
+ }
+})
 const journeys=[
  ['Find my first job','Cloud Engineer','Coursework but no project to discuss','Practise scaling a web service','Explain a capacity decision in a first interview','cloud-engineer'],
  ['Switch careers','Data Engineer','Support experience and basic SQL','Trace how records move through a pipeline','Present a data quality project and its trade-offs','data-engineer'],
@@ -16,6 +38,19 @@ const benefits=[
  ['mentor-demo','Get guidance from seven AI specialists','One assistant for career planning, learning, practice, evaluation, interviews, profile advice and industry context.','Choose a specialist','Ask a focused question without confidential details','Check the suggestion before applying it'],
  ['opportunity-demo','Meet potential employers','Control whether verified employers can see your profile and selected quiz results.','Opt in and select what to share','Review introduction requests','Choose whether to share your email']
 ]
+const goalIcons=[
+ 'M3 7h18v13H3ZM8 7V4h8v3M3 12q9 4 18 0M12 12v4',
+ 'M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4',
+ 'M3 18l6-7 4 4 8-10m-7 0h7v7',
+ 'M18 9a6 6 0 1 1-12 0 6 6 0 1 1 12 0M8 14l-1 8 5-3 5 3-1-8',
+ 'M7 6l-5 6 5 6m10-12 5 6-5 6M14 3l-4 18',
+ 'M3 4h18v13H10l-6 4v-4H3ZM7 9h10M7 13h6'
+]
+const sectionIcons=['M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
+ 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ 'lab','M5 4h14v17H5ZM9 11l2 2 5-5M9 17h6',goalIcons[2],
+ 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2 6-6 2 2-6Z',goalIcons[3],
+ 'M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7ZM13 14h4v6h-4Z']
 let aspiration=1
 function portalLink(route,text){return `<a href="#${route}">${text} ${icon('next',16)}</a>`}
 function picker(){
@@ -87,7 +122,7 @@ function publicPage(route,id){
   main.classList.add('front')
   main.innerHTML=`<section class="welcome-line">${head('TECHCURIOUSMINDS  /  LEARN FOR FREE','Build the skills for <em>your next role.</em>','Get a learning plan built around your skill gaps. Practise with games and simulations, build projects and prepare for interviews.')}</section>
   <section id="reel" aria-label="Illustrative career journey">
-   <div class="goal-buttons" role="group" aria-label="Choose your goal">${journeys.map(([name])=>`<button>${name}</button>`).join('')}</div>
+   <div class="goal-buttons" role="group" aria-label="Choose your goal">${journeys.map(([name],i)=>`<button>${icon(goalIcons[i],19)}<span>${name}</span></button>`).join('')}</div>
    <div class="theatre">
     <div id="scene"></div>
     <div class="play-track"><div id="playhead"></div></div>
@@ -155,18 +190,20 @@ const railGroups=[
 function shell(page){
  stopReel?.();stopReel=null
  const route=location.hash.slice(1)||'home'
- const publicRoute=(visitorMenu.some(([key])=>route===key)||benefits.some(([key])=>route===key)||/^catalogue\/[0-5]$/.test(route))
+ const publicRoute=(route==='home'||publicLinks.some(([key])=>route===key)||benefits.some(([key])=>route===key)||/^catalogue\/[0-5]$/.test(route))
  const auth=['login','signup'].includes(page)
  const inside=!!learner&&!publicRoute&&!auth
+ const currentSection=railGroups.findIndex(([, ...links])=>links.some(([r])=>r===route||r===page))
+ main.dataset.tone=['sky','violet','teal','amber','rose','sky','violet','teal'][currentSection]||'sky'
  main.className=''
  document.body.classList.toggle('inside',inside)
  document.body.classList.toggle('visitor',!inside)
  const rail=$('#rail')
  rail.hidden=!inside
  const entry=learner?'dashboard':'login'
- const items=railGroups.map(([label,...links],index)=>`<details ${links.some(([r])=>r===route||r===page)?'open':''}><summary><small>0${index+1}</small> ${label}</summary>${links.map(([r,l])=>`<a href="#${r}" ${route===r?'aria-current="page"':''}>${l}</a>`).join('')}</details>`).join('')+'<button onclick="window.tcmAuth.logout()">Sign out</button>'
+ const items=railGroups.map(([label,...links],index)=>`<details ${links.some(([r])=>r===route||r===page)?'open':''}><summary>${icon(sectionIcons[index],19)} ${label}</summary>${links.map(([r,l])=>`<a href="#${r}" ${route===r?'aria-current="page"':''}>${l}</a>`).join('')}</details>`).join('')+'<button onclick="window.tcmAuth.logout()">Sign out</button>'
  rail.innerHTML=inside?items:''
- $('#links').innerHTML=inside?items:visitorMenu.map(([key,label])=>`<a href="#${key}" ${key===page?'aria-current="page"':''}>${label}</a>`).join('')
+ $('#links').innerHTML=inside?items:visitorNavigation(page)
  $('#tools').innerHTML='<button id="theme-toggle" type="button" role="switch" aria-label="Dark theme" onclick="toggleTheme()"></button>'+
  (inside?'<button aria-label="Search" onclick="platformSearch()">'+icon('search')+'</button><a class="btn small" href="#dashboard">My Learning Workspace</a>':auth?'':link(entry,learner?'My Learning Workspace':'Transform My Career','btn small'))
  syncThemeButton()
@@ -308,11 +345,24 @@ function streak(record=false){
  return count
 }
 function coaches(host,status){
+ const hints=[
+  ['Plan your next role','Choose a target role and build a study schedule around your experience.'],
+  ['Browse learning paths','Choose a technology and find the concepts to study first.'],
+  ['Explore practice activities','Try a game, simulation or challenge to practise a skill.'],
+  ['Check your skills','Take a short role assessment to identify topics worth revisiting.'],
+  ['Start a mock interview','Rehearse three interview questions and compare your answers with discussion points.'],
+  ['Build your profile','Describe a project and the skills you used to deliver it.'],
+  ['Browse industry updates','Explore recent technology updates from official publishers.']
+ ]
  const agents=[['career','Career mentor','goal'],['learning','Learning coach','paths'],['practice','Practice coach','practice'],['skills','Skill evaluator','self-assessment'],['interview','Interview coach','career/interviews'],['profile','Profile advisor','career/resume'],['industry','Industry advisor','industry']]
- host.innerHTML=`<div class="eyebrow">SEVEN SPECIALISTS</div><h1>My AI companion</h1><form class="slate"><label>Choose your specialist<select>${cOptions(agents.map(([id,name])=>[id,name]),'career')}</select></label><div id="alternative"></div>
- ${status.aiConfigured?'<label>Ask a question<textarea required minlength="3" maxlength="1500" rows="5"></textarea></label><p>Only your question and specialist choice go to Gemini. Leave out personal and workplace details. Check AI advice before acting.</p><button class="btn">Ask specialist</button>':'<p>AI replies are coming soon. Open the related workspace tool to continue.</p>'}<p role="status"></p></form>`
+ host.innerHTML=`<div class="eyebrow">SEVEN SPECIALISTS</div><h1>My AI companion</h1><form class="slate companion"><label>Choose your specialist<select id="specialist">${cOptions(agents.map(([id,name])=>[id,name]),'career')}</select></label><div id="alternative"></div>
+ ${status.aiConfigured?'<label>Ask a question<textarea required minlength="3" maxlength="1500" rows="5"></textarea></label><p>Only your question and specialist choice go to Gemini. Leave out personal and workplace details. Check AI advice before acting.</p><button class="btn">Ask specialist</button>':'<p>AI replies are currently unavailable. You can use this tool on your own.</p>'}<p role="status"></p></form>`
  const select=host.querySelector('select'),out=host.querySelector('[role=status]')
- select.onchange=()=>{$('#alternative').innerHTML=portalLink(agents[select.selectedIndex][2],'Open related tool');out.textContent=''}
+ select.onchange=()=>{
+  const i=select.selectedIndex,[label,description]=hints[i]
+  host.querySelector('#alternative').innerHTML='<p>'+description+'</p>'+portalLink(agents[i][2],label)
+  out.textContent=''
+ }
  select.onchange()
  host.querySelector('form').onsubmit=async e=>{
   e.preventDefault()

@@ -1,6 +1,6 @@
 # Public discovery and learner workspace
 
-The header uses Home, How It Works, Explore Technologies, Learning Experience, Career Growth, Industry Insights and For Employers. Transform My Career opens Firebase authentication. The same header action becomes My Learning Workspace after login. All available tools are free.
+The logo links home. The header includes How It Works, Learn, Careers, For Employers and About Us. Learn groups Explore Technologies and Learning Experience. Careers groups Career Growth and Industry Insights. Escape closes one level at a time. Transform My Career opens Firebase authentication. The same header action becomes My Learning Workspace after login. All available tools are free.
 
 The public route allowlist lives in public/portal.js. The six aspiration previews and interactive example workspace contain illustrative information only. Employer registration uses a separate entry and the same authentication service. Onboarding is skippable and remembered per account in that browser. One primary goal and up to four secondary goals use the existing planner.
 

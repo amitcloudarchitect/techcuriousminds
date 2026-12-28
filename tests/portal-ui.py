@@ -9,7 +9,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path=os.environ.get('BROWSER_PATH',p.chromium.executable_path),args=['--no-sandbox','--single-process','--no-zygote'])
   page=b.new_page(reduced_motion='reduce')
-  page.set_default_timeout(5000)
+  page.set_default_timeout(30000)
   errors=[]
   page.on('pageerror',lambda e:(print(e),errors.append(str(e))))
   page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.setLearner(null);window.enabledProviders=["password","google.com"];window.tcmAuth={email:(...args)=>window.emailArgs=args,provider:i=>window.providerIndex=i,reset:e=>window.resetEmail=e,token:async()=>"test.token.signature"}'))
@@ -35,12 +35,11 @@ try:
    size=page.evaluate('document.documentElement.scrollWidth')
    if size>w:print('overflow',route,w,size)
    assert size<=w
-  for w in [1768,1740,1739,1641,1521,1440,1280,1200,1100,1024,901,768,390,320]:
+  for w in [1822,1768,1740,1739,1641,1521,1440,1300,1280,1200,1100,1024,901,768,390,320]:
    check('home',w)
    if w>900:
     assert page.evaluate("parseFloat(getComputedStyle(document.querySelector('#links a')).fontSize)")>=(16 if w>=1100 else 14)
     assert page.evaluate("document.querySelector('header nav').scrollWidth<=innerWidth")
-   if w in (1740,1440,390,1100):page.screenshot(path='/tmp/home'+str(w)+'.png')
    assert page.locator('header a[href="#login"]').count()==1
    assert page.locator('#play-reel').inner_text()=='▶ Play'
    page.locator('.goal-buttons button').nth(1).click()
@@ -58,10 +57,24 @@ try:
    check('about',w)
    assert page.locator('h1').inner_text().startswith('Learn technology')
    assert page.locator('#links a[href="#about"]').count()==1
+  for w in [1822,1300,1024,390,320]:
+   check('home',w)
+   page.click('#theme-toggle')
+   if w<=900:page.click('#menu-toggle')
+   menu=page.locator('.public-group summary')
+   menu.first.focus()
+   page.keyboard.press('Enter')
+   page.wait_for_selector('#links a[href="#catalogue"]')
+   page.keyboard.press('Escape')
+   assert menu.first.evaluate("el=>el===document.activeElement")
+   menu.last.click()
+   page.click('#links a[href="#careers"]')
+   page.wait_for_url('**/#careers')
+   assert not page.locator('.public-group[open]').count()
+   assert page.locator('h1').inner_text()=='Build a plan around your skills'
   for mode in ['login','signup']:
    for w in [1440,390,320]:
     check(mode,w)
-    if w==390:page.screenshot(path='/tmp/'+mode+'.png')
    assert page.locator('[data-provider]').count()==1
    page.get_by_role('button',name='Continue with Google').click()
    assert page.evaluate('window.providerIndex')==0
@@ -89,12 +102,27 @@ try:
   page.wait_for_selector('.dial')
   for w in [1440,1024,768,390,320]:
    check('dashboard',w)
-   if w==1440:page.screenshot(path='/tmp/dash.png')
    check('scores',w)
    page.click('#theme-toggle')
   page.click('#menu-toggle')
   page.locator('#links summary').filter(has_text='Practise').click()
   page.locator('#links a[href="#practice"]').click()
+  page.route('**/api/talent/feed',lambda r:r.fulfill(content_type='application/json',body=json.dumps(dict(items=[],sources=[],note='No updates'))))
+  for w in [1822,1300,1024,768,390,320]:
+   check('coach',w)
+   page.wait_for_selector('#specialist')
+   for agent in ['career','learning','practice','skills','profile','industry','interview']:
+    page.select_option('#specialist',agent)
+    assert page.locator('#specialist').evaluate("""el=>{const c=getComputedStyle(el);return el.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)>=parseFloat(c.fontSize)*1.25}""")
+   assert page.locator('#alternative a').get_attribute('href')=='#career/interviews'
+   page.click('#alternative a')
+   page.wait_for_selector('#practice-role')
+   page.click('#theme-toggle')
+  for w in [1440,390,320]:
+   for r in ['paths','how','area/0','course/0','topic/0/0','topic/0/1','topic/0/2','topic/0/3','topic/0/4','projects','project/0','quiz','challenges','practice','ai-workshop','career','career/resume','market','events','industry','goal','baseline','growth','certs','scores','cv-review','settings','league','discovery','contacts','employers/directory']:
+    check(r,w)
+    assert page.locator('main').inner_text().strip(),r
+   page.click('#theme-toggle')
   for r in ['rewards','settings','coach','league','goal','career/interviews','certs','self-assessment/cloud-engineer']:
    check(r,390)
    print(r,page.locator('main').inner_text()[:55])

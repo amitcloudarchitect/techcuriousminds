@@ -242,6 +242,6 @@ render()
 
 document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()}
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#links').classList.contains('open')){setMobileMenu(false,true)}})
+document.addEventListener('keydown',e=>{if(!e.defaultPrevented&&e.key==='Escape'&&$('#links').classList.contains('open')){setMobileMenu(false,true)}})
 
 

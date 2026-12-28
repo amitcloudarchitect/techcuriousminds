@@ -382,7 +382,9 @@ function pSavePath(i){
  const y=scrollY;render();window.scrollTo(0,y);pNotice('Learning path '+(saved.includes(i)?'saved':'removed')+' on this device.')
 }
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape')document.querySelectorAll('header details[open]').forEach(d=>{d.open=false;d.querySelector('summary').focus()})
+ if(e.key!=='Escape')return
+ const group=document.querySelector('header details[open]')
+ if(group){group.open=false;group.querySelector('summary').focus();e.preventDefault()}
 })
 document.addEventListener('click',e=>{
  if(!e.target.closest('header'))document.querySelectorAll('header details[open]').forEach(d=>d.open=false)

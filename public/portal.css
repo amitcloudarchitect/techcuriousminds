@@ -95,7 +95,7 @@ body header #links a[aria-current],#rail a[aria-current]{color:var(--blue)}
 @media(max-width:680px){.showroom .road-steps a{flex-basis:100%;display:flex}.road-steps{gap:4px}}
 
 /* Full-width introduction and goal-specific animated walkthrough */
-.visitor header nav{max-width:1840px;padding-inline:clamp(10px,2.5vw,20px)}
+.visitor header nav{max-width:1660px;padding-inline:clamp(10px,2.5vw,20px)}
 .visitor header #links{font-size:16px;gap:clamp(14px,1.3vw,26px)}
 .visitor header #links a{font-size:inherit;line-height:1.45;white-space:nowrap}
 .showroom .pick select{height:auto!important;min-height:54px;line-height:1.5;font-size:17px;padding:12px 36px 12px 14px}
@@ -185,7 +185,7 @@ main.account-page{width:100%;padding:clamp(45px,7vh,88px) 20px 80px;min-height:7
 .about-page h1{max-width:23ch}
 .about-page p{font-size:18px}
 .about-page section{margin-top:42px}
-@media(min-width:901px) and (max-width:1739px){
+@media(min-width:901px) and (max-width:1299px){
  .visitor header nav{flex-wrap:wrap;gap:0;padding-top:10px}
  .visitor header #links{display:flex;position:static;order:3;justify-content:space-between;width:100%;min-height:50px;font-size:clamp(14px,1.5vw,17px);padding:0;gap:8px}
  .visitor #menu-toggle{display:none}
@@ -210,15 +210,36 @@ header nav .logo small{font:700 8px/1.35 Inter,sans-serif;letter-spacing:.11em;m
 .front .welcome-line h1{font-size:clamp(35px,4.15vw,58px);line-height:1.13;font-weight:780;letter-spacing:-.046em;text-transform:uppercase}
 .front .welcome-line p{font-size:clamp(17px,1.3vw,20px);line-height:1.6;letter-spacing:-.012em;font-weight:480;max-width:800px}
 .showroom .eyebrow{font-weight:740;letter-spacing:.12em}
-.visitor header #links>a{font-weight:680;letter-spacing:-.02em}
+.visitor header #links{font-size:16px;gap:clamp(22px,2.3vw,42px)}
+.visitor header #links>a,.public-group summary{display:flex;align-items:center;gap:6px;min-height:46px;font-weight:610;letter-spacing:0;cursor:pointer;white-space:nowrap}
+.public-group{position:relative}
+.public-group summary{list-style:none}
+.public-group summary::-webkit-details-marker{display:none}
+.public-group[open] summary svg{transform:rotate(180deg)}
+.public-group:is([open],:has([aria-current])) summary,.public-group summary:hover{color:var(--blue)}
+.public-group>div{position:absolute;top:100%;left:-16px;min-width:245px;border:1px solid var(--line);border-radius:16px;background:var(--night-panel,white);box-shadow:0 12px 32px #041b3f1c;padding:8px}
+.public-group a{display:block;padding:13px 14px;border-radius:9px;font-weight:540}
+.public-group a:hover,.public-group a:focus-visible{background:var(--night-soft,#eef4ff)}
+@media(min-width:901px) and (max-width:1299px){
+ .visitor header #links{justify-content:center;gap:clamp(26px,4vw,54px)}
+}
+@media(max-width:900px){
+ .visitor header #links.open{font-size:18px;max-height:calc(100dvh - 78px);overflow-y:auto}
+ .public-group summary{padding:15px 6px;justify-content:space-between}
+ .public-group>div{position:static;box-shadow:none;padding:4px 12px;min-width:0;background:var(--night-soft,#eff5ff)}
+ body.visitor header #links.open .public-group a{font-size:16px;white-space:normal}
+}
+#main select:not([multiple]):not([size]){height:auto;min-height:50px;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;padding:11px 32px 11px 13px;max-width:100%;min-width:0;box-sizing:border-box}
+#main select:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#main .companion{max-width:800px;margin-inline:0;padding:clamp(20px,3vw,34px)}
+#main .companion label:first-child{margin-top:0}
+#main .companion #specialist{margin-top:12px;font-weight:550}
+#alternative p{margin-bottom:0}
+#main .companion #alternative+p{border-top:1px solid var(--line);padding-top:18px;margin-bottom:0;font-size:15px}
+.companion [role=status]:empty{display:none}
 body header #tools>.btn,.goal-buttons button{letter-spacing:-.015em;font-weight:660}
 #reel #scene h2{letter-spacing:-.037em;line-height:1.15}
 #reel #scene p{font-weight:450}
-@media(min-width:1280px){.visitor header #links>a{text-transform:uppercase;letter-spacing:-.025em}}
-@media(min-width:1740px){.visitor header #links{gap:15px}}
-@media(min-width:901px) and (max-width:1739px){
- .visitor header #links{font-size:clamp(14px,1.46vw,17px)}
-}
 @media(max-width:1199px){.goal-buttons{display:grid;grid-template-columns:repeat(3,1fr)}}
 @media(max-width:760px){
  .goal-buttons{grid-template-columns:1fr 1fr}
@@ -227,3 +248,52 @@ body header #tools>.btn,.goal-buttons button{letter-spacing:-.015em;font-weight:
  .book-symbol{width:38px;height:38px}
 }
 @media(max-width:360px){.book-symbol{width:32px;height:32px}}
+
+/* Shared colour cues for goals, learning areas and workspace sections. */
+:root{--sky:var(--night-link,#214fcc);--mint:var(--night-teal,#00756c);--purple:var(--night-purple,#6735c5);--amber:var(--night-warning,#984600);--rose:var(--night-danger,#b62960);--paper:var(--night-panel,#fff)}
+#main,#rail,#links{--tone:var(--sky)}
+#main[data-tone=violet],:is(.goal-buttons,.subject-strip,.benefit-list,.dash-grid,#rail,.inside #links)>:nth-child(5n+2){--tone:var(--purple)}
+#main[data-tone=teal],:is(.goal-buttons,.subject-strip,.benefit-list,.dash-grid,#rail,.inside #links)>:nth-child(5n+3){--tone:var(--mint)}
+#main[data-tone=amber],:is(.goal-buttons,.subject-strip,.benefit-list,.dash-grid,#rail,.inside #links)>:nth-child(5n+4){--tone:var(--amber)}
+#main[data-tone=rose],:is(.goal-buttons,.subject-strip,.benefit-list,.dash-grid,#rail,.inside #links)>:nth-child(5n+5){--tone:var(--rose)}
+body{background-image:radial-gradient(ellipse 45% 480px at 0 0,color-mix(in srgb,var(--mint) 8%,transparent),transparent),radial-gradient(ellipse 48% 500px at 100% 0,color-mix(in srgb,var(--purple) 9%,transparent),transparent)}
+body:before{content:"";display:block;height:3px;background:linear-gradient(90deg,#125ee5,#8053ee,#e976ad,#efa949,#08b9a6)}
+body .btn:not(:disabled),.account-page [type=submit]{background:linear-gradient(112deg,#1b56d4,#583bc9);color:white}
+body .btn:hover,.account-page [type=submit]:hover{box-shadow:0 6px 18px #473eca35}
+.welcome-line .eyebrow{display:inline-flex;align-items:center;gap:10px}
+.welcome-line .eyebrow:before,.welcome-line .eyebrow:after{content:"";width:28px;height:2px;background:var(--teal)}
+.welcome-line h1 em{display:inline;background:linear-gradient(105deg,var(--sky),var(--purple) 58%,var(--mint));background-clip:text;color:transparent}
+.front .welcome-line h1{letter-spacing:-.035em}
+.goal-buttons button{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--tone);background:color-mix(in srgb,var(--tone) 6%,var(--paper));border-color:color-mix(in srgb,var(--tone) 24%,var(--paper));padding:10px 12px;font-size:15px}
+.goal-buttons button[aria-pressed=true]{background:linear-gradient(112deg,#204fcc,#5833c8);color:white;border-color:transparent}
+.goal-buttons button:hover{border-color:var(--tone)}
+.theatre{background:radial-gradient(ellipse at 90% 4%,#4b3cb7,transparent 55%),radial-gradient(ellipse at 65% 120%,#006f81,transparent 55%),linear-gradient(120deg,#091c3f,#203e86)}
+.showroom .subject-strip a svg,.benefit-list small{color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,var(--paper));border-radius:11px}
+.showroom .subject-strip a svg{width:38px;height:38px;padding:7px}
+.benefit-list small{display:grid;place-items:center;width:39px;height:39px}
+.inside :is(#rail,#links) summary svg{color:var(--tone);margin-right:8px}
+.inside :is(#rail,#links) details[open] summary{color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,var(--paper))}
+.inside #rail{background:var(--paper)}
+.inside #main .page-heading,.inside #main .focus-step,.inside #main .companion,.visitor .showroom:not(.front) section.slate{background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 9%,var(--paper)),color-mix(in srgb,var(--mint) 6%,var(--paper)));border-radius:22px;padding:clamp(20px,3vw,38px)}
+.inside #main .page-heading{margin-bottom:24px}
+.inside #main .eyebrow{color:var(--tone)}
+.inside #main .dash-grid .slate,.inside #main .catalog-card,.inside #main .area-entry,.inside #main .career-form-aside{border-top:3px solid var(--path-color,var(--tone));background:linear-gradient(140deg,color-mix(in srgb,var(--path-color,var(--tone)) 6%,var(--paper)),var(--paper) 80%)}
+.inside #main .catalog-card:nth-child(3n+2){--tone:var(--purple)}
+.inside #main .catalog-card:nth-child(3n){--tone:var(--mint)}
+.inside #main .slate progress{accent-color:var(--tone)}
+.inside .shortcuts a{background:color-mix(in srgb,var(--sky) 7%,var(--paper));padding:11px 15px;border-radius:12px;margin:0}
+body main.account-page section{border:1px solid var(--line);padding:clamp(20px,3vw,38px);max-width:496px;background:var(--paper);border-radius:24px;box-shadow:0 16px 50px #1235660c}
+@media(max-width:760px){
+ .goal-buttons button{padding:7px 5px;font-size:14px;gap:5px}
+ .showroom .subject-strip a svg{width:29px;height:29px;padding:4px}
+ .front .welcome-line h1{letter-spacing:-.04em}
+ .welcome-line .eyebrow:before,.welcome-line .eyebrow:after{width:10px}
+ main.account-page{padding-inline:12px}
+}
+@media(max-width:380px){.goal-buttons svg{display:none}.welcome-line .eyebrow:before,.welcome-line .eyebrow:after{display:none}}
+@media(forced-colors:active){.welcome-line h1 em{color:CanvasText}}
+.visitor #links details.public-group{margin:0;padding:0;border:0}
+.visitor #links .public-group summary{font-size:inherit;line-height:1.45}
+.inside :is(#rail,#links) details{padding:5px 0;margin:0}
+.inside #main{margin-block:0}
+@media(max-width:900px){.visitor #links .public-group summary{font-size:18px}}
