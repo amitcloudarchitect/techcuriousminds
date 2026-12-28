@@ -1,5 +1,5 @@
 // Public routes show examples only. All activity routes require a session.
-const visitorMenu=[['home','Home'],['tour','How It Works'],['catalogue','Explore Technologies'],['experience','Learning Experience'],['careers','Career Growth'],['insights','Industry Insights'],['employers','For Employers']]
+const visitorMenu=[['home','Home'],['tour','How It Works'],['catalogue','Explore Technologies'],['experience','Learning Experience'],['careers','Career Growth'],['insights','Industry Insights'],['employers','For Employers'],['about','About Us']]
 const journeys=[
  ['Find my first job','Cloud Engineer','Coursework but no project to discuss','Practise scaling a web service','Explain a capacity decision in a first interview','cloud-engineer'],
  ['Switch careers','Data Engineer','Support experience and basic SQL','Trace how records move through a pipeline','Present a data quality project and its trade-offs','data-engineer'],
@@ -104,6 +104,13 @@ function publicPage(route,id){
   const i=/^[0-5]$/.test(id)?Number(id):0
   main.innerHTML=head('COURSE CATALOGUE','Explore six technologies.','Browse each introductory syllabus. Sign in to learn, practise and save your work for free.')+
    `<div class="subject-strip">${topics.map(([name],j)=>`<a class="${i===j?'chosen':''}" href="#catalogue/${j}">${name}</a>`).join('')}</div><section class="slate"><div class="eyebrow">${topics[i][0]} · FOUNDATION</div><h2>${topics[i][1]}</h2><p>${outcomes[i]}</p><ol><li>Core concepts</li><li>${workplaceLessons[i].title} · guided exercise</li><li>Portfolio brief for a ${topics[i][4]}</li></ol>${portalLink('experience','Explore the learning experience')}</section>`
+ }else if(route==='about'){
+  main.classList.add('about-page')
+  main.innerHTML=head('ABOUT TECHCURIOUSMINDS','Learn technology by putting it to work.','TechCuriousMinds is a free learning platform for people starting a tech career, changing roles or growing in their current team.')+
+   `<section class="slate"><h2>Why we built it</h2><p>Knowing the theory is one thing. Explaining how you would keep an online shop running during a sale takes practice. We bring those two parts of learning together, from the first concept to a decision you can explain in an interview.</p>${portalLink('tour','See how learning works')}</section>
+   <section><h2>What you can do here</h2><div class="benefit-list">
+   ${[['careers','Choose a direction','Pick a role or certification, check your knowledge and decide which gaps to work on first.'],['experience','Practise a decision','Try a simulation or game, see what happened and use the feedback to improve.'],['profile-demo','Show your work','Turn your projects into portfolio examples and rehearse the reasoning behind your choices.']].map(([url,label,desc],i)=>`<a href="#${url}"><small>0${i+1}</small><strong>${label}</strong><span>${desc}</span>${icon('next')}</a>`).join('')}
+   </div></section><section class="slate"><h2>Six areas to explore</h2><p>Study cloud infrastructure, data engineering, AI, microservices, quantum computing and cybersecurity. Browse the catalogue and example journeys before creating a free account.</p>${portalLink('catalogue','Explore technologies')}</section>`
  }else if(route==='employers'){
   main.innerHTML=head('EMPLOYER PORTAL','Meet learners who want to connect.','Register your organisation for manual verification. Once approved, filter opt-in profiles by target role and related skills, review shared quiz evidence and request an introduction.')+'<p>Only the learner can release their contact details. Quiz scores are limited evidence and do not rank applicants.</p>'+link('employers/directory','Employer registration & access')
  }else{
@@ -163,7 +170,7 @@ function shell(page){
  $('#tools').innerHTML='<button id="theme-toggle" type="button" role="switch" aria-label="Dark theme" onclick="toggleTheme()"></button>'+
  (inside?'<button aria-label="Search" onclick="platformSearch()">'+icon('search')+'</button><a class="btn small" href="#dashboard">My Learning Workspace</a>':auth?'':link(entry,learner?'My Learning Workspace':'Transform My Career','btn small'))
  syncThemeButton()
- $('footer').innerHTML='<a href="#home">TechCuriousMinds</a><span>Learn it. Build it. Apply it.</span><a href="#catalogue">Explore technologies</a>'
+ $('footer').innerHTML='<a href="#home">TechCuriousMinds</a><a href="#about">About Us</a><a href="#catalogue">Explore technologies</a>'
  if(publicRoute){publicPage(page,route.split('/')[1]);return true}
  if(!learner){
   if(!auth&&!authResolved){

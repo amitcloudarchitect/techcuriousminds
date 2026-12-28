@@ -1,5 +1,5 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'
-import {getAuth,onAuthStateChanged,GoogleAuthProvider,FacebookAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,FacebookAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,updateProfile,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'
 const config=await fetch('/auth-config').then(r=>{if(!r.ok)throw Error('Configuration unavailable');return r.json()}).catch(()=>({}))
 window.enabledProviders=config.enabledProviders||[]
 let auth
@@ -29,8 +29,8 @@ async function attempt(action){
 window.tcmAuth={
  token:async(force=false)=>{ready();if(!auth.currentUser)throw Error('Sign in to continue.');return auth.currentUser.getIdToken(force)},
  provider:i=>attempt(()=>{const provider=[new GoogleAuthProvider(),new OAuthProvider('microsoft.com'),new FacebookAuthProvider()][i];if(i===1)provider.setCustomParameters({tenant:'common'});return signInWithPopup(auth,provider)}),
- email:(email,password,signup)=>attempt(async()=>{
- if(signup){const result=await createUserWithEmailAndPassword(auth,email,password);await sendEmailVerification(result.user)}
+ email:(email,password,signup,fullName)=>attempt(async()=>{
+ if(signup){const result=await createUserWithEmailAndPassword(auth,email,password);await Promise.all([updateProfile(result.user,{displayName:fullName}),sendEmailVerification(result.user)])}
  else await signInWithEmailAndPassword(auth,email,password)
  }),
  reset:email=>attempt(()=>sendPasswordResetEmail(auth,email)),

@@ -134,11 +134,6 @@ body header #links a[aria-current],#rail a[aria-current]{color:var(--blue)}
 .controls small{margin-left:auto;font-size:14px;color:#c3daff}
 .tour-next{text-align:center;margin-top:10px}
 #reel .tour-next a{margin:0}
-@media(min-width:901px) and (max-width:1520px){
- .visitor header nav{flex-wrap:wrap;gap:0;padding-top:10px}
- .visitor header #links{display:flex;position:static;order:3;justify-content:space-between;width:100%;min-height:50px;font-size:clamp(14px,1.5vw,17px);padding:0;gap:9px}
- .visitor #menu-toggle{display:none}
-}
 @media(max-width:1100px){.goal-buttons{display:grid;grid-template-columns:repeat(3,1fr)}#scene{padding:32px 4%;gap:4%;min-height:370px}.evidence-sheet{padding:18px}.controls{gap:4px}.controls button{padding:8px}}
 @media(max-width:900px){body.visitor header #links.open a{font-size:18px}.controls small{display:none}.controls{justify-content:space-between}}
 @media(max-width:760px){
@@ -163,5 +158,41 @@ body header #links a[aria-current],#rail a[aria-current]{color:var(--blue)}
  .sequence:before{animation:connectSteps 2.1s .5s ease-out backwards}
  @keyframes connectSteps{from{transform:scaleX(0)}}
  #reel.paused #scene *,#reel.paused .sequence:before{animation:none}
+}
+
+
+/* Account entry */
+main.account-page{width:100%;padding:clamp(45px,7vh,88px) 20px 80px;min-height:76vh}
+.account-page section{max-width:430px;margin:auto;text-align:center}
+.account-page h1{font-size:clamp(27px,3vw,34px);letter-spacing:-.035em;line-height:1.17;margin:0 auto 32px;text-wrap:balance}
+.account-page form{display:grid;gap:17px;text-align:left}
+.account-page form label{position:relative;display:block;font-size:13px;font-weight:600;line-height:1.35;color:var(--muted)}
+.account-page #auth-form input{display:block;height:54px;min-height:54px;border-radius:8px;border:1px solid var(--night-edge,#b6c3d2);background:var(--night-panel,white);font:inherit;font-size:16px;font-weight:400;line-height:1.4;color:var(--ink);padding:12px 15px;width:100%;margin:6px 0 0}
+.account-page #auth-form input:focus{border-color:var(--blue);outline:3px solid #4988ff44;outline-offset:1px}
+.account-page [type=submit]{width:100%;font-size:17px;min-height:52px;padding:12px;font-weight:700;color:white;background:#2557d4;border-radius:9px}
+.account-page [type=submit]:hover{background:#1945b4}
+.account-page #reset-password,.account-page small{display:block;font-size:14px;margin-top:9px;padding:4px 0}
+.account-page #reset-password,.account-switch a{color:var(--blue);font-weight:650}
+.account-page #reset-password:hover,.account-switch a:hover{text-decoration:underline}
+#auth-message:not(:empty){margin-top:16px;font-size:15px}
+.login-divider{display:flex;align-items:center;gap:12px;margin:30px 0 21px;font-size:14px;color:var(--muted)}
+.login-divider:before,.login-divider:after{content:"";height:1px;flex:1;background:var(--line)}
+.provider-icons{display:flex;justify-content:center;gap:20px}
+.provider-icons button{width:52px;height:52px;background:white;border:1px solid #4165cc;border-radius:11px;display:grid;place-items:center}
+.provider-icons button:hover{box-shadow:0 4px 16px #2245b52b;transform:translateY(-2px)}
+.account-switch{padding:18px 10px;background:var(--night-soft,#f3f6fb);margin-top:30px;border-radius:10px;font-size:16px;color:var(--ink)}
+.account-page button:disabled{opacity:.65}
+.about-page h1{max-width:23ch}
+.about-page p{font-size:18px}
+.about-page section{margin-top:42px}
+@media(min-width:901px) and (max-width:1640px){
+ .visitor header nav{flex-wrap:wrap;gap:0;padding-top:10px}
+ .visitor header #links{display:flex;position:static;order:3;justify-content:space-between;width:100%;min-height:50px;font-size:clamp(14px,1.5vw,17px);padding:0;gap:8px}
+ .visitor #menu-toggle{display:none}
+}
+@media(max-width:680px){
+ main.account-page{padding:36px 20px 56px}
+ .account-page h1{margin-bottom:24px}
+ .account-switch{font-size:15px}
 }
 

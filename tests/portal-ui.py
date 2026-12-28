@@ -12,7 +12,7 @@ try:
   page.set_default_timeout(5000)
   errors=[]
   page.on('pageerror',lambda e:(print(e),errors.append(str(e))))
-  page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.setLearner(null);window.enabledProviders=["password"];window.tcmAuth={token:async()=>"test.token.signature"}'))
+  page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.setLearner(null);window.enabledProviders=["password","google.com"];window.tcmAuth={email:(...args)=>window.emailArgs=args,provider:i=>window.providerIndex=i,reset:e=>window.resetEmail=e,token:async()=>"test.token.signature"}'))
   def fixture(route):
    assert route.request.headers.get('authorization')=='Bearer test.token.signature'
    if 'career/catalog' in route.request.url:
@@ -31,7 +31,7 @@ try:
    size=page.evaluate('document.documentElement.scrollWidth')
    if size>w:print('overflow',route,w,size)
    assert size<=w
-  for w in [1740,1521,1440,1280,1024,901,768,390,320]:
+  for w in [1740,1641,1521,1440,1280,1024,901,768,390,320]:
    check('home',w)
    if w>900:
     assert page.evaluate("parseFloat(getComputedStyle(document.querySelector('#links a')).fontSize)")>=(16 if w>=1100 else 14)
@@ -50,6 +50,32 @@ try:
    page.get_by_role('button',name='Apply',exact=True).click()
    assert 'official exam guide' in page.locator('#story').inner_text()
    check('catalogue/3',w)
+   check('about',w)
+   assert page.locator('h1').inner_text().startswith('Learn technology')
+   assert page.locator('#links a[href="#about"]').count()==1
+  for mode in ['login','signup']:
+   for w in [1440,390,320]:
+    check(mode,w)
+    if w==390:page.screenshot(path='/tmp/'+mode+'.png')
+   assert page.locator('[data-provider]').count()==1
+   page.get_by_role('button',name='Continue with Google').click()
+   assert page.evaluate('window.providerIndex')==0
+   if mode=='signup':page.fill('[name=fullName]','Example Learner')
+   page.fill('[name=email]','test@example.com')
+   assert not page.locator('[name=password]').is_visible()
+   page.click('#auth-form [type=submit]')
+   if mode=='login':
+    page.click('#reset-password')
+    assert page.evaluate('window.resetEmail')=='test@example.com'
+   page.fill('[name=password]','fixture-only')
+   page.click('#auth-form [type=submit]')
+   assert page.evaluate('window.emailArgs')==['test@example.com','fixture-only',mode=='signup','Example Learner' if mode=='signup' else None]
+   page.click('.account-switch a')
+   page.wait_for_url('**/#'+('signup' if mode=='login' else 'login'))
+  page.evaluate('window.enabledProviders=["google.com","microsoft.com","facebook.com"];render()')
+  assert page.locator('[data-provider] svg').count()==3
+  assert page.locator('#auth-form').count()==0
+  page.evaluate('window.enabledProviders=["password"];render()')
   for r in ['goal','cv-review','how','practice','topic/0/1','self-assessment','ai-workshop','dashboard','career/interviews']:
    check(r,390)
    page.wait_for_selector('#auth-form')

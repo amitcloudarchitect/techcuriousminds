@@ -71,24 +71,66 @@ function game(round){
 }
 function check(round,diff){if(!diff)game(round+1);else $('#hint').textContent=diff>0?'Too much spare capacity. Try fewer.':'Too few to survive a failure. Try more.'}
 
+const accountProviders=[
+ ['Google','google.com',`<path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.05-3.72 1.05-2.87 0-5.31-1.94-6.18-4.55H2.15v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.82 14.08a6.61 6.61 0 0 1 0-4.16V7.08H2.15a11 11 0 0 0 0 9.84Z"/><path fill="#EA4335" d="M12 5.37c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.54 10.54 0 0 0 12 1a11 11 0 0 0-9.85 6.08l3.67 2.84C6.69 7.31 9.13 5.37 12 5.37Z"/>`],
+ ['Microsoft','microsoft.com','<path fill="#f25022" d="M1 1h10.5v10.5H1z"/><path fill="#7fba00" d="M12.5 1H23v10.5H12.5z"/><path fill="#00a4ef" d="M1 12.5h10.5V23H1z"/><path fill="#ffb900" d="M12.5 12.5H23V23H12.5z"/>'],
+ ['Facebook','facebook.com','<circle cx="12" cy="12" r="11.5" fill="#0866ff"/><path fill="#fff" d="M14 23.4V15h2.8l.5-3.2H14V10c0-1.1.4-1.8 1.9-1.8h1.6V5.4c-.7-.1-1.6-.2-2.5-.2-3.1 0-4.8 1.8-4.8 4.9v1.7H7.5V15h2.7v8.4Z"/>']
+]
 function loginView(signup=false){
- main.innerHTML='<section class="panel auth-panel"><div class="eyebrow">YOUR LEARNING STARTS HERE</div><h1>'+(signup?'Create your account':'Welcome to TechCuriousMinds')+'</h1><p>Save your learning progress and explore practical technology skills.</p><div class="auth-providers">'+[['Google',0,'google.com'],['Microsoft / Outlook',1,'microsoft.com'],['Facebook',2,'facebook.com']].filter(p=>window.enabledProviders?.includes(p[2])).map(([s,i])=>'<button class="option" onclick="providerLogin('+i+')">Continue with '+s+'</button>').join('')+'</div><p>Or use your email address</p><form id="auth-form"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" minlength="8" autocomplete="'+(signup?'new-password':'current-password')+'" required></label><button class="btn" type="submit">'+(signup?'Create account':'Sign in')+'</button></form><p id="auth-message" role="status" aria-live="polite"></p><button onclick="resetPassword()">Forgot password?</button><a class="blue" href="#'+(signup?'login':'signup')+'">'+(signup?'Already registered? Sign in':'Create a separate account')+'</a></section>'
- if(!window.enabledProviders?.includes('password')){
-  const form=$('#auth-form');form.previousElementSibling.remove();form.remove()
-  document.querySelectorAll('.auth-panel>button,.auth-panel>a').forEach(el=>el.remove())
-  if(!window.enabledProviders?.length)$('#auth-message').textContent=window.tcmAuth?'Sign-in is unavailable. Please retry later.':'Connecting to sign-in…'
-  return
+ const enabled=window.enabledProviders||[],email=enabled.includes('password')
+ const options=accountProviders.map(([name,id,logo],i)=>enabled.includes(id)?
+  `<button type="button" data-provider="${i}" aria-label="Continue with ${name}" title="Continue with ${name}"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26">${logo}</svg></button>`:'').join('')
+ main.className='account-page'
+ main.innerHTML=`<section aria-labelledby="account-heading">
+   <h1 id="account-heading">${signup?(email?'Sign up with email':'Create your account'):'Sign in to continue your learning journey'}</h1>
+   ${email?`<form id="auth-form">
+    ${signup?'<label>Full name<input name="fullName" autocomplete="name" maxlength="100" required></label>':''}
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <div id="password-step" hidden><label>Password<input name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" ${signup?'minlength="8"':''} required disabled></label>
+    ${signup?'<small>Use at least 8 characters.</small>':'<button type="button" id="reset-password">Forgot password?</button>'}</div>
+    <button type="submit">Continue</button>
+   </form>`:''}
+   <p id="auth-message" role="status">${email||options?'':window.tcmAuth?'Sign-in is unavailable. Please retry later.':'Connecting to sign-in…'}</p>
+   ${options?`<div class="login-divider">${email?'Other ':''}${signup?'sign-up':'sign-in'} options</div><div class="provider-icons">${options}</div>`:''}
+   ${email?`<p class="account-switch">${signup?'Already have an account? <a href="#login">Sign in</a>':'Don’t have an account? <a href="#signup">Sign up</a>'}</p>`:''}
+  </section>`
+ main.querySelectorAll('[data-provider]').forEach(b=>b.onclick=()=>providerLogin(Number(b.dataset.provider)))
+ if(!email)return
+ const form=$('#auth-form'),fields=form.elements,step=$('#password-step')
+ if(!signup)$('#reset-password').onclick=resetPassword
+ form.onsubmit=event=>{
+  event.preventDefault()
+  const name=fields.fullName?.value.trim()
+  if(signup&&!name){fields.fullName.focus();$('#auth-message').textContent='Enter your full name.';return}
+  if(step.hidden){
+   step.hidden=false
+   fields.password.disabled=false
+   fields.password.focus()
+   form.querySelector('[type=submit]').textContent=signup?'Create account':'Sign in'
+   $('#auth-message').textContent=''
+   return
+  }
+  authAction(()=>window.tcmAuth.email(fields.email.value.trim(),fields.password.value,signup,name))
  }
- $('#auth-form').onsubmit=async event=>{event.preventDefault();await authAction(()=>window.tcmAuth.email(event.target.email.value,event.target.password.value,signup))}
 }
 async function authAction(action){
  const message=$('#auth-message')
  if(!window.tcmAuth){message.textContent='Sign-in is being prepared. Please try again shortly.';return}
- try{await action()}catch(e){message.textContent=e.message}
+ const buttons=main.querySelectorAll('button')
+ buttons.forEach(b=>b.disabled=true)
+ message.textContent='Please wait…'
+ try{await action();if(message.textContent==='Please wait…')message.textContent=''}
+ catch(e){message.textContent=e.message}
+ finally{buttons.forEach(b=>b.disabled=false)}
 }
 function providerLogin(i){authAction(()=>window.tcmAuth.provider(i))}
-function resetPassword(){authAction(async()=>{const email=$('#auth-form').email.value;if(!email)throw Error('Enter your email address first.');await window.tcmAuth.reset(email);$('#auth-message').textContent='If this email is registered, a reset email will be sent.'})}
+function resetPassword(){
+ const input=$('#auth-form').elements.email,message=$('#auth-message')
+ if(!input.reportValidity())return
+ authAction(async()=>{await window.tcmAuth.reset(input.value.trim());message.textContent='If this email is registered, a reset email will be sent.'})
+}
 window.setLearner=user=>{
+ if(!authResolved&&!user&&main.classList.contains("account-page")){authResolved=true;return}
  authResolved=true
  tResult=tAttempt=null;cProfile=null;cAssessment={}
  careerOnSignIn(user)
