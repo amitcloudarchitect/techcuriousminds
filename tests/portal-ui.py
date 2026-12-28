@@ -35,6 +35,14 @@ try:
    check('home',w)
    if w in (1440,390):page.screenshot(path='/tmp/home'+str(w)+'.png')
    assert page.locator('header a[href="#login"]').count()==1
+   assert page.locator('#play-reel').inner_text()=='▶ Play'
+   page.locator('.goal-buttons button').nth(1).click()
+   assert 'IT support' in page.locator('#scene').inner_text()
+   page.locator('.chapter').nth(2).click()
+   assert 'data quality project' in page.locator('#scene').inner_text()
+   page.click('#play-reel')
+   assert 'Pause' in page.locator('#play-reel').inner_text()
+   page.click('#play-reel')
    check('tour',w)
    page.select_option('#aspiration','3')
    page.get_by_role('button',name='Apply',exact=True).click()

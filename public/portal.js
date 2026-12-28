@@ -21,28 +21,83 @@ function portalLink(route,text){return `<a href="#${route}">${text} ${icon('next
 function picker(){
  return `<label class="pick">My goal<select id="aspiration">${journeys.map(([label],i)=>`<option value="${i}" ${i===aspiration?'selected':''}>${label}</option>`).join('')}</select></label>`
 }
-function illustration(){
- return `<svg class="summit" viewBox="0 0 520 405" aria-hidden="true">
- <defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#d9f5ff"/><stop offset="1" stop-color="#e9e4ff"/></linearGradient>
- <linearGradient id="rise" x2=".3" y2="1"><stop stop-color="#548bff"/><stop offset="1" stop-color="#243ec6"/></linearGradient></defs>
- <path d="M80 305Q-8 158 160 100T435 32Q540 80 475 268T190 385Z" fill="url(#sky)"/>
- <g fill="none" stroke="#fff" stroke-width="2"><ellipse cx="267" cy="199" rx="245" ry="92" transform="rotate(-28 267 199)"/><ellipse cx="267" cy="199" rx="214" ry="131" transform="rotate(-28 267 199)"/></g>
- ${[0,1,2,3].map(i=>`<g transform="translate(${35+98*i} ${292-i*60})"><path fill="url(#rise)" d="M0 0l82 37v${49+i*19}L0 ${49+i*19}Z"/><path fill="#192e9a" d="M82 37l87-44v${49+i*19}L82 ${86+i*19}Z"/><path fill="#fff" d="M0 0l82 37 87-44-82-37Z"/><ellipse fill="${['#15bfa9','#8e72ff','#487cff','#ffb631'][i]}" cx="84" cy="-4" rx="30" ry="15"/></g>`).join('')}
- <path d="M119 288Q106 220 217 228Q204 160 315 168Q302 100 413 108" fill="none" stroke="#166084" stroke-width="4" stroke-dasharray="6 7"/>
- <g class="flag"><path d="M413 108V17" stroke="#172b57" stroke-width="5" stroke-linecap="round"/><path d="M415 18q23-12 42 1t38-2l-8 23 8 19q-20 14-41 0t-39 1Z" fill="#ffab28"/></g>
- <g transform="translate(85 70) rotate(-9)" fill="#254dda"><rect width="90" height="80" rx="22"/><path stroke="white" stroke-width="5" stroke-linecap="round" fill="none" d="M29 29L16 40l13 11m32-22 13 11-13 11M50 22 40 58"/></g>
- <path fill="#02a692" d="M239 33l6 20 20 6-20 6-6 20-6-20-20-6 20-6Z"/></svg>`
+const stories=[
+ ['From coursework to a cloud project','I know the basics of cloud computing. I’ve never had to decide how much capacity a website needs.','Cloud concepts','Capacity planning','Adjust the server count in a traffic simulation. Test what happens when one server fails.','Traffic','Servers','Capacity','A scaling plan','I can show an interviewer how I chose the server count and what happens during an outage.'],
+ ['From IT support to data engineering','I use SQL to investigate support tickets. I want to build data pipelines, but I’m unsure which skills to learn next.','SQL queries','Data quality','Follow a payment through a pipeline. Practise spotting repeated events and checking the final total.','Events','Filter','Report','A data quality project','I can show how my pipeline handles duplicate payments and explain why the totals are reliable.'],
+ ['From operations to architecture','I keep cloud services running. I want to take responsibility for the design, too.','Cloud operations','Design trade-offs','Compare two designs under a traffic spike. Weigh the cost of spare capacity against downtime.','Demand','Design','Cost','An architecture proposal','I can present a design review and explain which reliability trade-offs fit my team’s budget.'],
+ ['From a syllabus to a study plan','I have the exam guide, but I’m spending most of my time on topics I already know.','Cloud basics','Resilient design','Use a role check to find gaps. Match each topic to the exam guide and schedule short practice sessions.','Check','Study','Review','A focused revision plan','I can map practice results to the official exam guide and decide what to revise before booking.'],
+ ['From using AI to evaluating it','I can write prompts. I need a way to tell when an AI assistant should ask a person for help.','Prompting','AI evaluation','Try the AI workshop. Compare answers when the assistant has enough evidence and when policy details are missing.','Question','Evidence','Decision','An AI evaluation brief','I can demonstrate which responses are supported by evidence and where human review is needed.'],
+ ['From writing code to explaining it','I can implement an API, but I struggle to explain design decisions in interviews.','API basics','Design reasoning','Rehearse an interview about a payment retry. Explain your approach, then compare it with the discussion points.','Request','Retry','Response','A rehearsed design answer','I can walk through a retry, explain how I prevent duplicate charges and defend the trade-offs.']
+]
+let stopReel
+function mountReel(){
+ const root=$('#reel'),motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const goals=[...root.querySelectorAll('.goal-buttons button')],chapters=[...root.querySelectorAll('.chapter')]
+ const scene=$('#scene'),play=$('#play-reel'),bar=$('#playhead')
+ let part=0,elapsed=0,last=0,frame=0,playing=!motion.matches,visible=false,ended=false
+ const duration=8500
+ function show(){
+  const [title,initial,known,gap,task,a,b,c,deliverable,result]=stories[aspiration]
+  const badge=(symbol,text)=>`<div class="evidence"><i>${symbol}</i>${text}</div>`
+  const visual=[
+   `<small>Example skill check</small>${badge('✓',known+' · familiar')}${badge('→',gap+' · learn next')}`,
+   `<small>Guided practice</small><div class="sequence">${[a,b,c].map((label,i)=>`<div><i>${icon(['M4 5h16v14H4ZM4 10h16M9 10v9','M4 7h16M4 17h16M8 4v6M16 14v6','M5 12l5 5L20 7'][i],25)}</i>${label}</div>`).join('')}</div>`,
+   `<small>Example outcome</small><div class="output">${icon('M5 3h10l4 4v14H5ZM9 13l2 2 5-5',44)}<strong>${deliverable}</strong></div>`
+  ]
+  scene.innerHTML=`<div class="script"><small>${['Where I am today','How I practise','What I can demonstrate'][part]}</small><h2>${[title,'Practise with feedback',deliverable][part]}</h2><p>${[initial,task,result][part]}</p></div><div class="evidence-sheet">${visual[part]}</div>`
+  goals.forEach((button,i)=>button.setAttribute('aria-pressed',i===aspiration))
+  chapters.forEach((button,i)=>button.setAttribute('aria-pressed',i===part))
+ }
+ function update(){
+  const active=playing&&visible&&!document.hidden
+  root.classList.toggle('paused',!active)
+  play.textContent=ended?'↻ Replay':playing?'Ⅱ Pause':'▶ Play'
+  bar.style.transform='scaleX('+((part+elapsed/duration)/3)+')'
+  cancelAnimationFrame(frame)
+  last=performance.now()
+  if(active)frame=requestAnimationFrame(tick)
+ }
+ function tick(now){
+  elapsed+=now-last;last=now
+  if(elapsed>=duration){
+   if(part===2){ended=true;playing=false;elapsed=duration}
+   else{part++;elapsed=0;show()}
+   update();return
+  }
+  bar.style.transform='scaleX('+((part+elapsed/duration)/3)+')'
+  frame=requestAnimationFrame(tick)
+ }
+ function seek(i,run){part=i;playing=run;elapsed=0;ended=false;show();update()}
+ goals.forEach((button,i)=>button.onclick=()=>{aspiration=i;seek(0,!motion.matches&&(playing||ended))})
+ chapters.forEach((button,i)=>button.onclick=()=>seek(i,false))
+ play.onclick=()=>{if(ended)return seek(0,true);playing=!playing;update()}
+ const observer=new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.35;update()},{threshold:[0,.35]})
+ const pause=()=>{if(motion.matches){playing=false;update()}}
+ document.addEventListener('visibilitychange',update)
+ motion.addEventListener('change',pause)
+ observer.observe(scene)
+ stopReel=()=>{observer.disconnect();cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',update);motion.removeEventListener('change',pause)}
+ show();update()
 }
 function publicPage(route,id){
  main.className='showroom'
  const chooser=picker()+'<div id="story" aria-live="polite"></div>'
  const head=(tag,title,copy)=>`<div class="eyebrow">${tag}</div><h1>${title}</h1><p>${copy}</p>`
  if(route==='home'){
-  main.innerHTML=`<section class="vista"><div>${head('TECHCURIOUSMINDS  /  LEARN FOR FREE','Build the skills for <em>your next role.</em>','From your first tech job to your next promotion, get a learning plan based on your skill gaps. Practise through games and simulations, build projects and prepare for interviews.')}
-   ${portalLink('tour','See how it works')}</div>${illustration()}</section>
+  main.classList.add('front')
+  main.innerHTML=`<section class="welcome-line">${head('TECHCURIOUSMINDS  /  LEARN FOR FREE','Build the skills for <em>your next role.</em>','Get a learning plan built around your skill gaps. Practise with games and simulations, build projects and prepare for interviews.')}</section>
+  <section id="reel" aria-label="Illustrative career journey">
+   <div class="goal-buttons" role="group" aria-label="Choose your goal">${journeys.map(([name])=>`<button>${name}</button>`).join('')}</div>
+   <div class="theatre">
+    <div id="scene"></div>
+    <div class="play-track"><div id="playhead"></div></div>
+    <div class="controls"><button id="play-reel">Play</button>${['Today','Practice','Outcome'].map((label,i)=>`<button class="chapter">0${i+1} · ${label}</button>`).join('')}<small>Illustrative example</small></div>
+   </div>
+   <div class="tour-next">${portalLink('tour','Explore this example workspace')}</div>
+  </section>
    <div class="subject-strip">${topics.map(([name,,color,path],i)=>`<a href="#catalogue/${i}">${icon(path,24)} ${name}</a>`).join('')}</div>
-   <section class="goal-stage"><div><div class="eyebrow">PERSONALISED LEARNING</div><h2>Start with where you want to go.</h2>${chooser}</div></section>
    <section><h2>From learning to opportunity</h2><div class="benefit-list">${benefits.map(([url,title,copy],i)=>`<a href="#${url}"><small>0${i+1}</small><strong>${title}</strong><span>${copy}</span>${icon('next')}</a>`).join('')}</div></section>`
+  mountReel()
  }else if(route==='tour'){
   main.innerHTML=head('HOW IT WORKS  /  ILLUSTRATIVE DEMO','See your learning journey.','Choose an ambition and explore an example workspace. All figures are fictional. No assessment or personal record is created.')+chooser
  }else if(route==='catalogue'){
@@ -71,7 +126,7 @@ function publicPage(route,id){
  function draw(){
   const [,role,start,practice,result]=journeys[aspiration],story=$('#story')
   story.innerHTML=`<div class="trail">${[start,practice,result].map((s,i)=>`<div><small>0${i+1} / ${['Starting point','Guided practice','Target outcome'][i]}</small><strong>${s}</strong></div>`).join('')}</div>`+
-  (route==='home'?portalLink('tour','Explore this example workspace'):`<section class="slate"><div class="eyebrow">EXAMPLE WORKSPACE · ${role}</div><h2>${['Identify skill gaps','Practise this week','Prepare your evidence'][phase]}</h2>
+  (`<section class="slate"><div class="eyebrow">EXAMPLE WORKSPACE · ${role}</div><h2>${['Identify skill gaps','Practise this week','Prepare your evidence'][phase]}</h2>
   <p>${[start+'. Review the knowledge check to choose a focus.',practice+'. Set aside two hours for practice.',result+'. Keep an example of your work for interviews.'][phase]}</p>
   <div class="dash-grid"><div class="slate"><div class="eyebrow">SKILL TO DEVELOP</div><h3>${['Capacity planning','Data quality','Reliability design','Exam coverage','Response evaluation','API design'][aspiration]}</h3><p>Example quiz · ${phase+1} / 3 correct</p></div><div class="slate"><div class="eyebrow">THIS WEEK</div><h3>${[0,1,2][phase]} of 2 hours</h3><p>${[practice,'Record your decisions','Review the result'][phase]}</p></div></div>
   <progress aria-label="Illustrative milestone" max="3" value="${phase+1}"></progress><p>Example milestone ${phase+1} of 3</p><div class="stages">${['Assess','Practise','Apply'].map((v,i)=>`<button aria-pressed="${phase===i}">${v}</button>`).join('')}</div></section>`)
@@ -91,6 +146,7 @@ const railGroups=[
  ['Settings',['settings','Profile & preferences'],['discovery','Employer visibility']]
 ]
 function shell(page){
+ stopReel?.();stopReel=null
  const route=location.hash.slice(1)||'home'
  const publicRoute=(visitorMenu.some(([key])=>route===key)||benefits.some(([key])=>route===key)||/^catalogue\/[0-5]$/.test(route))
  const auth=['login','signup'].includes(page)
