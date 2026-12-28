@@ -36,7 +36,7 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=a
  if(!path.startsWith('/api/career/'))return false
  try{
   if(req.method==='GET'&&path==='/api/career/status'){respond(res,200,{aiConfigured:!!(process.env.GEMINI_API_KEY&&process.env.GEMINI_MODEL),storageConfigured:process.env.CAREER_STORE==='firestore',provider:'Gemini',scope:'Introductory catalogue only; gaps are explicit.'});return true}
-  if(req.method==='GET'&&path==='/api/career/catalog'){respond(res,200,{catalog,certifications,baselines:baselines.map(({answer,...q})=>q)});return true}
+  if(req.method==='GET'&&path==='/api/career/catalog'){await authenticate(req);respond(res,200,{catalog,certifications,baselines:baselines.map(({answer,...q})=>q)});return true}
   if(req.method==='GET'&&path==='/api/career/sample'){const profile=sampleProfile(new URL(req.url,'http://localhost').searchParams.get('area')==='2'?2:0);respond(res,200,{profile,plan:starter(profile),schedule:schedule(starter(profile),profile.hours,''),origin:'Illustrative catalogue sample, not AI-generated',certification:null});return true}
   const uid=await authenticate(req)
   if(req.method==='GET'&&path==='/api/career/state'){respond(res,200,await readState(uid,storeFactory));return true}

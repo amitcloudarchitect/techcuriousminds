@@ -25,7 +25,7 @@ Next Cloud sequence: compute and scaling, storage, networking, identity, contain
 
 ## White interface redesign
 
-The homepage includes a connected-topic illustration, motion controls, six subject pathways, a six-step learning journey and a public Cloud sample. The authenticated learning routes and Firebase account flows are retained. The public sample does not write learner progress.
+The homepage has one learner entry, Transform My Career. Visitors can browse a syllabus and interactive examples. Activities require Firebase sign-in. See UI_STRUCTURE.md for access, workspace scoring and deployment details.
 
 Only Google and email/password are shown by default for the configured production Firebase project. This reflects the enabled providers at setup. To change the displayed providers, set Cloud Run AUTH_ENABLED_PROVIDERS to a comma-separated list of enabled provider IDs: google.com,password,microsoft.com,facebook.com. Enable the corresponding providers in Firebase first. Microsoft and Facebook credentials remain in Firebase, outside the source code.
 

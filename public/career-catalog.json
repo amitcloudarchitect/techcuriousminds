@@ -295,7 +295,7 @@
   },
   {
     "id": "cloud.quiz",
-    "title": "Public resilience quiz",
+    "title": "Resilience quiz",
     "area": 0,
     "type": "quiz",
     "minutes": 5,

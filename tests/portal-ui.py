@@ -1,0 +1,78 @@
+import json,os,subprocess,time,urllib.request
+from playwright.sync_api import sync_playwright
+base='http://127.0.0.1:8374/'
+server=subprocess.Popen(['node','server.mjs'],env=dict(os.environ,PORT='8374',CAREER_STORE='',GEMINI_API_KEY=''))
+try:
+ for i in range(120):
+  try:urllib.request.urlopen(base);break
+  except Exception:time.sleep(.2)
+ with sync_playwright() as p:
+  b=p.chromium.launch(executable_path=os.environ.get('BROWSER_PATH',p.chromium.executable_path),args=['--no-sandbox','--single-process','--no-zygote'])
+  page=b.new_page(reduced_motion='reduce')
+  page.set_default_timeout(5000)
+  errors=[]
+  page.on('pageerror',lambda e:(print(e),errors.append(str(e))))
+  page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.setLearner(null);window.enabledProviders=["password"];window.tcmAuth={token:async()=>"test.token.signature"}'))
+  def fixture(route):
+   assert route.request.headers.get('authorization')=='Bearer test.token.signature'
+   if 'career/catalog' in route.request.url:
+    result={'catalog':json.loads(open('public/career-catalog.json').read()),'certifications':json.loads(open('backend/certifications.json').read()),'baselines':[]}
+   elif 'assessment?' in route.request.url:
+    result={'role':{'id':'cloud-engineer','name':'Cloud Engineer'},'questions':[dict(id=str(i),text='Practice question '+str(i),options=['A','B','C'],skill='Cloud') for i in range(3)]}
+   else:
+    result={'result':dict(roleId='cloud-engineer',correct=3,total=3,items=[],takenAt='2026-12-28T00:00:00Z')}
+   route.fulfill(content_type='application/json',body=json.dumps(result))
+  for pattern in ['**/api/career/catalog','**/api/talent/assessment?*','**/api/talent/practice']:page.route(pattern,fixture)
+  page.goto(base)
+  def check(route,w):
+   page.set_viewport_size(dict(width=w,height=890))
+   page.evaluate('r=>location.hash=r',route)
+   page.wait_for_timeout(180)
+   size=page.evaluate('document.documentElement.scrollWidth')
+   if size>w:print('overflow',route,w,size)
+   assert size<=w
+  for w in [1440,1280,1024,768,390,320]:
+   check('home',w)
+   if w in (1440,390):page.screenshot(path='/tmp/home'+str(w)+'.png')
+   assert page.locator('header a[href="#login"]').count()==1
+   check('tour',w)
+   page.select_option('#aspiration','3')
+   page.get_by_role('button',name='Apply',exact=True).click()
+   assert 'official exam guide' in page.locator('#story').inner_text()
+   check('catalogue/3',w)
+  for r in ['goal','cv-review','how','practice','topic/0/1','self-assessment','ai-workshop','dashboard','career/interviews']:
+   check(r,390)
+   page.wait_for_selector('#auth-form')
+  page.evaluate('setLearner({uid:"alice"})')
+  page.click('#skip-setup')
+  page.wait_for_selector('.dial')
+  for w in [1440,1024,768,390,320]:
+   check('dashboard',w)
+   if w==1440:page.screenshot(path='/tmp/dash.png')
+   check('scores',w)
+   page.click('#theme-toggle')
+  page.click('#menu-toggle')
+  page.locator('#links summary').filter(has_text='Practise').click()
+  page.locator('#links a[href="#practice"]').click()
+  for r in ['rewards','settings','coach','league','goal','career/interviews','certs','self-assessment/cloud-engineer']:
+   check(r,390)
+   print(r,page.locator('main').inner_text()[:55])
+  page.wait_for_selector('#role-assessment-form')
+  for i in range(3):page.locator('input[name="'+str(i)+'"][value="0"]').check()
+  page.get_by_role('button',name='Check my answers',exact=True).click()
+  page.wait_for_selector('#role-result h2')
+  check('dashboard',390)
+  page.wait_for_selector('.dial')
+  assert '15 XP' in page.locator('main').inner_text()
+  page.evaluate('setLearner(null)')
+  page.wait_for_selector('#auth-form')
+  page.evaluate('setLearner({uid:"bob"})')
+  page.click('#begin')
+  page.wait_for_selector('#goal-form')
+  check('dashboard',390)
+  page.wait_for_selector('.dial')
+  assert '0 XP' in page.locator('main').inner_text()
+  assert not errors,errors
+  b.close()
+  print('Portal checks passed')
+finally:server.terminate();server.wait()

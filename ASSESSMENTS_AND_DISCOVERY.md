@@ -38,7 +38,7 @@ Individual source outages are displayed. No replacement articles are fabricated.
 
 Discovery is off by default. Publication requires explicit learner consent to share selected display fields and, optionally, account-saved introductory role-quiz results. Private education, goals, job descriptions and contact information are not part of a directory profile.
 
-The directory is accessible to authenticated accounts that create an employer profile. Employer identities are self-declared and clearly labelled unverified. No business-verification badge, partnership, candidate ranking, automated shortlist or hiring recommendation is provided.
+Only verified employer accounts can query the directory or request an introduction. New registrations and changes to organisation details always reset verification. See UI_STRUCTURE.md for approval and revocation.
 
 Contact requests stay in-platform. Only the learner and requester can read a request. A learner may accept and enter an email to share with that individual requester, or decline. No automatic external emails are sent. Withdrawing publication prevents new requests. Withdrawing an accepted contact decision removes its email from the in-platform response.
 

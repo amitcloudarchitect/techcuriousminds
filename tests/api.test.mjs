@@ -65,7 +65,8 @@ test('candidate editing retains prerequisites and requires a realistic timeline 
 })
 test('public sample endpoints expose no personal data or answer keys',async()=>{
  const sample=await request('sample',{auth:false});assert.equal(sample.status,200);assert.match(sample.body.origin,/not AI/)
- const cat=await request('catalog',{auth:false});assert.equal(cat.status,200);assert.ok(cat.body.baselines.every(q=>q.answer===undefined))
+ assert.equal((await request('catalog',{auth:false})).status,401)
+ const cat=await request('catalog');assert.equal(cat.status,200);assert.ok(cat.body.baselines.every(q=>q.answer===undefined))
 })
 test('an in-flight proposal preserves a newer account draft',async()=>{
  const store=memoryStore(),version='44444444-4444-4444-8444-444444444444',oldKey=process.env.GEMINI_API_KEY,oldModel=process.env.GEMINI_MODEL

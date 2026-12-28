@@ -76,7 +76,7 @@ function renderSampleLesson(){
  main.innerHTML=`
  <section class="decision-demo" id="how-section" tabindex="-1">
   <div class="lesson-header">
-   <div><div class="eyebrow">FREE SAMPLE LESSON · NO SIGN-IN</div><h1>Learn by solving workplace problems</h1><p>Learn the idea, test it in a challenge and apply it to a project.</p></div>
+   <div><div class="eyebrow">WORKPLACE LESSON</div><h1>Learn by solving workplace problems</h1><p>Learn the idea, test it in a challenge and apply it to a project.</p></div>
    <label>Choose a technology<select id="sample-goal-select">${topics.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('')}</select></label>
   </div>
   <div class="lesson-box" role="region" aria-labelledby="lesson-title">

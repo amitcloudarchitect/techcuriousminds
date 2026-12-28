@@ -74,10 +74,10 @@ function pProject(i){
  return pHeading('PORTFOLIO PROJECT / SAMPLE BRIEF',t[0]+' in the workplace','Build a concrete example you can explain in a design review or interview.')+
  '<div class="platform-two"><section class="panel"><h2>Your brief</h2><p>'+t[10]+'</p><h3>Deliverables</h3><ul><li>A one-page explanation of your approach.</li><li>A diagram or worked example.</li><li>At least three tests or failure cases.</li><li>One trade-off and the reason you chose it.</li></ul><h3>Review your work</h3><p>Can another person reproduce your reasoning? What evidence would change your decision?</p></section><section class="panel"><h2>Build your evidence</h2><p>This checklist records your own progress on this device. It does not submit, grade or publish your work.</p><label class="check-label"><input type="checkbox" '+(checked?'checked':'')+' onchange="pPortfolio('+i+',this.checked)"> I have drafted the project deliverables.</label>'+pLink('topic/'+i+'/3','Try the related challenge')+'<p class="storage-note">Sign in to keep this checklist separate from guest activity on this browser.</p></section></div>'
 }
-function pPortfolio(i,checked){const d=pState();d.portfolio=checked?Array.from(new Set([...d.portfolio,i])):d.portfolio.filter(v=>v!==i);if(pSave(d))pNotice('Project checklist updated on this device.')}
+function pPortfolio(i,checked){const d=pState();d.portfolio=checked?Array.from(new Set([...d.portfolio,i])):d.portfolio.filter(v=>v!==i);if(checked)streak(true);if(pSave(d))pNotice('Project checklist updated on this device.')}
 function pProjects(){return pHeading('REAL-WORLD PROJECTS','Build something you can explain.','Sample workplace briefs connect your learning to portfolio evidence.')+'<div class="catalog-grid">'+topics.map((t,i)=>'<article class="catalog-card">'+pTag(t[0])+'<h3>'+outcomes[i]+'</h3><p>'+t[10]+'</p>'+pLink('project/'+i,'Open project brief')+'</article>').join('')+'</div>'}
 function pQuiz(){
- main.innerHTML=pHeading('PUBLIC SAMPLE QUIZ','Choose a resilient fleet.','No account is needed for this demonstration. It does not record course completion.')+'<section class="panel quiz-panel"><h2>A website serves 250 requests/sec.</h2><p>Each instance handles 100 requests/sec. What is the smallest fleet that can still serve every request after one instance fails?</p>'+['3 instances','4 instances','5 instances'].map((s,i)=>'<button class="option" onclick="pQuizAnswer('+i+')">'+s+'</button>').join('')+'<div id="quiz-feedback" role="status"></div></section>'
+ main.innerHTML=pHeading('KNOWLEDGE CHECK','Choose a resilient fleet.','This is a practice exercise. It does not record course completion.')+'<section class="panel quiz-panel"><h2>A website serves 250 requests/sec.</h2><p>Each instance handles 100 requests/sec. What is the smallest fleet that can still serve every request after one instance fails?</p>'+['3 instances','4 instances','5 instances'].map((s,i)=>'<button class="option" onclick="pQuizAnswer('+i+')">'+s+'</button>').join('')+'<div id="quiz-feedback" role="status"></div></section>'
 }
 function pQuizAnswer(i){if(i===1&&learner)complete('cloud.quiz');$('#quiz-feedback').innerHTML=i===1?'<div class="completion"><span aria-hidden="true">✧</span><h3>Good reasoning.</h3><p>Three healthy instances handle 250 requests/sec. One spare brings the fleet to four.</p>'+pLink('project/0','Apply the idea')+'</div>':'<p>Work out how many healthy instances you need, then add one spare. You can try again.</p>'}
 function pOnboarding(preset){
@@ -186,10 +186,16 @@ async function careerPractice(mode){
     <label>${cEscape(q)}<textarea data-note="${i}" rows="4" maxlength="2400" placeholder="Write your notes here"></textarea></label>
     ${interview?'<details><summary>Review discussion points</summary><p>'+cEscape(hint)+'</p></details>':'<p>'+cEscape(hint)+'</p>'}
     </details>`).join('')+`<div class="tour-actions">${pLink('project/'+area,'Related project brief')}${interview?pLink('career/resume','Build my profile'):pLink('cv-review','AI CV review')}</div>`
+   if(interview)panel.insertAdjacentHTML('beforeend','<p role="status" data-credit>Write at least 15 characters per answer for practice credit.</p>')
    panel.querySelectorAll('textarea').forEach(el=>{
     const key=role.id+':'+el.dataset.note
     el.value=notes.get(key)||''
-    el.oninput=()=>notes.set(key,el.value)
+    el.oninput=()=>{notes.set(key,el.value)
+     if(interview&&[0,1,2].every(i=>notes.get(role.id+':'+i)?.trim().length>=15)){
+      complete('interview.'+role.id)
+      panel.querySelector('[data-credit]').textContent='Practice recorded · self-guided, ungraded'
+     }
+    }
    })
   }
   select.onchange=draw
@@ -200,7 +206,7 @@ function pCareerDetail(id){
  const item=pCareerSections.find(x=>x[0]===id);if(!item)return pCareer()
  let body=''
  if(id==='switch')body='<p>Choose your goal, experience, interests and target role. Use the recommendation as a starting point, then review the role roadmap.</p>'+pLink('onboarding/switch','Create a starting plan','btn')
- else if(id==='gaps')body='<p>Choose the statement that best describes your current confidence. This is a learning suggestion, not a validated skills assessment.</p><div class="gap-options">'+[['I am meeting these concepts for the first time.','Start with an introductory concept and one worked example.','paths'],['I understand the concepts but need practical experience.','Try the public Cloud simulator and explain your choices.','preview'],['I can implement solutions but want to explain trade-offs better.','Develop a workplace brief and document your decision.','projects']].map(([q,a,r])=>'<details><summary>'+q+'</summary><p>'+a+'</p>'+pLink(r,'Explore this next step')+'</details>').join('')+'</div>'
+ else if(id==='gaps')body='<p>Choose the statement that best describes your current confidence. This is a learning suggestion, not a validated skills assessment.</p><div class="gap-options">'+[['I am meeting these concepts for the first time.','Start with an introductory concept and one worked example.','paths'],['I understand the concepts but need practical experience.','Try the Cloud simulator and explain your choices.','preview'],['I can implement solutions but want to explain trade-offs better.','Develop a workplace brief and document your decision.','projects']].map(([q,a,r])=>'<details><summary>'+q+'</summary><p>'+a+'</p>'+pLink(r,'Explore this next step')+'</details>').join('')+'</div>'
  else body=pEmpty(id==='jobs'?'No verified opportunities yet':id==='showcase'?'The showcase is taking shape':'Study resources are planned',item[2]+(id==='certifications'?' Platform completion badges are not accredited certifications.':''),'projects','Build portfolio evidence')
  return pHeading('CAREER TOOL',item[1],item[2])+'<section class="panel">'+body+'</section>'
 }
@@ -227,7 +233,7 @@ function pPlanned(id){const descriptions={
  'event-registration':['Event registration','External events will link to verified organiser registration pages. Platform events will explicitly identify the platform registration flow. No live registration destination is connected yet.'],
  submissions:['Challenge submissions','Planned submissions will include an artifact, explanation, tests, sources and collaborator credits. Uploads, judging and publishing are not active.']}
  const [h,p]=descriptions[id]||['This feature is planned','A deeper experience will be added as the curriculum expands.']
- return pHeading('PLANNED FEATURE',h,p)+pEmpty('Explore what is available now','Try a public quiz or develop a project brief.','quiz','Try the sample quiz')
+ return pHeading('PLANNED FEATURE',h,p)+pEmpty('Explore what is available now','Try a practice quiz or develop a project brief.','quiz','Try the sample quiz')
 }
 let pOpportunityIndex=0,pOpportunityPaused=false,pOpportunityTimer,pOpportunityHover=false
 const pOpportunities=[
@@ -364,7 +370,7 @@ function platformRender(page,parts){
  else if(page==='planned')main.innerHTML=pPlanned(id)
  else if(page==='dashboard'){pDashboard()}
  else if(page==='paths')main.innerHTML=pHeading('LEARNING PATHS','Choose a technology','Open a path to learn the fundamentals, try a challenge and find a project.')+pAreaCards()
- else if(page==='preview'){main.innerHTML='<div class="preview-page">'+pHeading('PUBLIC LEARNING PREVIEW','Explore a Cloud concept.','Try theory, a capacity simulator and an application prompt. Your actions here are not recorded as course completion.')+'<div class="sample-panel"><div class="sample-header">CLOUD / RESILIENCE '+pTag('Public sample')+'</div><div role="tablist" aria-label="Sample lesson">'+[['concept','01. Understand'],['try','02. Experiment'],['apply','03. Apply']].map(([id,label])=>'<button role="tab" id="tab-'+id+'" aria-controls="sample-content" aria-selected="'+(id==='concept')+'" tabindex="'+(id==='concept'?0:-1)+'" onclick="sampleTab(\''+id+'\')">'+label+'</button>').join('')+'</div><div id="sample-content" role="tabpanel" aria-labelledby="tab-concept" tabindex="0"></div></div></div>';sampleTab('concept');pPreviewKeyboard()}
+ else if(page==='preview'){main.innerHTML='<div class="preview-page">'+pHeading('PRACTICE','Explore a Cloud concept.','Try theory, a capacity simulator and an application prompt. Your actions here are not recorded as course completion.')+'<div class="sample-panel"><div class="sample-header">CLOUD / RESILIENCE '+pTag('Public sample')+'</div><div role="tablist" aria-label="Sample lesson">'+[['concept','01. Understand'],['try','02. Experiment'],['apply','03. Apply']].map(([id,label])=>'<button role="tab" id="tab-'+id+'" aria-controls="sample-content" aria-selected="'+(id==='concept')+'" tabindex="'+(id==='concept'?0:-1)+'" onclick="sampleTab(\''+id+'\')">'+label+'</button>').join('')+'</div><div id="sample-content" role="tabpanel" aria-labelledby="tab-concept" tabindex="0"></div></div></div>';sampleTab('concept');pPreviewKeyboard()}
  else return false
  main.classList.add('platform-page');window.scrollTo(0,0);return true
 }

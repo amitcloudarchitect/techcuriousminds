@@ -7,7 +7,8 @@ if(config.apiKey&&config.authDomain&&config.projectId){
  auth=getAuth(initializeApp(config))
  onAuthStateChanged(auth,user=>window.setLearner(user?{uid:user.uid}:null))
 }
-if(window.enabledProviders.length)window.dispatchEvent(new Event('auth-config-ready'))
+else window.setLearner(null)
+window.dispatchEvent(new Event('auth-config-ready'))
 function ready(){if(!auth)throw Error('Sign-in is not available yet. Please return after account setup is complete.')}
 async function attempt(action){
  ready()

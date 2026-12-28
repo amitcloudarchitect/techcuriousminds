@@ -9,7 +9,7 @@ import {sampleProfile} from '../backend/career-api.mjs'
 function memory(){
  const data=new Map()
  const snap=path=>({id:path.split('/').at(-1),exists:data.has(path),data:()=>structuredClone(data.get(path))})
- const doc=path=>({path,id:path.split('/').at(-1),get:async()=>snap(path)})
+ const doc=path=>({path,set:async v=>data.set(path,v),delete:async()=>data.delete(path),id:path.split('/').at(-1),get:async()=>snap(path)})
  function collection(prefix,filters=[],limit=50){return {doc:id=>doc(prefix+'/'+id),where:(key,op,value)=>collection(prefix,[...filters,[key,value]],limit),limit:n=>collection(prefix,filters,n),get:async()=>({docs:[...data.keys()].filter(p=>p.startsWith(prefix+'/')&&p.split('/').length===prefix.split('/').length+1).filter(p=>filters.every(([k,v])=>data.get(p)[k]===v)).slice(0,limit).map(snap)})}}
  const db={collection,async runTransaction(fn){const writes=[];const r=await fn({get:ref=>ref.get(),set:(ref,v)=>writes.push([ref.path,structuredClone(v)]),update:(ref,v)=>writes.push([ref.path,{...data.get(ref.path),...structuredClone(v)}])});writes.forEach(([p,v])=>data.set(p,v));return r}}
  return {data,storeFactory:uid=>({db,state:doc('private/'+uid)})}
@@ -39,6 +39,9 @@ test('publication is opt-in; only selected scores are exposed and contacts requi
  assert.equal((await call(s,'alice','profile','PUT',profile)).status,200)
  assert.equal((await call(s,'bob','candidates')).status,403)
  assert.equal((await call(s,'bob','employer','PUT',{company:'Example team',website:'https://example.test',consent:true})).status,200)
+ assert.equal((await call(s,'bob','candidates')).status,403)
+ assert.equal((await call(s,'bob','contact','POST',{candidateId:'alice',jobTitle:'Engineer',message:'Request a meeting'})).status,403)
+ s.data.get('private/bob').employer.verified=true
  const directory=(await call(s,'bob','candidates')).body
  assert.equal(directory.profiles.length,1);assert.equal(directory.profiles[0].scores[0].correct,3)
  assert.equal(directory.profiles[0].learnerUid,undefined);assert.equal(directory.profiles[0].approvedEmail,undefined)
@@ -85,4 +88,31 @@ test('industry feeds use publisher links and expose unavailable sources instead 
  const result=await industryFeed(async url=>{if(!url.includes('withgoogle'))throw Error('unavailable');return {ok:true,body:[Buffer.from(xml)]}})
  assert.equal(result.items.length,1);assert.equal(result.items[0].source,'Google Cloud Blog')
  assert.equal(result.sources.filter(s=>s.status==='unavailable').length,2)
+})
+test('private practice, coaching, news and competition reject guests',async()=>{
+ for(const [path,method] of [['assessment?role=cloud-engineer','GET'],['practice','POST'],['coach','POST'],['league','GET'],['feed','GET']]){
+  assert.equal((await call(memory(),null,path,method)).status,401)
+ }
+})
+test('weekly board requires permission, regrades answers, pseudonymises and permits withdrawal',async()=>{
+ const s=memory(),weekly=await call(s,'private-user','league')
+ const roleId=weekly.body.role,answers=Object.fromEntries(roleQuestions(roleId).questions.map(q=>[q.id,q.answer]))
+ const entry={action:'join',roleId,answers,consent:true}
+ assert.equal((await call(s,'private-user','league','POST',{...entry,consent:false})).status,400)
+ const result=await call(s,'private-user','league','POST',entry)
+ assert.equal(result.body.rows[0].correct,3)
+ assert.ok(!JSON.stringify(result.body).includes('private-user'))
+ assert.equal((await call(s,'private-user','league','POST',{action:'withdraw'})).body.rows.length,0)
+})
+test('specialist requires a known role and transmits only the question and coaching instructions',async t=>{
+ const before={...process.env}
+ t.after(()=>{process.env=before})
+ process.env.GEMINI_MODEL='fixture';process.env.GEMINI_API_KEY='secret'
+ const body={agent:'skills',question:'Where should I start?'}
+ const r=await call(memory(),'private-user','coach','POST',body,async(url,opts)=>{
+  assert.ok(!opts.body.includes('private-user'));assert.match(opts.body,/Where should I start/)
+  return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:'Start here'}]}}]})}
+ })
+ assert.equal(r.body.answer,'Start here')
+ assert.equal((await call(memory(),'bob','coach','POST',{...body,agent:'invalid'})).status,400)
 })
