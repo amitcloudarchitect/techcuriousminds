@@ -95,7 +95,7 @@ body header #links a[aria-current],#rail a[aria-current]{color:var(--blue)}
 @media(max-width:680px){.showroom .road-steps a{flex-basis:100%;display:flex}.road-steps{gap:4px}}
 
 /* Full-width introduction and goal-specific animated walkthrough */
-.visitor header nav{max-width:1740px}
+.visitor header nav{max-width:1840px;padding-inline:clamp(10px,2.5vw,20px)}
 .visitor header #links{font-size:16px;gap:clamp(14px,1.3vw,26px)}
 .visitor header #links a{font-size:inherit;line-height:1.45;white-space:nowrap}
 .showroom .pick select{height:auto!important;min-height:54px;line-height:1.5;font-size:17px;padding:12px 36px 12px 14px}
@@ -185,7 +185,7 @@ main.account-page{width:100%;padding:clamp(45px,7vh,88px) 20px 80px;min-height:7
 .about-page h1{max-width:23ch}
 .about-page p{font-size:18px}
 .about-page section{margin-top:42px}
-@media(min-width:901px) and (max-width:1640px){
+@media(min-width:901px) and (max-width:1739px){
  .visitor header nav{flex-wrap:wrap;gap:0;padding-top:10px}
  .visitor header #links{display:flex;position:static;order:3;justify-content:space-between;width:100%;min-height:50px;font-size:clamp(14px,1.5vw,17px);padding:0;gap:8px}
  .visitor #menu-toggle{display:none}
@@ -196,3 +196,34 @@ main.account-page{width:100%;padding:clamp(45px,7vh,88px) 20px 80px;min-height:7
  .account-switch{font-size:15px}
 }
 
+
+/* Local variable fonts, distributed with their SIL Open Font Licenses. */
+@font-face{font-family:Inter;src:url(/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Sora;src:url(/sora.woff2) format('woff2');font-weight:100 800;font-display:swap}
+:root{font-family:Inter,system-ui,sans-serif;font-optical-sizing:auto}
+body :is(input,select,textarea,button){font-family:inherit}
+body :is(h1,h2,h3),header nav .logo,.benefit-list strong{font-family:Sora,Inter,sans-serif;letter-spacing:-.035em;font-weight:720}
+body :is(h1,h2,h3){line-height:1.18}
+header nav .logo{font-size:19px;gap:10px;letter-spacing:-.05em;line-height:1.18}
+header nav .logo small{font:700 8px/1.35 Inter,sans-serif;letter-spacing:.11em;margin-top:4px}
+.book-symbol{display:block;flex:none;filter:drop-shadow(0 4px 6px #123db31c)}
+.front .welcome-line h1{font-size:clamp(35px,4.15vw,58px);line-height:1.13;font-weight:780;letter-spacing:-.046em;text-transform:uppercase}
+.front .welcome-line p{font-size:clamp(17px,1.3vw,20px);line-height:1.6;letter-spacing:-.012em;font-weight:480;max-width:800px}
+.showroom .eyebrow{font-weight:740;letter-spacing:.12em}
+.visitor header #links>a{font-weight:680;letter-spacing:-.02em}
+body header #tools>.btn,.goal-buttons button{letter-spacing:-.015em;font-weight:660}
+#reel #scene h2{letter-spacing:-.037em;line-height:1.15}
+#reel #scene p{font-weight:450}
+@media(min-width:1280px){.visitor header #links>a{text-transform:uppercase;letter-spacing:-.025em}}
+@media(min-width:1740px){.visitor header #links{gap:15px}}
+@media(min-width:901px) and (max-width:1739px){
+ .visitor header #links{font-size:clamp(14px,1.46vw,17px)}
+}
+@media(max-width:1199px){.goal-buttons{display:grid;grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){
+ .goal-buttons{grid-template-columns:1fr 1fr}
+ .front .welcome-line h1{font-size:clamp(30px,8.25vw,45px)}
+ .front .welcome-line p{font-size:16px}
+ .book-symbol{width:38px;height:38px}
+}
+@media(max-width:360px){.book-symbol{width:32px;height:32px}}

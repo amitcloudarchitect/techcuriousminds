@@ -24,6 +24,10 @@ try:
    route.fulfill(content_type='application/json',body=json.dumps(result))
   for pattern in ['**/api/career/catalog','**/api/talent/assessment?*','**/api/talent/practice']:page.route(pattern,fixture)
   page.goto(base)
+  page.evaluate('document.fonts.ready')
+  assert page.evaluate("document.fonts.check('780 60px Sora') && document.fonts.check('480 18px Inter')")
+  assert page.locator('link[rel=icon][type="image/svg+xml"]').get_attribute('href')=='/mark.svg'
+  assert page.locator('.book-symbol').evaluate('img=>img.naturalWidth>0')
   def check(route,w):
    page.set_viewport_size(dict(width=w,height=890))
    page.evaluate('r=>location.hash=r',route)
@@ -31,11 +35,12 @@ try:
    size=page.evaluate('document.documentElement.scrollWidth')
    if size>w:print('overflow',route,w,size)
    assert size<=w
-  for w in [1740,1641,1521,1440,1280,1024,901,768,390,320]:
+  for w in [1768,1740,1739,1641,1521,1440,1280,1200,1100,1024,901,768,390,320]:
    check('home',w)
    if w>900:
     assert page.evaluate("parseFloat(getComputedStyle(document.querySelector('#links a')).fontSize)")>=(16 if w>=1100 else 14)
-   if w in (1740,1440,390):page.screenshot(path='/tmp/home'+str(w)+'.png')
+    assert page.evaluate("document.querySelector('header nav').scrollWidth<=innerWidth")
+   if w in (1740,1440,390,1100):page.screenshot(path='/tmp/home'+str(w)+'.png')
    assert page.locator('header a[href="#login"]').count()==1
    assert page.locator('#play-reel').inner_text()=='▶ Play'
    page.locator('.goal-buttons button').nth(1).click()
