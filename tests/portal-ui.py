@@ -31,9 +31,11 @@ try:
    size=page.evaluate('document.documentElement.scrollWidth')
    if size>w:print('overflow',route,w,size)
    assert size<=w
-  for w in [1440,1280,1024,768,390,320]:
+  for w in [1740,1521,1440,1280,1024,901,768,390,320]:
    check('home',w)
-   if w in (1440,390):page.screenshot(path='/tmp/home'+str(w)+'.png')
+   if w>900:
+    assert page.evaluate("parseFloat(getComputedStyle(document.querySelector('#links a')).fontSize)")>=(16 if w>=1100 else 14)
+   if w in (1740,1440,390):page.screenshot(path='/tmp/home'+str(w)+'.png')
    assert page.locator('header a[href="#login"]').count()==1
    assert page.locator('#play-reel').inner_text()=='▶ Play'
    page.locator('.goal-buttons button').nth(1).click()

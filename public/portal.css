@@ -97,7 +97,7 @@ body header #links a[aria-current],#rail a[aria-current]{color:var(--blue)}
 /* Full-width introduction and goal-specific animated walkthrough */
 .visitor header nav{max-width:1740px}
 .visitor header #links{font-size:16px;gap:clamp(14px,1.3vw,26px)}
-.visitor header #links a{line-height:1.45;white-space:nowrap}
+.visitor header #links a{font-size:inherit;line-height:1.45;white-space:nowrap}
 .showroom .pick select{height:auto!important;min-height:54px;line-height:1.5;font-size:17px;padding:12px 36px 12px 14px}
 .front{padding-top:clamp(36px,4vw,64px)}
 .welcome-line{text-align:center}
