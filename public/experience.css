@@ -199,3 +199,68 @@ select,textarea,input,button{font-family:inherit}
  .workplace-case,.lesson-box #trial{padding:16px}
  .lesson-box #trial h3{font-size:16px}
 }
+
+/* Platform overview. Exercises live on the sample lesson route. */
+.intro-platform .hero-copy p{font-size:clamp(16px,1.32vw,19px)}
+.learning-map{
+ position:relative;isolation:isolate;display:grid;gap:28px;
+ padding:28px 6%;border-radius:32px;
+ background:radial-gradient(ellipse at 90% 0,var(--night-mint,#dff7f4),transparent 58%),linear-gradient(140deg,var(--night-blue-panel,#edf4ff),var(--night-lavender,#f1efff))
+}
+.learning-map:before{content:"";position:absolute;inset:0;border-radius:inherit;background-image:radial-gradient(#6394c439 1px,transparent 1px);background-size:19px 19px;z-index:-1}
+.map-line{position:absolute;inset:0;width:100%;height:100%;color:var(--night-link,#839dd6);z-index:-1}
+.map-stop{display:flex;align-items:center;gap:16px;width:84%;padding:15px 20px;min-height:94px;background:var(--night-panel,#fff);border:1px solid var(--night-edge,#dce6f7);border-radius:16px;box-shadow:0 9px 22px #1836640e;transition:transform .18s}
+.map-stop:nth-of-type(2){justify-self:end}
+.map-stop:nth-of-type(3){justify-self:center}
+.map-stop:hover{transform:translateY(-3px)}
+.map-icon,.topic-shelf .path-icon{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:14px;background:var(--night-blue-panel,#eaf1ff);color:var(--night-link,#2156bf)}
+.map-stop:nth-of-type(2) .map-icon{background:var(--night-mint,#def7f1);color:var(--teal)}
+.map-stop:nth-of-type(3) .map-icon{background:var(--night-lavender,#f2ecff);color:var(--violet)}
+.map-stop strong{display:block;font-size:clamp(16px,1.32vw,19px);letter-spacing:-.025em;margin:3px 0}
+.map-stop small{letter-spacing:.12em;font-size:10px;font-weight:700;color:var(--blue)}
+.map-stop span span{color:var(--muted);font-size:14px;line-height:1.45}
+.map-stop>svg{margin-left:auto;flex:none;color:var(--blue)}
+.topic-shelf,.goals-panel,.platform-tour,.sample-return{margin-inline:var(--edge)}
+.topic-shelf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:22px 0;border-block:1px solid var(--line)}
+.topic-shelf a{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;min-height:44px}
+.topic-shelf a:hover{color:var(--blue)}
+.topic-shelf .path-icon{height:38px;width:38px;border-radius:10px;color:var(--path-color);background:color-mix(in srgb,var(--path-color) 10%,var(--night-panel,white))}
+.route-example.goals-panel,.platform-tour{display:grid;align-items:center;grid-template-columns:4fr 6fr;gap:8%;padding:clamp(45px,6vw,88px) 0;border:0;box-shadow:none;background:none}
+.goals-panel h2,.platform-tour h2,.lesson-header h1{font-size:clamp(29px,3.3vw,46px);line-height:1.12;margin:12px 0 18px;letter-spacing:-.045em}
+.goal-intro p,.platform-tour p{font-size:17px;line-height:1.65}
+.home-goal-picker{padding:clamp(18px,2vw,30px);border:1px solid var(--line);border-radius:20px;background:var(--night-soft,#f6f9fe)}
+.goal-links,.sample-return{display:flex;gap:6px 24px;flex-wrap:wrap}
+.platform-tour{align-items:start;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.platform-tour h2{font-size:clamp(24px,2.3vw,34px)}
+.platform-tour a{margin-top:20px}
+.sample-return{justify-content:space-between;margin-block:20px}
+@media(max-width:1000px){
+ .topic-shelf{display:grid;grid-template-columns:repeat(3,1fr)}
+ .map-stop{padding:14px;gap:10px;width:90%}
+ .route-example.goals-panel,.platform-tour{gap:4%}
+}
+@media(max-width:900px){
+ .learning-map{padding-inline:9%}
+ .map-stop{width:80%}
+ .route-example.goals-panel{grid-template-columns:1fr;gap:22px}
+}
+@media(max-width:640px){
+ .learning-map{padding:16px;gap:12px;border-radius:20px}
+ .map-line{display:none}
+ .map-stop{width:100%;padding:12px;min-height:76px}
+ .map-icon{width:36px;height:36px;border-radius:10px}
+ .map-icon svg{width:20px}
+ .map-stop small{display:none}
+ .map-stop span span{font-size:13px}
+ .map-stop strong{font-size:15px}
+ .topic-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .topic-shelf a{font-size:13px;gap:6px}
+ .topic-shelf .path-icon{width:28px;height:28px}
+ .topic-shelf svg{width:17px}
+ .platform-tour{grid-template-columns:1fr;gap:36px}
+ .platform-tour a{margin-top:10px}
+ .career-front .intro-platform .hero-copy .actions{gap:6px 18px}
+ .career-front .intro-platform .eyebrow{line-height:1.5}
+ .lesson-header h1{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){.map-stop:hover{transform:none}}

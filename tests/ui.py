@@ -13,10 +13,10 @@ try:
   page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.enabledProviders=["google.com","password"];'))
   base='http://127.0.0.1:8365'
   page.goto(base)
-  assert page.locator('.path-tile').count()==6
+  assert page.locator('.topic-shelf a').count()==6
   assert page.locator('[data-example]').count()==4
-  assert page.locator('[data-step]').count()==3
-  assert page.locator('.decision-demo').count()==1
+  assert page.locator('.map-stop').count()==3
+  assert page.locator('.intro-platform').count()==1
   assert 'Build skills' in page.locator('main h1').inner_text()
   page.wait_for_timeout(1000)
   page.screenshot(path='/tmp/phase1-home.png',full_page=True)

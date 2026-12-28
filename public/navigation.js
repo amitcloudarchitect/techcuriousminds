@@ -1,7 +1,7 @@
 /* One information architecture for the header, guide, breadcrumbs and footer. */
 const platformSections=[
  {id:'learn',label:'Learn',description:'Choose a technology and build the foundations.',groups:[
-  {title:'Find a starting point',items:[['solutions','How we can help','Start with the challenge you face'],['paths','All learning paths','Six technology areas'],['how','How learning works','Concepts → practice → application']]},
+  {title:'Find a starting point',items:[['solutions','How we can help','Start with the challenge you face'],['paths','All learning paths','Six technology areas'],['how','Sample lessons','Learn, practise and apply · free preview']]},
   {title:'Technology areas',items:[['area/0','Cloud','Cloud-native & hybrid infrastructure'],['area/1','Data','Engineering & analytics platforms'],['area/2','AI','Generative & agentic AI'],['area/3','Microservices','Distributed systems & APIs'],['area/4','Quantum','Readiness & computing'],['area/5','Cybersecurity','Zero Trust & cloud security']]}
  ]},
  {id:'practice',label:'Practice & Play',description:'Test an idea, make a decision and explain your work.',groups:[

@@ -18,10 +18,9 @@ try:
   base='http://127.0.0.1:8369'
   page.goto(base)
   page.wait_for_selector('.route-example')
-  page.select_option('#sample-goal-select','2')
-  assert 'AI engineer' in page.locator('#trial').inner_text()
+  assert not page.locator('#trial').count()
   page.get_by_role('button',name='Technology certifications').click()
-  page.locator('#example-body a').click()
+  page.locator('#example-body a:first-child').click()
   assert page.locator('select[name=goalKind]').input_value()=='certification'
   assert page.locator('select[name=targetRole]').input_value()=='cloud-architect'
   page.get_by_role('button',name='Save & continue',exact=False).click()
@@ -34,7 +33,7 @@ try:
   page.get_by_role('button',name='Save browser draft',exact=True).click()
   page.goto(base+'/#home')
   page.get_by_role('button',name='Technology certifications').click()
-  page.locator('#example-body a').click()
+  page.locator('#example-body a:first-child').click()
   assert page.locator('select[name=certificationId]').input_value()=='azure-az104'
   page.evaluate("localStorage.removeItem('tcm-career-draft:guest')")
   page.goto(base+'/#goal/switch')

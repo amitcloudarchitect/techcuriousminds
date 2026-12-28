@@ -10,10 +10,10 @@ try:
   page=b.new_page(viewport={'width':1440,'height':1000});errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.route('**/auth.js',lambda r:r.fulfill(content_type='text/javascript',body='window.enabledProviders=["google.com","password"];'))
-  page.goto('http://localhost:8375');page.wait_for_selector('.decision-demo');page.wait_for_timeout(900)
-  assert page.locator('.route-example').evaluate('(e)=>!!(e.compareDocumentPosition(document.querySelector(".path-section")) & Node.DOCUMENT_POSITION_FOLLOWING)')
+  page.goto('http://localhost:8375');page.wait_for_selector('.intro-platform');page.wait_for_timeout(900)
+  assert page.locator('.route-example').evaluate('(e)=>!!(e.compareDocumentPosition(document.querySelector(".platform-tour")) & Node.DOCUMENT_POSITION_FOLLOWING)')
   assert page.locator('.route-example').count()==1
-  assert page.locator('.decision-demo').count()==1
+  assert page.locator('.intro-platform').count()==1
   assert page.locator('.goal-section,.benefits,#industry-home').count()==0
   assert page.locator('main h1').count()==1
   assert page.locator('.footer-group').count()==4
@@ -31,7 +31,7 @@ try:
      page.wait_for_timeout(700)
      assert page.locator('.hero-copy h1').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'),('clipped headline',width)
     assert page.evaluate('document.documentElement.scrollWidth')<=width,(width,route,page.evaluate('document.documentElement.scrollWidth'),page.locator('body').evaluate('(e)=>Array.from(e.querySelectorAll("*")).filter(x=>x.getBoundingClientRect().right>innerWidth+1).slice(0,6).map(x=>x.className)'))
-  page.set_viewport_size({'width':390,'height':844});page.goto('http://localhost:8375/#home');page.wait_for_selector('.decision-demo');page.wait_for_timeout(900);page.screenshot(path='/tmp/tcm-home-mobile.png',full_page=True)
+  page.set_viewport_size({'width':390,'height':844});page.goto('http://localhost:8375/#home');page.wait_for_selector('.intro-platform');page.wait_for_timeout(900);page.screenshot(path='/tmp/tcm-home-mobile.png',full_page=True)
   page.set_viewport_size({'width':1440,'height':1000});page.goto('http://localhost:8375/#sample-growth');page.wait_for_selector('.growth-ring');page.screenshot(path='/tmp/tcm-dashboard.png',full_page=True)
   page.locator('.growth-section-nav a').filter(has_text='Assessments').click()
   assert page.locator('#growth-assessments h2').evaluate('(e)=>e===document.activeElement')

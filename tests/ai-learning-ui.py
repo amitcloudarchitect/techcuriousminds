@@ -18,13 +18,18 @@ try:
   base='http://127.0.0.1:8387';page.goto(base)
   assert 'Build skills' in page.locator('main h1').inner_text()
   assert page.locator('[data-reply]').count()==0
-  assert page.locator('.career-front .path-tile').count()==6
-  assert page.locator('.decision-demo').count()==1
+  assert page.locator('.career-front .topic-shelf a').count()==6
+  assert page.locator('.intro-platform').count()==1
   assert page.locator('#platform-numbers,.opportunity-banner').count()==0
   page.screenshot(path='/tmp/tcm-guided-home.png',full_page=True)
-  page.locator('#start-example').click();assert page.locator('#how-section').evaluate('e=>e===document.activeElement')
+  assert page.locator('.workplace-case,#trial,#sample-goal-select,.decision-demo').count()==0
+  assert page.locator('.hero-copy .btn').get_attribute('href')=='#paths'
+  assert 'inflated sales report' not in page.locator('main').inner_text()
+  page.locator('.platform-tour a[href="#how"]').click()
+  page.wait_for_url('**/#how')
+  assert page.locator('.intro-platform').count()==0
   assert page.locator('#sample-goal-select').input_value()=='1'
-  assert 'Learn by solving workplace problems' in page.locator('#how-section h2').inner_text()
+  assert 'Learn by solving workplace problems' in page.locator('#how-section h1').inner_text()
   assert 'inflated sales report' in page.locator('#lesson-title').inner_text()
   assert 'counted a payment twice' in page.locator('.workplace-case p').inner_text()
   page.select_option('#sample-goal-select','2')
@@ -49,7 +54,7 @@ try:
   page.goto(base+'/#goal/ai-engineer');page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='ai-engineer'
   page.select_option('select[name=targetRole]','cloud-architect');page.get_by_role('button',name='Save browser draft',exact=True).click()
   page.goto(base+'/#ai-workshop');page.goto(base+'/#goal/ai-engineer');page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='cloud-architect'
-  page.evaluate("localStorage.removeItem('tcm-career-draft:guest')");page.goto(base);page.locator('#example-body a').click();page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='data-engineer';assert page.locator('select[name=goalKind]').input_value()=='first-role'
+  page.evaluate("localStorage.removeItem('tcm-career-draft:guest')");page.goto(base);page.locator('#example-body a:first-child').click();page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='data-engineer';assert page.locator('select[name=goalKind]').input_value()=='first-role'
   for width in [1440,1024,768,600,390,320]:
    page.set_viewport_size({'width':width,'height':900})
    for route in ['home','ai-workshop']:
@@ -59,12 +64,14 @@ try:
       page.locator(f'[data-example="{i}"]').click()
       if i==3:
        assert 'AWS Solutions Architect' in page.locator('#example-body strong').inner_text()
-       assert '#goal/certification~cloud-architect'==page.locator('#example-body a').get_attribute('href')
-       page.locator('[data-step="2"]').click()
-       assert page.locator('#trial a[href="#self-assessment/cloud-architect"]').count()==1
+       assert '#goal/certification~cloud-architect'==page.locator('#example-body a:first-child').get_attribute('href')
+       assert page.locator('#example-body a[href="#self-assessment/cloud-architect"]').count()==1
        assert page.evaluate('document.documentElement.scrollWidth')<=width
-      assert role in page.locator('#example-body a').get_attribute('href')
-      assert page.locator('#sample-goal-select').input_value()==str(area)
+      assert role in page.locator('#example-body a:first-child').get_attribute('href')
+      assert not page.locator('#trial').count()
+      assert page.evaluate('document.documentElement.scrollWidth')<=width
+     page.locator('.platform-tour a[href="#how"]').click()
+     page.wait_for_url('**/#how')
      for i,answer in enumerate([1,2,0,1,2,0]):
       page.select_option('#sample-goal-select',str(i))
       scenario=page.locator('.workplace-case p').inner_text()

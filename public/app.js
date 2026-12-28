@@ -177,7 +177,7 @@ function render(){
  if(experienceRender(page))return
  if(platformRender(page,location.hash.slice(1).split('/')))return
 
- if(['home','how'].includes(page)){renderExperienceHome();if(page==='how')$('#how-section').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else window.scrollTo(0,0);return}
+ if(page==='home'||page==='how'){if(page==='home')renderExperienceHome();else renderSampleLesson();window.scrollTo(0,0);return}
  renderLearning()
 }
 const guestComplete=complete,guestBookmark=bookmark

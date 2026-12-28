@@ -1,9 +1,9 @@
 /* Public discovery is separate from authenticated learning views. */
 const careerExamples=[
- {label:'First job',kind:'first-role',area:1,role:'data-engineer',title:'Data Engineer',outcome:'Build a sales report you can explain in an interview, including how you caught duplicate payments.'},
- {label:'Career switch',kind:'switch',area:0,role:'cloud-architect',title:'Cloud Architect',outcome:'Turn server support experience into a cloud design that keeps a shop online during a failure.'},
- {label:'Grow at work',kind:'strengthen',area:5,role:'cloud-security-engineer',title:'Cloud Security Engineer',outcome:'Lead an access review with a clear record of who needs each permission and why.'},
- {label:'Technology certifications',kind:'certification',area:0,role:'cloud-architect',certificationId:'aws-saa',title:'AWS Solutions Architect – Associate',outcome:'Practise resilient design and compare your work with the exam guide to decide what to study next.'}
+ {label:'First job',kind:'first-role',area:1,role:'data-engineer',title:'Data Engineer',outcome:'Start with the basics, check your understanding and build a first portfolio project to discuss in interviews.'},
+ {label:'Career switch',kind:'switch',area:0,role:'cloud-architect',title:'Cloud Architect',outcome:'Identify which skills transfer from your current role and which cloud skills to practise next.'},
+ {label:'Grow at work',kind:'strengthen',area:5,role:'cloud-security-engineer',title:'Cloud Security Engineer',outcome:'Focus your study time on skills you can use in your current team and demonstrate in a review.'},
+ {label:'Technology certifications',kind:'certification',area:0,role:'cloud-architect',certificationId:'aws-saa',title:'AWS Solutions Architect – Associate',outcome:'Use introductory exercises alongside the official exam guide to identify topics that need more study.'}
 ]
 const workplaceLessons=[
  {title:'Keep a shop online during a sale',problem:'An online shop expects a rush of orders. Your team needs enough servers to keep checkout running even if one fails.',concept:'Share traffic across servers. In this example, each server can handle 100 requests per second. Leave enough spare capacity for one to fail.'},
@@ -16,23 +16,49 @@ const workplaceLessons=[
 const lessonNames=workplaceLessons.map(s=>s.title)
 function renderExperienceHome(){
  main.classList.add('experience-home','career-front')
+ const steps=[
+  ['paths','Learn the fundamentals','Follow a technology path','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14'],
+  ['practice','Practise with feedback','Try simulators, games and quizzes','M8 6 2 12l6 6m8-12 6 6-6 6M14 4l-4 16'],
+  ['projects','Build your portfolio','Explore workplace project briefs','M3 7h18v13H3zM8 7V4h8v3M3 11q9 6 18 0M12 12v4']
+ ]
  main.innerHTML=`
- <section class="direction">
+ <section class="direction intro-platform">
   <div class="hero-copy">
-   <div class="eyebrow">CAREER-FOCUSED TECH LEARNING</div>
+   <div class="eyebrow">TECHNOLOGY LEARNING & CAREER DEVELOPMENT</div>
    <h1>Build skills for <span>your next role.</span></h1>
-   <p>Learn a concept, try it on a workplace problem and turn your solution into a project you can show.</p>
-   <div class="actions"><button class="btn" id="start-example">Try a free lesson ${icon('next',16)}</button><button class="text-button" id="browse-topics">Browse topics ↓</button></div>
+   <p>TechCuriousMinds brings tech courses, hands-on practice and career planning together. Find the skills your goal calls for and build projects you can show in interviews or at work.</p>
+   <div class="actions">${pLink('paths','Explore learning paths','btn')}${pLink('goal','Plan my career')}</div>
   </div>
-  <div class="route-example">
-   <h2>Choose your goal</h2>
-   <div class="choice-line" role="group" aria-label="Choose a career example">${careerExamples.map((e,i)=>`<button data-example="${i}" aria-controls="example-body how-section">${e.label}</button>`).join('')}</div>
+  <div class="learning-map" aria-label="How learning works" role="group">
+   <svg aria-hidden="true" class="map-line" viewBox="0 0 500 360" preserveAspectRatio="none"><path d="M60 60 H427 Q476 60 476 120 T427 180 H73 Q24 180 24 240 T73 300 H444" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 7"/></svg>
+   ${steps.map(([route,title,copy,path],i)=>`<a href="#${route}" class="map-stop"><span class="map-icon">${icon(path,25)}</span><span><small>0${i+1}</small><strong>${title}</strong><span>${copy}</span></span>${icon('next',17)}</a>`).join('')}
+  </div>
+ </section>
+ <section class="topic-shelf" aria-label="Browse six technologies">${topics.map((t,i)=>`<a href="#area/${i}" style="--path-color:${t[2]}"><span class="path-icon">${icon(t[3],22)}</span>${t[0]}</a>`).join('')}</section>
+ <section class="route-example goals-panel">
+  <div class="goal-intro"><div class="eyebrow">CAREER PLANNING</div><h2>Start with your goal</h2><p>See how your experience, weekly schedule and target role can shape what you learn first.</p></div>
+  <div class="home-goal-picker">
+   <div class="choice-line" role="group" aria-label="Choose a career goal">${careerExamples.map((e,i)=>`<button data-example="${i}" aria-controls="example-body">${e.label}</button>`).join('')}</div>
    <div id="example-body" aria-live="polite"></div>
   </div>
  </section>
+ <section class="platform-tour">
+  <div><div class="eyebrow">HOW IT WORKS</div><h2>From a first lesson to a project</h2><p>See how a short explanation, a challenge with feedback and a project brief fit together. Choose any of six technologies. No sign-in needed.</p>${pLink('how','Explore a sample lesson','btn')}</div>
+  <div><div class="eyebrow">CAREER HUB</div><h2>Show what you can do</h2><p>Check your knowledge, organise your project evidence and practise explaining technical decisions in an interview.</p>${pLink('career','Explore career tools')}</div>
+ </section>`
+ function choose(e){
+  document.querySelectorAll('[data-example]').forEach(b=>b.setAttribute('aria-pressed',careerExamples[b.dataset.example]===e))
+  $('#example-body').innerHTML=`<strong>${icon(topics[e.area][3],22)}${e.title} · Example</strong><p>${e.outcome}</p><div class="goal-links">${pLink('goal/'+e.kind+'~'+e.role,'Build my learning plan')}${pLink('self-assessment/'+e.role,'Check my skills')}</div>`
+ }
+ document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>choose(careerExamples[b.dataset.example]))
+ choose(careerExamples[0])
+}
+function renderSampleLesson(){
+ main.classList.add('experience-home','career-front')
+ main.innerHTML=`
  <section class="decision-demo" id="how-section" tabindex="-1">
   <div class="lesson-header">
-   <div><div class="eyebrow">FREE SAMPLE LESSON · NO SIGN-IN</div><h2>Learn by solving workplace problems</h2><p>Learn the idea, test it in a challenge and apply it to a project.</p></div>
+   <div><div class="eyebrow">FREE SAMPLE LESSON · NO SIGN-IN</div><h1>Learn by solving workplace problems</h1><p>Learn the idea, test it in a challenge and apply it to a project.</p></div>
    <label>Choose a technology<select id="sample-goal-select">${topics.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('')}</select></label>
   </div>
   <div class="lesson-box" role="region" aria-labelledby="lesson-title">
@@ -41,15 +67,9 @@ function renderExperienceHome(){
    <div id="trial"></div>
   </div>
  </section>
- <section class="path-section" tabindex="-1">
-  <div class="section-heading"><div><div class="eyebrow">LEARNING PATHS</div><h2>Explore by topic</h2><p>Choose a technology to see its lessons, practice activities and project briefs.</p>${pLink('paths','Compare all paths')}</div></div>
-  <div class="path-layout">${topics.map((t,i)=>`<a class="path-tile" href="#area/${i}" style="--path-color:${t[2]}"><span class="path-icon">${icon(t[3],24)}</span><div class="path-copy"><h3>${t[0]}</h3><p>${outcomes[i]}</p></div><span class="path-arrow" aria-hidden="true">${icon('next',18)}</span></a>`).join('')}</div>
- </section>`
+ <div class="sample-return">${pLink('paths','All learning paths')}${pLink('home','Back to home')}</div>`
  const topic=$('#sample-goal-select')
- const moveTo=el=>{el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
- $('#start-example').onclick=()=>moveTo($('#how-section'))
- $('#browse-topics').onclick=()=>moveTo($('.path-section'))
- let selected,answer
+ let answer
  function lesson(step,focus=false){
   const i=Number(topic.value),t=topics[i]
   document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.step)===step))
@@ -67,7 +87,7 @@ function renderExperienceHome(){
    trial.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>respond(Number(b.dataset.reply)))
    if(answer!==undefined)respond(answer)
   }else{
-   const follow=i===2?pLink('ai-workshop','Try the AI workshop'):i===selected.area?pLink('self-assessment/'+selected.role,'Check my starting skills'):pLink('area/'+i,'Explore '+t[0])
+   const follow=i===2?pLink('ai-workshop','Try the AI workshop'):careerExamples.some(e=>e.area===i)?pLink('self-assessment/'+careerExamples.find(e=>e.area===i).role,'Check my starting skills'):pLink('area/'+i,'Explore '+t[0])
    trial.innerHTML=`<div><strong>Portfolio project</strong><h3>${t[10]}</h3></div><div class="project-links">${pLink('project/'+i,'Open project brief','btn')}${follow}</div>`
   }
   trial.onclick=event=>{if(event.target.closest('#lesson-next'))lesson(step+1,true)}
@@ -77,20 +97,12 @@ function renderExperienceHome(){
   answer=undefined
   const i=Number(topic.value),example=workplaceLessons[i]
   $('.workplace-case').innerHTML=`<div class="eyebrow">${icon(topics[i][3],20)} ${topics[i][0]} · Workplace scenario</div><h3 id="lesson-title">${example.title}</h3><p>${example.problem}</p>`
-  $('#start-example').innerHTML='Try a free '+topics[Number(topic.value)][0]+' lesson '+icon('next',16)
   lesson(0)
  }
- function choose(e){
-  selected=e
-  document.querySelectorAll('[data-example]').forEach(b=>b.setAttribute('aria-pressed',careerExamples[b.dataset.example]===e))
-  $('#example-body').innerHTML=`<strong>${icon(topics[e.area][3],22)}${e.title} · Example</strong><p>${e.outcome}</p>${pLink('goal/'+e.kind+'~'+e.role,'Build my learning plan')}`
-  topic.value=String(e.area)
-  resetLesson()
- }
- document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>choose(careerExamples[b.dataset.example]))
+ topic.value='1'
+ resetLesson()
  document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>lesson(Number(b.dataset.step)))
  topic.onchange=resetLesson
- choose(careerExamples[0])
 }
 
 function experienceFooter(){
