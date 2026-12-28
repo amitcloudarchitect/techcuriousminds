@@ -5,7 +5,15 @@ const careerExamples=[
  {label:'Grow at work',kind:'strengthen',area:5,role:'cloud-security-engineer',title:'Cloud Security Engineer',outcome:'Lead an access review with a clear record of who needs each permission and why.'},
  {label:'Technology certifications',kind:'certification',area:0,role:'cloud-architect',certificationId:'aws-saa',title:'AWS Solutions Architect – Associate',outcome:'Practise resilient design and compare your work with the exam guide to decide what to study next.'}
 ]
-const lessonNames=['Keep a shop online','Count each payment once','Ground an AI answer in evidence','Retry a payment safely','Interpret a quantum measurement','Give a viewer the right access']
+const workplaceLessons=[
+ {title:'Keep a shop online during a sale',problem:'An online shop expects a rush of orders. Your team needs enough servers to keep checkout running even if one fails.',concept:'Share traffic across servers. In this example, each server can handle 100 requests per second. Leave enough spare capacity for one to fail.'},
+ {title:'Fix an inflated sales report',problem:'An online store counted a payment twice. Find the duplicate and fix the daily sales total.',concept:'Each payment has a unique event ID. When the same record arrives twice, the ID stays the same.'},
+ {title:'Keep an AI assistant’s answers up to date',problem:'A support assistant quoted an old refund policy. Your team needs it to use the latest approved rules whenever a customer asks for a refund.',concept:'Give the assistant the relevant policy before it answers. This is called retrieval. A citation lets staff check the answer against its source.'},
+ {title:'Prevent a double charge at checkout',problem:'A customer paid, but the checkout screen timed out before confirmation arrived. Your service needs to retry safely.',concept:'Send a unique reference with the request. Reusing that reference and the same payment details tells the service that this is a retry. The reference is called an idempotency key.'},
+ {title:'Explain a surprising simulator result',problem:'Your team ran a quantum simulation twice and got different counts of zeros and ones. A colleague suspects a bug. You need to explain the difference.',concept:'An ideal qubit prepared in an equal superposition has a 50% chance of each outcome. Like coin tosses, a small set of measurements can be uneven.'},
+ {title:'Give an analyst access to one report',problem:'A new analyst needs to read the sales dashboard. Your team wants to keep other reports private and prevent accidental edits.',concept:'Grant only the access needed for the task. This principle is called least privilege. Consider both the action and the specific resource.'}
+]
+const lessonNames=workplaceLessons.map(s=>s.title)
 function renderExperienceHome(){
  main.classList.add('experience-home','career-front')
  main.innerHTML=`
@@ -24,10 +32,11 @@ function renderExperienceHome(){
  </section>
  <section class="decision-demo" id="how-section" tabindex="-1">
   <div class="lesson-header">
-   <div><div class="eyebrow">FREE SAMPLE LESSON · NO SIGN-IN</div><h2 id="lesson-title"></h2></div>
-   <label>Lesson topic<select id="sample-goal-select">${topics.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('')}</select></label>
+   <div><div class="eyebrow">FREE SAMPLE LESSON · NO SIGN-IN</div><h2>Learn by solving workplace problems</h2><p>Learn the idea, test it in a challenge and apply it to a project.</p></div>
+   <label>Choose a technology<select id="sample-goal-select">${topics.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('')}</select></label>
   </div>
-  <div class="lesson-box">
+  <div class="lesson-box" role="region" aria-labelledby="lesson-title">
+   <div class="workplace-case" aria-live="polite"></div>
    <div class="lesson-nav" role="group" aria-label="Lesson steps">${['Learn','Practise','Apply'].map((s,i)=>`<button data-step="${i}" aria-controls="trial"><span>0${i+1}</span>${s}</button>`).join('')}</div>
    <div id="trial"></div>
   </div>
@@ -43,12 +52,11 @@ function renderExperienceHome(){
  let selected,answer
  function lesson(step,focus=false){
   const i=Number(topic.value),t=topics[i]
-  $('#lesson-title').textContent=lessonNames[i]
   document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.step)===step))
   const next=(label)=>`<button class="btn" id="lesson-next">${label} ${icon('next',15)}</button>`
   const trial=$('#trial')
   if(step===0){
-   trial.innerHTML=`<div><strong>${t[4]} · Example</strong><h3>${t[5]}</h3></div>${next('Try the challenge')}`
+   trial.innerHTML=`<div><strong>${t[4]} · Key idea</strong><h3>${workplaceLessons[i].concept}</h3></div>${next('Try the challenge')}`
   }else if(step===1){
    trial.innerHTML=`<h3>${t[6]}</h3><div class="responses">${t[7].map((a,j)=>`<button data-reply="${j}" aria-pressed="false">${a}</button>`).join('')}<div role="status" id="reason"></div></div>`
    const respond=j=>{
@@ -67,6 +75,8 @@ function renderExperienceHome(){
  }
  function resetLesson(){
   answer=undefined
+  const i=Number(topic.value),example=workplaceLessons[i]
+  $('.workplace-case').innerHTML=`<div class="eyebrow">${icon(topics[i][3],20)} ${topics[i][0]} · Workplace scenario</div><h3 id="lesson-title">${example.title}</h3><p>${example.problem}</p>`
   $('#start-example').innerHTML='Try a free '+topics[Number(topic.value)][0]+' lesson '+icon('next',16)
   lesson(0)
  }

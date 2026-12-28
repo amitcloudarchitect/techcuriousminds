@@ -24,6 +24,9 @@ try:
   page.screenshot(path='/tmp/tcm-guided-home.png',full_page=True)
   page.locator('#start-example').click();assert page.locator('#how-section').evaluate('e=>e===document.activeElement')
   assert page.locator('#sample-goal-select').input_value()=='1'
+  assert 'Learn by solving workplace problems' in page.locator('#how-section h2').inner_text()
+  assert 'inflated sales report' in page.locator('#lesson-title').inner_text()
+  assert 'counted a payment twice' in page.locator('.workplace-case p').inner_text()
   page.select_option('#sample-goal-select','2')
   assert 'AI engineer' in page.locator('#trial').inner_text()
   page.wait_for_timeout(800);page.screenshot(path='/tmp/tcm-ai-home.png',full_page=True)
@@ -64,11 +67,14 @@ try:
       assert page.locator('#sample-goal-select').input_value()==str(area)
      for i,answer in enumerate([1,2,0,1,2,0]):
       page.select_option('#sample-goal-select',str(i))
+      scenario=page.locator('.workplace-case p').inner_text()
+      assert len(scenario)>60
       page.locator('#lesson-next').click()
       page.locator(f'[data-reply="{answer}"]').click()
       assert 'Correct.' in page.locator('#reason').inner_text()
       page.locator('#lesson-next').click()
       assert page.locator(f'#trial a[href="#project/{i}"]').count()==1
+      assert page.locator('.workplace-case p').inner_text()==scenario
       if i==2:assert page.locator('#trial a[href="#ai-workshop"]').count()==1
       assert page.evaluate('document.documentElement.scrollWidth')<=width,(width,i)
      continue
