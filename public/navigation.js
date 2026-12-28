@@ -9,7 +9,7 @@ const platformSections=[
   {title:'Apply your knowledge',items:[['projects','Workplace project briefs','Build an example you can explain'],['challenges','Challenges & hackathons','Explore sample competition briefs'],['labs','Lab environments','Provisioned environments · planned']]}
  ]},
  {id:'career',label:'Career & Goals',description:'Connect your ambition, starting point and next action.',groups:[
-  {title:'Plan your direction',items:[['goal','Build my learning plan','Guided role and experience questions'],['self-assessment/cloud-engineer','Role self-assessment','Introductory knowledge checks'],['sample-plan','Explore a sample plan','Illustrative roadmap'],['career','Career Hub','Role directions & interview prompts']]},
+  {title:'Plan your direction',items:[['goal','Build my learning plan','Guided role and experience questions'],['self-assessment/cloud-engineer','Role self-assessment','Introductory knowledge checks'],['sample-plan','Explore a sample plan','Illustrative roadmap'],['career','Career Hub','Role directions & interview prompts'],['career/interviews','Mock interviews','Self-guided role practice'],['career/resume','Profile guidance','Describe your projects and results']]},
   {title:'Build your evidence',items:[['cv-review','AI CV review','Get role-specific feedback on your CV'],['market','Career research','Roles and employer types'],['discovery','My employer visibility','Opt-in profile and score sharing'],['employers','For employers','Discover learners who choose to share']]}
  ]},
  {id:'discover',label:'Discover',description:'Stay connected to technology and the wider learning community.',groups:[

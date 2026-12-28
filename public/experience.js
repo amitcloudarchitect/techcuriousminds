@@ -17,16 +17,16 @@ const lessonNames=workplaceLessons.map(s=>s.title)
 function renderExperienceHome(){
  main.classList.add('experience-home','career-front')
  const steps=[
-  ['paths','Learn the fundamentals','Follow a technology path','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14'],
-  ['practice','Practise with feedback','Try simulators, games and quizzes','M8 6 2 12l6 6m8-12 6 6-6 6M14 4l-4 16'],
-  ['projects','Build your portfolio','Explore workplace project briefs','M3 7h18v13H3zM8 7V4h8v3M3 11q9 6 18 0M12 12v4']
+  ['paths','Choose a learning path','Explore six technology areas','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14'],
+  ['practice','Practise with feedback','Play games and try challenges','M8 6 2 12l6 6m8-12 6 6-6 6M14 4l-4 16'],
+  ['projects','Build your portfolio','Turn practice into project work','M3 7h18v13H3zM8 7V4h8v3M3 11q9 6 18 0M12 12v4']
  ]
  main.innerHTML=`
  <section class="direction intro-platform">
   <div class="hero-copy">
    <div class="eyebrow">TECHNOLOGY LEARNING & CAREER DEVELOPMENT</div>
    <h1>Build skills for <span>your next role.</span></h1>
-   <p>TechCuriousMinds brings tech courses, hands-on practice and career planning together. Find the skills your goal calls for and build projects you can show in interviews or at work.</p>
+   <p>Check your skills against a target role, practise through games and simulations, and build a portfolio you can discuss in interviews. TechCuriousMinds brings it all into one learning platform.</p>
    <div class="actions">${pLink('paths','Explore learning paths','btn')}${pLink('goal','Plan my career')}</div>
   </div>
   <div class="learning-map" aria-label="How learning works" role="group">
@@ -36,16 +36,34 @@ function renderExperienceHome(){
  </section>
  <section class="topic-shelf" aria-label="Browse six technologies">${topics.map((t,i)=>`<a href="#area/${i}" style="--path-color:${t[2]}"><span class="path-icon">${icon(t[3],22)}</span>${t[0]}</a>`).join('')}</section>
  <section class="route-example goals-panel">
-  <div class="goal-intro"><div class="eyebrow">CAREER PLANNING</div><h2>Start with your goal</h2><p>See how your experience, weekly schedule and target role can shape what you learn first.</p></div>
+  <div class="goal-intro"><div class="eyebrow">CAREER PLANNING</div><h2>A personalised learning path</h2><p>Choose a role and take a short knowledge check to spot skill gaps. Use the results, your experience and your weekly schedule to shape your learning plan.</p>${pLink('sample-plan','Preview a learning plan')}</div>
   <div class="home-goal-picker">
    <div class="choice-line" role="group" aria-label="Choose a career goal">${careerExamples.map((e,i)=>`<button data-example="${i}" aria-controls="example-body">${e.label}</button>`).join('')}</div>
    <div id="example-body" aria-live="polite"></div>
   </div>
  </section>
- <section class="platform-tour">
-  <div><div class="eyebrow">HOW IT WORKS</div><h2>From a first lesson to a project</h2><p>See how a short explanation, a challenge with feedback and a project brief fit together. Choose any of six technologies. No sign-in needed.</p>${pLink('how','Explore a sample lesson','btn')}</div>
-  <div><div class="eyebrow">CAREER HUB</div><h2>Show what you can do</h2><p>Check your knowledge, organise your project evidence and practise explaining technical decisions in an interview.</p>${pLink('career','Explore career tools')}</div>
+ <section class="platform-tour" aria-labelledby="tour-title">
+  <div class="tour-start">
+   <div class="eyebrow">LEARN BY DOING</div>
+   <h2 id="tour-title">Make practice feel like play</h2>
+   <p>Step into a workplace story, solve a logic puzzle or test your decisions in a simulator. Try a game or a short challenge, see what worked and give it another go.</p>
+   <div class="tour-actions">${pLink('how','Explore a sample lesson','btn')}${pLink('practice','Games & challenges')}</div>
+  </div>
+  <div class="career-benefits">
+   <div class="eyebrow">BEYOND THE COURSE</div>
+   <h2>Turn learning into career opportunities</h2>
+   <details><summary>Personalised profile guidance</summary><p>Pick a target role and get prompts for your profile headline, project examples and the evidence to include in your portfolio.</p>${pLink('career/resume','Build my profile')}</details>
+   <details><summary>AI CV screening <small id="cv-availability">Check availability</small></summary><p>Compare your CV with a target role or job description. The AI reviewer looks for missing evidence and suggests edits across ten criteria. Your feedback stays separate from your learning score.</p>${pLink('cv-review','AI CV review')}</details>
+   <details><summary>Mock interviews</summary><p>Rehearse a technical decision, explain your reasoning and prepare for a follow-up question. Compare your answers with discussion points at your own pace.</p>${pLink('career/interviews','Practise an interview')}</details>
+   <details><summary>Industry insights</summary><p>Follow technology updates from official publishers and explore how roles differ across product companies, IT services and start-ups.</p><div class="tour-actions">${pLink('industry','Industry updates')}${pLink('market','Explore roles')}</div></details>
+   <details><summary>Share scores with employers <small id="sharing-availability">Check availability</small></summary><p>Choose whether to share your profile and selected role assessment scores with employers. You decide which contact requests to accept. Scores never trigger an automatic referral.</p>${pLink('discovery','Profile visibility')}</details>
+  </div>
  </section>`
+ const cv=$('#cv-availability'),sharing=$('#sharing-availability')
+ cApi('status').then(status=>{
+  cv.textContent=status.aiConfigured?'Sign-in required':'Coming soon'
+  sharing.textContent=status.storageConfigured?'Opt-in only':'Coming soon'
+ }).catch(()=>{})
  function choose(e){
   document.querySelectorAll('[data-example]').forEach(b=>b.setAttribute('aria-pressed',careerExamples[b.dataset.example]===e))
   $('#example-body').innerHTML=`<strong>${icon(topics[e.area][3],22)}${e.title} · Example</strong><p>${e.outcome}</p><div class="goal-links">${pLink('goal/'+e.kind+'~'+e.role,'Build my learning plan')}${pLink('self-assessment/'+e.role,'Check my skills')}</div>`

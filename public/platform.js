@@ -142,9 +142,9 @@ function pChallenge(id){
 const pCareerSections=[
  ['switch','Technology-switch plans','Choose a target role and map introductory learning to practical evidence.'],
  ['gaps','Skill-gap discovery','Use a small self-reflection to choose what to practise next.'],
- ['interviews','Interview preparation','Practise explaining a technical decision and its trade-offs.'],
+ ['interviews','Self-guided mock interviews','Practise explaining a technical decision and its trade-offs.'],
  ['certifications','Certification preparation','Exam objectives and provider-aligned study resources are planned.'],
- ['resume','Resume and portfolio guidance','Connect a project to the problem, your decision and the result you can demonstrate.'],
+ ['resume','Personalised profile guidance','Connect a project to the problem, your decision and the result you can demonstrate.'],
  ['showcase','Project showcase','A public, permission-based portfolio gallery is planned.'],
  ['jobs','Job opportunities','Verified job feeds and filtering are planned. No vacancies are listed yet.']]
 function pCareer(){
@@ -152,13 +152,55 @@ function pCareer(){
  '<div class="career-steps">'+pLink('goal','Build my plan','btn')+pLink('self-assessment/cloud-engineer','Check my skills')+pLink('cv-review','AI CV review')+'</div>'+
  '<details class="panel"><summary>Explore role roadmaps</summary><div class="mode-list">'+topics.map((t,i)=>'<a href="#role/'+i+'"><strong>'+t[4]+'</strong><span>'+outcomes[i]+' ↗</span></a>').join('')+'</div></details><details class="panel"><summary>Interview, portfolio and certification tools</summary><div class="mode-list">'+pCareerSections.map(([id,h,p])=>'<a href="#career/'+id+'"><strong>'+h+'</strong><span>'+p+'</span></a>').join('')+'</div></details>'
 }
+// Public, self-guided practice. Responses live only in this page.
+async function careerPractice(mode){
+ const interview=mode==='interviews'
+ const host=document.createElement('section')
+ host.className='guided-career'
+ main.replaceChildren(host)
+ host.textContent='Loading role profiles…'
+ try{
+  const {roles}=await tEnsure()
+  if(!host.isConnected)return
+  const preferred=cReadDraft().roleId
+  const initial=roles.find(r=>r.id===preferred)||roles.find(r=>r.id==='cloud-engineer')
+  host.innerHTML=cHeader('CAREER HUB',interview?'Self-guided mock interview':'Build your professional profile',interview?'Practise three questions. Compare your reasoning with the discussion points. There is no automatic grading.':'Choose a role and use the prompts to describe your own work. Include only skills and results you can demonstrate.')+
+   `<div class="panel"><label class="target-picker">Target role<select id="practice-role">${cOptions(roles.map(r=>[r.id,r.name]),initial.id)}</select></label><div id="career-exercise"></div></div><p class="storage-note">Your notes stay on this page. Copy anything you want to keep before leaving.</p>`+pLink('career','Back to Career Hub')
+  const select=host.querySelector('select'),panel=host.querySelector('#career-exercise')
+  const notes=new Map()
+  function draw(){
+   const role=roles.find(r=>r.id===select.value)
+   const area=role.area,t=topics[area],example=workplaceLessons[area]
+   const skills=role.skills.join(', ')
+   const prompts=interview?[
+    ['Explain the concept',t[6],t[9]],
+    ['Defend a decision','How would you approach this situation as a '+role.name+'? Which trade-off would you discuss with your team?',example.concept+' Explain one alternative and when you would choose it.'],
+    ['Show your evidence','What would you test before recommending your approach?','Use a concrete example. '+t[10]+' Describe what would make you change your recommendation.']
+   ]:[
+    ['Profile headline','Which strength connects your current experience to a '+role.name+' role?','Try “Aspiring '+role.name+' | [demonstrated skill] | [project or result]”. Consider '+skills+'.'],
+    ['Project story','What problem did you solve and which decisions were yours?','Describe the constraint, your approach and what changed. For a practice project, label it clearly. Example brief: '+t[10]],
+    ['Evidence','What could a reviewer inspect to check your claim?','Include a diagram, test or worked example. Mention a measured result only if you have one.']
+   ]
+   panel.innerHTML=`<h2>${cEscape(role.name)}</h2><p>${interview?cEscape(example.problem):'Skills to consider · '+cEscape(skills)}</p>`+prompts.map(([name,q,hint],i)=>`
+    <details ${i===0?'open':''}><summary>0${i+1} · ${cEscape(name)}</summary>
+    <label>${cEscape(q)}<textarea data-note="${i}" rows="4" maxlength="2400" placeholder="Write your notes here"></textarea></label>
+    ${interview?'<details><summary>Review discussion points</summary><p>'+cEscape(hint)+'</p></details>':'<p>'+cEscape(hint)+'</p>'}
+    </details>`).join('')+`<div class="tour-actions">${pLink('project/'+area,'Related project brief')}${interview?pLink('career/resume','Build my profile'):pLink('cv-review','AI CV review')}</div>`
+   panel.querySelectorAll('textarea').forEach(el=>{
+    const key=role.id+':'+el.dataset.note
+    el.value=notes.get(key)||''
+    el.oninput=()=>notes.set(key,el.value)
+   })
+  }
+  select.onchange=draw
+  draw()
+ }catch{if(host.isConnected)host.innerHTML='<p>Role guidance could not load.</p><button class="btn" onclick="render()">Try again</button>'}
+}
 function pCareerDetail(id){
  const item=pCareerSections.find(x=>x[0]===id);if(!item)return pCareer()
  let body=''
  if(id==='switch')body='<p>Choose your goal, experience, interests and target role. Use the recommendation as a starting point, then review the role roadmap.</p>'+pLink('onboarding/switch','Create a starting plan','btn')
  else if(id==='gaps')body='<p>Choose the statement that best describes your current confidence. This is a learning suggestion, not a validated skills assessment.</p><div class="gap-options">'+[['I am meeting these concepts for the first time.','Start with an introductory concept and one worked example.','paths'],['I understand the concepts but need practical experience.','Try the public Cloud simulator and explain your choices.','preview'],['I can implement solutions but want to explain trade-offs better.','Develop a workplace brief and document your decision.','projects']].map(([q,a,r])=>'<details><summary>'+q+'</summary><p>'+a+'</p>'+pLink(r,'Explore this next step')+'</details>').join('')+'</div>'
- else if(id==='interviews')body='<p>Use this sample interview prompt before reviewing the discussion points.</p><h3>A payment request times out. How should a client retry safely?</h3><textarea id="interview-answer" rows="5" aria-label="Your interview practice answer" placeholder="Write your reasoning here. It stays in this page and is not submitted."></textarea><details><summary>Review sample discussion points</summary><p>Reuse the idempotency key and the same payload. Explain lost responses, duplicate requests and how the service records an outcome. Describe what you would test. No automatic grading is performed.</p></details>'+pLink('project/3','Develop the related project')
- else if(id==='resume')body=pLink('cv-review','Get AI feedback','btn')+'<ol><li>State the workplace problem and constraints.</li><li>Explain the approach you chose and your contribution.</li><li>Include evidence from a test, diagram or worked example.</li><li>Describe the result accurately. Use measured results only.</li></ol><p>Example structure: “Designed [solution] for [problem], validated using [test or evidence], with [documented trade-off].”</p>'+pLink('projects','Choose a project brief')
  else body=pEmpty(id==='jobs'?'No verified opportunities yet':id==='showcase'?'The showcase is taking shape':'Study resources are planned',item[2]+(id==='certifications'?' Platform completion badges are not accredited certifications.':''),'projects','Build portfolio evidence')
  return pHeading('CAREER TOOL',item[1],item[2])+'<section class="panel">'+body+'</section>'
 }
@@ -315,6 +357,7 @@ function platformRender(page,parts){
  else if(page==='event'){main.innerHTML=pEventDetail(id);pInitEvent(id)}
  else if(page==='challenges')main.innerHTML=pChallenges()
  else if(page==='challenge')main.innerHTML=pChallenge(id)
+ else if(page==='career'&&['interviews','resume'].includes(id))careerPractice(id)
  else if(page==='career')main.innerHTML=id?pCareerDetail(id):pCareer()
  else if(page==='role')main.innerHTML=pRole(i)
  else if(page==='community')main.innerHTML=pCommunity(id)

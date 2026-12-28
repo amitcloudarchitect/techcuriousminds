@@ -23,9 +23,9 @@ try:
   page.wait_for_selector('#role-result h2')
   assert page.locator('#role-result h2').inner_text()=='3 / 3 correct'
   assert 'not' in page.locator('#role-result').inner_text()
-  page.goto(base+'/#goal')
+  page.get_by_text('Use this in my learning plan',exact=False).click()
   page.wait_for_selector('#goal-form')
-  page.select_option('select[name=targetRole]','cloud-architect')
+  assert page.locator('select[name=targetRole]').input_value()=='cloud-architect'
   page.get_by_role('button',name='Save browser draft',exact=True).click()
   draft=page.evaluate("JSON.parse(localStorage['tcm-career-draft:guest']).profile")
   assert draft['roleId']=='cloud-architect'

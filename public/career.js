@@ -49,6 +49,11 @@ function cCapture(){
 }
 function cGoalFlow(kind){
  cProfile=cReadDraft()
+ const checkedRole=tData?.roles.find(r=>kind==='check-'+r.id)
+ if(checkedRole&&!cProfile.guided&&!cProfile.goals.some(g=>g.text)){
+  cProfile.roleId=checkedRole.id
+  cProfile.areas=[checkedRole.area]
+ }
  const example=careerExamples.find(e=>e.kind+'~'+e.role===kind)
  if(example&&!cProfile.goals.some(g=>g.text)&&!cProfile.guided){
   cProfile.roleId=example.role
