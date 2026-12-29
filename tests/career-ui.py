@@ -30,7 +30,7 @@ try:
   page.get_by_role('button',name='Save & continue',exact=False).click()
   assert page.locator('select[name=certificationId]').input_value()=='aws-saa'
   page.select_option('select[name=certificationId]','azure-az104')
-  page.get_by_role('button',name='Save browser draft',exact=True).click()
+  page.get_by_role('button',name='Save draft',exact=True).click()
   page.goto(base+'/#home')
   page.get_by_role('button',name='Technology certifications').click()
   page.locator('#example-body a:first-child').click()
@@ -42,7 +42,7 @@ try:
   page.select_option('select[name=goalKind]','switch')
   page.locator('.secondary-role-picker summary').click()
   page.locator('input[name=secondaryRoles][value=ai-engineer]').check()
-  page.get_by_role('button',name='Save browser draft',exact=True).click()
+  page.get_by_role('button',name='Save draft',exact=True).click()
   page.get_by_role('button',name='Save & continue',exact=False).click()
   page.select_option('select[name=currentFamily]','operations')
   page.select_option('select[name=experienceBand]','1-3')

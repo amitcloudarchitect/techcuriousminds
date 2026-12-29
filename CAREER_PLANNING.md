@@ -25,6 +25,7 @@ A Gemini proposal or a labelled catalogue starter is reviewed before activation.
 | FIRESTORE_DATABASE_ID | Optional database ID, defaults to (default) |
 | GEMINI_API_KEY | Gemini key, injected through Secret Manager |
 | GEMINI_MODEL | Explicit model ID supporting v1beta generateContent structured JSON output |
+| GEMINI_FALLBACK_MODEL | Optional planner model used when GEMINI_MODEL is overloaded, over quota or retired. Defaults to gemini-3.5-flash-lite |
 
 6. Redeploy through the connected repository. Do not put API keys, service-account JSON or OAuth secrets in GitHub or browser code. Application Default Credentials are used by the server.
 7. Visit /api/career/status to see configuration flags. A configured flag does not prove provider availability or IAM/database readiness.

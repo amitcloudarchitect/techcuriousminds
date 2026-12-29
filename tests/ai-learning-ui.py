@@ -52,7 +52,7 @@ try:
   catalog=page.request.get(base+'/api/career/catalog').json()['catalog']
   item=next(x for x in catalog if x['id']=='ai.policy-workshop');assert item['route']=='ai-workshop';assert item['prerequisites']==['ai.theory']
   page.goto(base+'/#goal/ai-engineer');page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='ai-engineer'
-  page.select_option('select[name=targetRole]','cloud-architect');page.get_by_role('button',name='Save browser draft',exact=True).click()
+  page.select_option('select[name=targetRole]','cloud-architect');page.get_by_role('button',name='Save draft',exact=True).click()
   page.goto(base+'/#ai-workshop');page.goto(base+'/#goal/ai-engineer');page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='cloud-architect'
   page.evaluate("localStorage.removeItem('tcm-career-draft:guest')");page.goto(base);page.locator('#example-body a:first-child').click();page.locator('#goal-form').wait_for();assert page.locator('select[name=targetRole]').input_value()=='data-engineer';assert page.locator('select[name=goalKind]').input_value()=='first-role'
   for width in [1440,1024,768,600,390,320]:

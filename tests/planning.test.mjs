@@ -79,3 +79,30 @@ test('Gemini schema rejection retries with JSON and still checks all IDs',async(
   if(model===undefined)delete process.env.GEMINI_MODEL;else process.env.GEMINI_MODEL=model
  }
 })
+test('Gemini outages are retried, then a second model is tried; access failures stop at once',async()=>{
+ const key=process.env.GEMINI_API_KEY,model=process.env.GEMINI_MODEL
+ process.env.GEMINI_API_KEY='test';process.env.GEMINI_MODEL='test'
+ try{
+  const profile=sampleProfile(),plan=starter(profile),waits=[]
+  const wait=async ms=>{waits.push(ms)}
+  let calls=0,urls=[]
+  const recovers=async()=>++calls<3?{ok:false,status:503}:{ok:true,status:200,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(plan)}]}}]})}
+  assert.ok((await generateAI(profile,{},'',recovers,wait)).phases.length)
+  assert.equal(calls,3)
+  assert.deepEqual(waits,[1000,3000])
+  const used={}
+  const busy=async url=>{urls.push(url);return url.includes('/test:')?{ok:false,status:503}:recovers()}
+  assert.ok((await generateAI(profile,{},'',busy,wait,used)).phases.length)
+  assert.equal(used.model,'gemini-3.5-flash-lite')
+  assert.equal(urls.filter(u=>u.includes('/test:')).length,3)
+  await assert.rejects(generateAI(profile,{},'',async()=>{throw Error('timeout')},wait),e=>e.status===504&&/did not respond/.test(e.message))
+  for(const [status,attempts,message] of [[503,6,/overloaded.*status 503/],[500,6,/temporarily unavailable/],[429,2,/request limit/],[404,2,/model is unavailable/],[403,1,/denied access/]]){
+   calls=0
+   await assert.rejects(generateAI(profile,{},'',async()=>{calls++;return {ok:false,status}},wait),message)
+   assert.equal(calls,attempts)
+  }
+ }finally{
+  if(key===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=key
+  if(model===undefined)delete process.env.GEMINI_MODEL;else process.env.GEMINI_MODEL=model
+ }
+})
