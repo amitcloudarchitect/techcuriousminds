@@ -96,3 +96,15 @@ Published unit manifest in backend/study.mjs. Cloud 01 has 4 modules, 12 written
 3. To add a module, use # title|publisher and title|URL, then three ## headings and paragraphs. Prefix a diagram or SQL with >. Question format is ? prompt|correct|distractor|reason. Case format is ! situation|best|alternative|why repeated twice. Sequence uses ~ prompt|four ordered steps|reason. Project uses $ title|brief|deliverables|hint|solution|rubric items. Glossary uses : term|definition. Keep delimiter characters out of fields. Publish trusted editorial text only. Add stream and IDs to the manifest and career catalogue. Add per-course media lookup before publishing films beyond Cloud. Do not reorder published assessment questions without migrating attempt records.
 4. Run npm test, tests/studio-ui.py, tests/theme-ui.py and tests/portal-ui.py with Python Playwright and BROWSER_PATH. Test real Firebase accounts with cross-device resume. Study data lives under careerLearners/{uid}/private/state/study/{course}. Course completion and individual career-plan reporting remain separate. Review scored attempts as practice only. No hiring scores use studio quizzes.
 5. Review verified live event ingestion, sharing consent, moderation and reporting before enabling community posting or live competition submissions. Directory links are external. Existing local examples stay labelled. Further work includes course-level review gates, long-form interviews, richer assessments, and a full cross-library index.
+
+## Lab simulator
+
+Every lab opens in a practice cloud that runs in the browser. Learners type the real commands (or fill in a form where the lab uses a web console), wrong input returns an error and a hint, and a list shows which resources exist now. Nothing connects to AWS or Azure. "Use my own cloud account" still shows the original instructions.
+
+- `public/lab-shell.js`: the terminal (variables, quotes, `$(...)`, `<<` blocks, files, `--query`, output formats, `curl`, `sleep`). `sleep` moves a practice clock, so nobody waits.
+- `public/lab-aws.js`, `public/lab-azure.js`: the simulated clouds. They know only the commands and rules that the labs use. IDs, prices and delays are invented.
+- `public/lab-sim.js`: `labPlans` has one entry for each step of each lab (`course-index`) with goals, a question or a form, and the screen.
+
+A finished step is saved to the account in the same place as a step that the learner ticks by hand. The practice resources are not saved: after a reload, the simulator runs the earlier steps again and continues at the first open step.
+
+When you change a lab step or its commands in `backend/study/*.md`, change `labPlans` too. `tests/labs.test.mjs` runs the written commands of every lab against the simulator and fails if they no longer finish each step.

@@ -168,3 +168,65 @@
  body.inside main#main.showroom>div:has(>.dashboard-heading)>.course-panel{grid-column:span 2}
  body.inside main#main.showroom>div:has(>.dashboard-heading)>.course-panel+.slate{grid-column:span 1}
 }
+
+/* Lab simulator */
+.ls-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.studio .ls-tabs button{border:1px solid var(--line);background:none;color:inherit;padding:10px 16px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+#main .ls-tabs [aria-pressed=true]{background:#2459d6;border-color:#2459d6;color:#fff}
+.ls-note,.studio .ls-tip{border-left:3px solid var(--teal);padding:4px 0 4px 14px;line-height:1.6}
+.ls-steps{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:18px 0}
+#main .ls-steps ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.studio .ls-steps li button{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--line);background:none;color:inherit;font-weight:700;cursor:pointer}
+#main .ls-steps li button.ok{background:#0b7a5c;border-color:#0b7a5c;color:#fff}
+.studio .ls-steps [aria-current]{outline:3px solid #6ea0ff;outline-offset:2px}
+.studio [data-restart]{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;min-height:44px}
+#lab-host{container:lab/inline-size}
+.ls-grid{display:grid;gap:22px}
+.ls-grid>*{min-width:0}
+.ls-task h3{margin:4px 0 8px;font-size:1.3rem}
+.ls-task h4{margin:18px 0 8px}
+.ls-goals,.ls-cloud ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ls-goals li{display:flex;gap:10px;line-height:1.5}
+.ls-goals li>span{font-weight:700;width:1.2em;flex:none}
+.ls-goals li.ok>span{color:var(--teal)}
+.studio .ls-goals details{margin:2px 0 0;padding:0;border:0;background:none;color:var(--muted)}
+.ls-hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ls-commands>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin:10px 0}
+.studio .ls-commands pre{margin:0;padding:10px 12px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+.studio .ls-commands button{margin:0;min-height:44px}
+.ls-side{display:grid;gap:18px;align-content:start}
+.ls-term{background:#071120;color:#e6eefc;border:1px solid #2b3d5c;border-radius:16px;overflow:hidden}
+.ls-log{height:340px;overflow:auto;padding:14px}
+.studio .ls-log pre{margin:0 0 6px;padding:0;background:none;border:0;color:inherit;font:.84rem/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.studio .ls-log .ls-cmd{color:#7fe6d6;margin-top:10px}.studio .ls-log .ls-err{color:#ffaaa5}.studio .ls-log .ls-hint{color:#ffd98a}
+.ls-term form{border-top:1px solid #2b3d5c;padding:12px 14px}
+.studio .ls-term label{font-size:.8rem;color:#b5c4dd}
+.ls-term form div{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.ls-term form span{color:#7fe6d6;padding-top:10px;font-family:ui-monospace,Consolas,monospace}
+.studio .ls-term textarea{flex:1;min-width:0;margin:0;resize:none;background:#0e1c33;color:#fff;border:1px solid #47608a;border-radius:10px;padding:10px;font:.9rem/1.5 ui-monospace,Consolas,monospace}
+.studio .ls-term form button{margin:0;min-height:44px}
+.ls-term small{color:#b5c4dd;line-height:1.5}
+.ls-cloud{border:1px solid var(--line);border-radius:16px;padding:16px}
+.ls-cloud h3{margin:0 0 12px;font-size:1.05rem}
+.ls-cloud li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:10px;border-top:1px solid var(--line);padding-top:10px;line-height:1.45}
+.ls-cloud li>div{font-size:.88rem;overflow-wrap:anywhere}
+.ls-cloud small,.ls-cloud strong{display:block}.ls-cloud strong{font-size:.98rem}
+.ls-cloud em{font-style:normal;font-size:.8rem;font-weight:600;border:1px solid var(--line);border-radius:20px;padding:3px 10px;align-self:start;max-width:11em}
+.ls-cloud em.ok{border-color:var(--teal)}
+.ls-card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;max-width:560px}
+.ls-card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:10px 0 0}.ls-card dd{margin:0}
+.studio .ls-code{font:700 2rem ui-monospace,Consolas,monospace;letter-spacing:.12em;margin:8px 0 0}
+.ls-table{border-collapse:collapse;margin:14px 0;display:block;overflow-x:auto;max-width:100%}
+.ls-table th,.ls-table td{text-align:left;padding:8px 18px 8px 0;border-bottom:1px solid var(--line)}
+.ls-form{display:grid;gap:16px;max-width:560px;margin:16px 0}
+.studio .ls-form input:not([type=checkbox]),.studio .ls-form select{display:block;width:100%;margin-top:6px;min-height:44px}
+.studio .ls-error{color:#b3261e;font-weight:600;margin:6px 0 0}
+[data-theme=dark] .studio .ls-error{color:#ffaaa5}
+.ls-ask{border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0;display:grid;gap:10px;min-width:0}
+.ls-ask legend{font-weight:700;padding:0 6px;line-height:1.5}
+.studio .ls-ask button{text-align:left;background:none;border:1px solid var(--line);color:inherit;padding:12px 14px;border-radius:12px;margin:0;white-space:normal;line-height:1.5;cursor:pointer}
+.studio .ls-ok{color:var(--teal);font-weight:700}
+@container lab (min-width:740px){.ls-grid:not(.ls-one){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.ls-side{position:sticky;top:90px}}
+#main .ls-steps li button{display:grid;place-items:center;line-height:1}
+#main .ls-steps ol{padding-left:0}
+#main .ls-form :is(input:not([type=checkbox]),select){border:1px solid #7f93b5;border-radius:10px;padding:10px 12px}

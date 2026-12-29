@@ -116,9 +116,23 @@ const studio={
    }
    if(kind==='Lab'){
     const lab=c.labs[idx],commands=lab.steps.some(s=>s.commands.length)
-    body.innerHTML=`<p>${lab.goal}</p><dl class="lab-facts"><div><dt>Time</dt><dd>About ${lab.minutes} minutes</dd></div><div><dt>Cost</dt><dd>${lab.cost}</dd></div><div><dt>Before you start</dt><dd>${lab.before}</dd></div></dl>${commands?'<p class="lab-warning"><strong>You work in your own cloud account.</strong> Use a practice account, never your employer’s live systems. Do the clean-up step on the same day.</p>':''}<ol class="lab-steps">${lab.steps.map((s,i)=>`<li><h3>${s.title}</h3><p>${s.text}</p>${s.commands.length?'<pre>'+cEscape(s.commands.join('\n'))+'</pre><button type="button" class="st-copy">Copy commands</button>':''}<p><strong>You should see:</strong> ${s.check}</p><label><input type="checkbox" value="${i}" ${item().steps?.includes(i)?'checked':''}> I finished step ${i+1}</label></li>`).join('')}</ol>`
-    for(const b of body.querySelectorAll('.st-copy'))b.onclick=async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='Copied'}catch{b.textContent='Select the text to copy it'}}
-    body.onchange=()=>store({steps:[...body.querySelectorAll('input:checked')].map(x=>Number(x.value))})
+    const own=()=>{
+     body.innerHTML=head(false)+`${commands?'<p class="lab-warning"><strong>You work in your own cloud account.</strong> Use a practice account, never your employer’s live systems. Do the clean-up step on the same day.</p>':''}<ol class="lab-steps">${lab.steps.map((s,i)=>`<li><h3>${s.title}</h3><p>${s.text}</p>${s.commands.length?'<pre>'+cEscape(s.commands.join('\n'))+'</pre><button type="button" class="st-copy">Copy commands</button>':''}<p><strong>You should see:</strong> ${s.check}</p><label><input type="checkbox" value="${i}" ${item().steps?.includes(i)?'checked':''}> I finished step ${i+1}</label></li>`).join('')}</ol>`
+     for(const b of body.querySelectorAll('.st-copy'))b.onclick=async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='Copied'}catch{b.textContent='Select the text to copy it'}}
+     body.onchange=()=>store({steps:[...body.querySelectorAll('input:checked')].map(x=>Number(x.value))})
+     tabs()
+    }
+    const head=sim=>`<p>${lab.goal}</p><div class="ls-tabs"><button type="button" id="lab-sim" aria-pressed="${sim}">Practise in the simulator</button><button type="button" id="lab-own" aria-pressed="${!sim}">${commands?'Use my own cloud account':'Do it outside the simulator'}</button></div><dl class="lab-facts"><div><dt>Time</dt><dd>About ${lab.minutes} minutes</dd></div><div><dt>Cost</dt><dd>${sim?'None. The simulator creates nothing.':lab.cost}</dd></div>${sim?'':'<div><dt>Before you start</dt><dd>'+lab.before+'</dd></div>'}</dl>`
+    // Steps count when they are finished in the simulator or in a real account. Saves run one after the other.
+    let steps=[...item().steps||[]],queue=Promise.resolve()
+    const simulate=()=>{
+     body.onchange=null;body.innerHTML=head(true)+'<div id="lab-host"></div>'
+     steps=[...new Set([...steps,...item().steps||[]])]
+     renderLabSim(get('#lab-host'),id,idx,lab,()=>steps,done=>{steps=done;queue=queue.then(()=>store({steps:done}))})
+     tabs()
+    }
+    const tabs=()=>{get('#lab-sim').onclick=simulate;get('#lab-own').onclick=own}
+    simulate()
    }
    if(kind==='Simulator')renderSim(body,c.sims[idx],!!item().done,()=>store({done:true}))
    if(kind==='Project'){
