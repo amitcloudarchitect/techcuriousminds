@@ -1,0 +1,56 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.991
+A new AWS account has one root user that can do everything.
+
+00:00:04.211 --> 00:00:06.600
+Turn on multi-factor authentication.
+
+00:00:06.820 --> 00:00:09.443
+Then keep this user for rare tasks only.
+
+00:00:10.200 --> 00:00:12.858
+People should sign in through one central system.
+
+00:00:13.078 --> 00:00:16.480
+Each person receives a role with credentials that expire.
+
+00:00:16.700 --> 00:00:18.394
+Nobody needs a permanent key.
+
+00:00:19.200 --> 00:00:20.823
+Programs get a role too.
+
+00:00:21.043 --> 00:00:25.007
+AWS gives the server temporary credentials and renews them.
+
+00:00:25.227 --> 00:00:27.971
+There is no password in your code that could leak.
+
+00:00:28.700 --> 00:00:30.695
+Next, choose a Region.
+
+00:00:30.915 --> 00:00:35.304
+Check the law first, then distance, services and price.
+
+00:00:35.524 --> 00:00:39.098
+Inside the Region, plan to use at least two zones.
+
+00:00:39.900 --> 00:00:41.613
+Create a budget on day one.
+
+00:00:41.833 --> 00:00:46.227
+The alert tells you about spending, but it does not stop your servers.
+
+00:00:46.447 --> 00:00:48.358
+A person must read it and act.
+
+00:00:49.100 --> 00:00:51.994
+End each practice session by deleting what you made.
+
+00:00:52.214 --> 00:00:54.016
+Check the Region where you worked.
+
+00:00:54.236 --> 00:00:57.709
+Forgotten resources are the most common surprise on a bill.
+

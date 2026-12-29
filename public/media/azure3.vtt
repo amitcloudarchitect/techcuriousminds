@@ -1,0 +1,50 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.570
+A deployment slot is a second copy of your application with its own address.
+
+00:00:04.790 --> 00:00:07.128
+You need at least the Standard tier to use it.
+
+00:00:07.900 --> 00:00:10.576
+Put the new version in staging and test it there.
+
+00:00:10.796 --> 00:00:15.067
+Visitors still use the old version, and nothing has changed for them.
+
+00:00:15.800 --> 00:00:17.073
+Now swap the two.
+
+00:00:17.293 --> 00:00:20.373
+Azure starts the new version and warms it up first.
+
+00:00:20.593 --> 00:00:24.108
+Then it moves the visitors, without losing requests.
+
+00:00:24.900 --> 00:00:27.445
+If bookings fail, swap again.
+
+00:00:27.665 --> 00:00:29.401
+The old version is still ready.
+
+00:00:29.621 --> 00:00:33.412
+You are back in seconds, and you can look for the cause calmly.
+
+00:00:34.200 --> 00:00:35.453
+Watch your settings.
+
+00:00:35.673 --> 00:00:38.671
+The name of the test database must stay in staging.
+
+00:00:38.891 --> 00:00:42.414
+Mark it as a slot setting, or it moves to production.
+
+00:00:43.200 --> 00:00:45.845
+A swap does not change your data back.
+
+00:00:46.065 --> 00:00:47.647
+Add new columns first.
+
+00:00:47.867 --> 00:00:50.760
+Remove old ones only when no version needs them.
+

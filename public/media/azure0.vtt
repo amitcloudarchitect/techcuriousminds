@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.198
+Access in Azure has three parts.
+
+00:00:02.418 --> 00:00:05.973
+Who needs access, what they may do, and where.
+
+00:00:06.193 --> 00:00:09.796
+Together, these three parts are called a role assignment.
+
+00:00:10.600 --> 00:00:12.027
+Access flows down.
+
+00:00:12.247 --> 00:00:16.786
+A role on the subscription also works in every group and every resource below it.
+
+00:00:17.006 --> 00:00:19.571
+So choose the smallest place that works.
+
+00:00:20.300 --> 00:00:21.292
+Roles add up.
+
+00:00:21.512 --> 00:00:26.026
+If you are Contributor above and Reader below, you can still make changes.
+
+00:00:26.246 --> 00:00:28.949
+A small role does not reduce a large one.
+
+00:00:29.700 --> 00:00:33.494
+Managing a storage account is not the same as reading its files.
+
+00:00:33.714 --> 00:00:37.588
+With your normal sign-in, you need a data role for the files.
+
+00:00:38.400 --> 00:00:40.714
+Give applications a managed identity.
+
+00:00:40.934 --> 00:00:42.973
+Azure looks after the credentials.
+
+00:00:43.193 --> 00:00:48.151
+There is no password in the settings, and nothing to replace when a person leaves.
+
+00:00:48.900 --> 00:00:50.617
+Always test both sides.
+
+00:00:50.837 --> 00:00:53.746
+One action should work, and one should fail.
+
+00:00:53.966 --> 00:00:57.605
+If the forbidden action works, the role is too large.
+

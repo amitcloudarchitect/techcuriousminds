@@ -1,4 +1,5 @@
-[
+{
+ "cloud":[
  ["Which way to the till?",[
  ["Checkout","10.4.7.19","Till","Imagine an order leaving checkout. Its destination is ten dot four dot seven dot nineteen. How does a router choose an exit?"],
  ["Route A","10.4.0.0/16","Hub","The table has a route for addresses starting with ten dot four. Sixteen bits are fixed. That route leads to a hub."],
@@ -31,4 +32,107 @@
  ["Fail","Fail","Remove","In a simplified policy, two consecutive failures remove a previously healthy target from normal rotation. A single success between failures resets that streak."],
  ["Restore","Test order","Verify","After recovery, run a controlled test order and verify its result. Write down one failure a green probe could still miss."]
  ]]
-]
+ ],
+ "aws":[
+ ["Start your AWS account safely",[
+ ["Root user","MFA on","Locked away","A new AWS account has one root user that can do everything. Turn on multi-factor authentication. Then keep this user for rare tasks only."],
+ ["Person","Sign-in","Temporary role","People should sign in through one central system. Each person receives a role with credentials that expire. Nobody needs a permanent key."],
+ ["Server","IAM role","S3 files","Programs get a role too. AWS gives the server temporary credentials and renews them. There is no password in your code that could leak."],
+ ["Region","Zone A","Zone B","Next, choose a Region. Check the law first, then distance, services and price. Inside the Region, plan to use at least two zones."],
+ ["Budget","Alert","You act","Create a budget on day one. The alert tells you about spending, but it does not stop your servers. A person must read it and act."],
+ ["Build","Check","Clean up","End each practice session by deleting what you made. Check the Region where you worked. Forgotten resources are the most common surprise on a bill."]
+ ]],
+ ["How traffic moves through a VPC",[
+ ["Internet","Load balancer","Application","Follow one order through a private network. A customer reaches the load balancer. The load balancer then opens its own connection to the application."],
+ ["Public subnet","Route","Internet gateway","What makes a subnet public? Only its route table. If traffic for the internet goes to an internet gateway, the subnet is public."],
+ ["Private subnet","NAT gateway","Internet","The application sits in a private subnet. It can start connections to the internet through a NAT gateway. Nobody outside can start one to it."],
+ ["Private subnet","Endpoint","S3","Files in S3 do not need that path. A gateway endpoint gives a direct private route, with no additional charge."],
+ ["Web group","Port 8080","App group","Now add security groups. The application accepts port eighty eighty only from the load balancer's group. The database accepts only the application's group."],
+ ["Route","Group","Network ACL","When something hangs, check in this order. First the route, then the security group, then the network ACL. Last, check the program itself."]
+ ]],
+ ["Standby, replica or backup?",[
+ ["Standby","Replica","Backup","Three copies of a database, and three different jobs. Many designs fail because people mix them up. Let us look at them one by one."],
+ ["Main","Every write","Standby","A standby is in another zone. Each write is copied to it before it is confirmed. If the main database fails, the standby takes over."],
+ ["Same address","Failover","App reconnects","The address stays the same. The application only needs to connect again. In this design, the standby does not answer your queries before that."],
+ ["Main","A little later","Replica","A read replica does answer queries. It receives changes slightly later. Use it for reports, not for the page that confirms an order."],
+ ["Bad command","Copied","Copied","Now someone deletes every order by mistake. The standby copies the deletion. The replica copies it too. Neither of them can help you."],
+ ["Backup","New database","Check, switch","A point in time restore creates a new database with the earlier data. Check it, then connect the application. Practise this before you need it."]
+ ]],
+ ["Survive the loss of a zone",[
+ ["300 requests","100 each","3 servers","Your shop gets three hundred requests each second. One server handles one hundred. So you need three servers. But what if a zone fails?"],
+ ["3 servers","1 zone","All gone","With all three servers in one zone, everything stops. Now spread them over three zones, one in each. You lose one, and two are left."],
+ ["2 servers","2 servers","1 server","Try five servers over three zones. The fullest zone holds two. If it fails, three servers are left. That is exactly what you need."],
+ ["Program crash","Machine fine","Not replaced","There is another trap. The program crashes, but the machine still runs. The default check sees a healthy machine and does nothing."],
+ ["Load balancer","Failed check","New server","Turn on load balancer health checks for the group. Now the group replaces a server when its program stops answering."],
+ ["Test","Stop a server","Place an order","Do not trust the drawing. Stop one server in a test environment and place an order. Then write down what really happened."]
+ ]]
+ ],
+ "azure":[
+ ["Who can do what, and where?",[
+ ["Who","What","Where","Access in Azure has three parts. Who needs access, what they may do, and where. Together, these three parts are called a role assignment."],
+ ["Subscription","Resource group","Resource","Access flows down. A role on the subscription also works in every group and every resource below it. So choose the smallest place that works."],
+ ["Contributor","plus Reader","Contributor","Roles add up. If you are Contributor above and Reader below, you can still make changes. A small role does not reduce a large one."],
+ ["Manage account","is not","Read files","Managing a storage account is not the same as reading its files. With your normal sign-in, you need a data role for the files."],
+ ["Application","Managed identity","Data role","Give applications a managed identity. Azure looks after the credentials. There is no password in the settings, and nothing to replace when a person leaves."],
+ ["Allowed test","Forbidden test","Record","Always test both sides. One action should work, and one should fail. If the forbidden action works, the role is too large."]
+ ]],
+ ["The rule that Azure reads first",[
+ ["100","200","300","Azure network rules have numbers. The lowest number is read first. The first rule that matches decides, and Azure does not read the rest."],
+ ["100 Deny","200 Allow","Blocked","Here, rule one hundred denies the whole network. Rule two hundred allows the web servers. They are still blocked, because Azure stops at the first match."],
+ ["200 Allow","300 Deny","Works","Change the order. First allow the web servers, then deny the rest. Now the web servers connect and other servers do not."],
+ ["No deny rule","Default 65000","Open inside","What if you leave out the deny rule? A default rule allows traffic inside the network. Your application is more open than you think."],
+ ["Name","DNS zone","Private address","For private connections to storage, names matter. The normal name must lead to the private address. Check this first when a connection fails."],
+ ["Admin","Bastion","Server","For administration, do not open remote access to the internet. Azure Bastion connects you through the browser. The server needs no public address."]
+ ]],
+ ["Where are my copies?",[
+ ["LRS","ZRS","GRS","Azure storage always keeps several copies of your data. These short names tell you where the copies are. The choice decides which failure you survive."],
+ ["LRS","One region","Lowest cost","LRS keeps copies in one region without spreading them over zones for you. It protects you from a broken disk, at the lowest cost."],
+ ["Zone 1","Zone 2","Zone 3","ZRS writes to three or more zones before it confirms. If one zone fails, your files are still available in the others."],
+ ["Region 1","Later","Region 2","GRS also sends a copy to a second region. This happens a little later. After a sudden loss, the newest changes may be missing."],
+ ["Delete","Copied","Soft delete","No copy protects you from a wrong delete, because the delete is copied too. Turn on soft delete, and you can bring the file back."],
+ ["RTO","RPO","Choose","Ask two questions before you choose. How long can we be offline? How much data can we lose? The answers select the option for you."]
+ ]],
+ ["Swap safely with deployment slots",[
+ ["Staging","Production","Same plan","A deployment slot is a second copy of your application with its own address. You need at least the Standard tier to use it."],
+ ["New version","Staging","Test","Put the new version in staging and test it there. Visitors still use the old version, and nothing has changed for them."],
+ ["Staging","Swap","Production","Now swap the two. Azure starts the new version and warms it up first. Then it moves the visitors, without losing requests."],
+ ["Problem","Swap back","Old version","If bookings fail, swap again. The old version is still ready. You are back in seconds, and you can look for the cause calmly."],
+ ["Test database","Slot setting","Stays","Watch your settings. The name of the test database must stay in staging. Mark it as a slot setting, or it moves to production."],
+ ["Add column","Swap","Remove later","A swap does not change your data back. Add new columns first. Remove old ones only when no version needs them."]
+ ]]
+ ],
+ "multicloud":[
+ ["AWS and Azure side by side",[
+ ["EC2","S3","Lambda","If you know one cloud, you already understand much of the other. In Azure, look for Virtual Machines, Blob Storage and Functions."],
+ ["AWS subnet","One zone","Fixed","But similar names can hide differences. In AWS, a subnet belongs to one zone. You need several subnets to use several zones."],
+ ["Azure subnet","All zones","You choose","In Azure, one subnet covers all zones of the region. You choose the zone when you create the server."],
+ ["AWS group","Allow only","No order","AWS security groups have only allow rules. There is no order to think about. What you do not allow is blocked."],
+ ["Azure rules","Allow, deny","In order","Azure network rules can allow and deny, and their order matters. A default rule also allows traffic inside the network."],
+ ["Need","Two designs","One test","So compare needs, not names. Write down what must be true. Show how each cloud does it, and choose one test that proves it."]
+ ]],
+ ["Two numbers that choose your plan",[
+ ["Failure","RTO","Back online","After a failure, how long may the system be offline? This is the recovery time objective. It is measured from the failure until customers can work."],
+ ["Last copy","RPO","Failure","How much recent data may you lose? This is the recovery point objective. It looks back from the failure to the last good copy."],
+ ["Backup","Pilot light","Warm standby","There are several strategies. A backup is cheap but slow. A pilot light keeps the data ready. A warm standby already runs in a small size."],
+ ["Nightly","5 minutes","Not possible","Say you may lose five minutes of data. A nightly backup can never meet that, even if you restore it very quickly."],
+ ["99.9%","99.9%","99.8%","Remember that parts in a chain multiply. Two parts with three nines each give you less than three nines together."],
+ ["Notice","Decide","Recover","Test with a clock. Often the technical work is fast, but nobody noticed the problem. Measure the time to notice, to decide and to recover."]
+ ]],
+ ["Five steps to a smaller bill",[
+ ["Remove","Unused","No risk","Start with what nobody uses. Old disks, forgotten servers and idle gateways cost money every hour. Removing them has no effect on customers."],
+ ["168 hours","50 hours","70% less","Next, switch off test systems at night and at weekends. Fifty hours instead of one hundred and sixty eight saves about seventy percent of compute."],
+ ["Measure","2 weeks","Resize","Then choose the right size. Measure for two weeks, including the busiest day. Keep the servers that protect you when a zone fails."],
+ ["Night 4","Day 10","Commit 4","Now use discounts. You need four servers at night and ten in the day. Commit to four. You pay for a commitment even when servers are off."],
+ ["Video job","Spot","Can stop","For work that can stop and continue, use spare capacity. It is much cheaper, but the cloud can take it back at short notice."],
+ ["Cost","Orders","Per order","Finally, measure the cost per order. If orders grow faster than the bill, your design is getting better. Share this number with every team."]
+ ]],
+ ["The message that came twice",[
+ ["Order","Queue","Receiver","A queue connects two systems that do not work at the same time. One system leaves a message. The other takes it when it is ready."],
+ ["Receive","Hidden","30 seconds","In Amazon SQS, a received message is hidden for thirty seconds by default. The receiver must finish and delete it in that time."],
+ ["Charge card","Crash","Not deleted","Now the receiver charges the customer and then crashes. It never deleted the message. After the timeout, the message appears again."],
+ ["Same order","Second receiver","Charged twice","A second receiver takes the same order and charges again. The queue did nothing wrong. It promises to deliver at least once."],
+ ["Order 1042","Already done?","Skip","The solution is in the receiver. Save the order number together with the result. If the number is already there, do not charge again."],
+ ["3 failures","Dead letters","A person looks","Some messages never work. After a few attempts, move them to a dead letter queue. Look at it every day, because each message is a customer."]
+ ]]
+ ]
+}

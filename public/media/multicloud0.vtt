@@ -1,0 +1,47 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.089
+If you know one cloud, you already understand much of the other.
+
+00:00:04.309 --> 00:00:09.088
+In Azure, look for Virtual Machines, Blob Storage and Functions.
+
+00:00:09.900 --> 00:00:12.235
+But similar names can hide differences.
+
+00:00:12.455 --> 00:00:16.103
+In AWS, a subnet belongs to one zone.
+
+00:00:16.323 --> 00:00:19.169
+You need several subnets to use several zones.
+
+00:00:19.900 --> 00:00:23.573
+In Azure, one subnet covers all zones of the region.
+
+00:00:23.793 --> 00:00:26.163
+You choose the zone when you create the server.
+
+00:00:26.900 --> 00:00:30.256
+AWS security groups have only allow rules.
+
+00:00:30.476 --> 00:00:32.361
+There is no order to think about.
+
+00:00:32.581 --> 00:00:34.507
+What you do not allow is blocked.
+
+00:00:35.300 --> 00:00:39.308
+Azure network rules can allow and deny, and their order matters.
+
+00:00:39.528 --> 00:00:43.028
+A default rule also allows traffic inside the network.
+
+00:00:43.800 --> 00:00:46.405
+So compare needs, not names.
+
+00:00:46.625 --> 00:00:48.365
+Write down what must be true.
+
+00:00:48.585 --> 00:00:52.574
+Show how each cloud does it, and choose one test that proves it.
+

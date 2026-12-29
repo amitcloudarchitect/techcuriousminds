@@ -202,7 +202,7 @@ function libraryFacts(){
  studio.directory().then(list=>{
   if(!host.isConnected||!list.length)return
   const total=get=>list.reduce((n,c)=>n+get(c),0)
-  const counts=[[new Set(list.map(c=>c.area)).size,'Technology areas'],[total(c=>c.modules.reduce((n,m)=>n+m.lessons.length,0)),'Written lessons'],[total(c=>c.count),'Quiz questions'],[total(c=>c.games.length+c.stories.length),'Puzzles & stories'],[total(c=>Number(!!c.project)),'Guided projects']]
+  const counts=[[new Set(list.map(c=>c.area)).size,'Technology areas'],[total(c=>c.modules.reduce((n,m)=>n+m.lessons.length,0)),'Written lessons'],[total(c=>c.count+c.modules.reduce((n,m)=>n+m.quiz,0)),'Quiz questions'],[total(c=>c.labs.length+c.sims.length),'Labs & simulators'],[total(c=>c.games.length+c.stories.length),'Puzzles & stories'],[total(c=>Number(!!c.project)),'Guided projects']]
   host.innerHTML=counts.map(([value,label])=>`<div><strong>${value}</strong><span>${label}</span></div>`).join('')
  }).catch(()=>{host.hidden=true})
 }
@@ -323,7 +323,7 @@ async function dashboard(page){
   const roles=tData.roles,role=roles.find(r=>r.id===profile.roleId)||roles.find(r=>r.area===profile.areas[0])||roles[0]
   const goal=profile.goals[profile.primary]?.text
   const checks=roleChecks(account)
-  const rows=learnerProgress(cCatalog.filter(a=>a.type!=='assessment').map(a=>a.id),account,courses)
+  const rows=learnerProgress(cCatalog.filter(a=>a.type!=='assessment').map(a=>a.id),account,courses).filter(r=>!r.optional||r.complete)
   const overall=points(rows,roles,checks)
   const areaRows=i=>rows.filter(r=>r.area===i)
   const forRole=r=>points(areaRows(r.area),[r],checks).value

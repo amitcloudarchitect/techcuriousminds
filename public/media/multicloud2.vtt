@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.894
+Start with what nobody uses.
+
+00:00:02.114 --> 00:00:06.854
+Old disks, forgotten servers and idle gateways cost money every hour.
+
+00:00:07.074 --> 00:00:09.739
+Removing them has no effect on customers.
+
+00:00:10.500 --> 00:00:14.449
+Next, switch off test systems at night and at weekends.
+
+00:00:14.669 --> 00:00:19.982
+Fifty hours instead of one hundred and sixty eight saves about seventy percent of compute.
+
+00:00:20.800 --> 00:00:22.454
+Then choose the right size.
+
+00:00:22.674 --> 00:00:25.996
+Measure for two weeks, including the busiest day.
+
+00:00:26.216 --> 00:00:29.200
+Keep the servers that protect you when a zone fails.
+
+00:00:30.000 --> 00:00:31.448
+Now use discounts.
+
+00:00:31.668 --> 00:00:34.268
+You need four servers at night and ten in the day.
+
+00:00:34.488 --> 00:00:35.436
+Commit to four.
+
+00:00:35.656 --> 00:00:38.369
+You pay for a commitment even when servers are off.
+
+00:00:39.100 --> 00:00:43.174
+For work that can stop and continue, use spare capacity.
+
+00:00:43.394 --> 00:00:47.664
+It is much cheaper, but the cloud can take it back at short notice.
+
+00:00:48.400 --> 00:00:50.990
+Finally, measure the cost per order.
+
+00:00:51.210 --> 00:00:55.280
+If orders grow faster than the bill, your design is getting better.
+
+00:00:55.500 --> 00:00:57.492
+Share this number with every team.
+

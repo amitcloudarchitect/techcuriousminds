@@ -693,5 +693,56 @@
     ],
     "prerequisites": [],
     "status": "available"
+  },
+  {
+    "id": "aws.study",
+    "title": "AWS in Practice: Build and Run a Web Application",
+    "area": 0,
+    "type": "theory",
+    "minutes": 240,
+    "route": "study/aws",
+    "skills": [
+      "AWS accounts and IAM",
+      "VPC networking",
+      "EC2, S3 and RDS",
+      "Scaling and releases on AWS"
+    ],
+    "prerequisites": [],
+    "status": "available",
+    "optional": true
+  },
+  {
+    "id": "azure.study",
+    "title": "Azure in Practice: Build and Run a Business Application",
+    "area": 0,
+    "type": "theory",
+    "minutes": 240,
+    "route": "study/azure",
+    "skills": [
+      "Azure roles and identities",
+      "Virtual networks and NSGs",
+      "App Service, Storage and SQL Database",
+      "Deployment slots and Bicep"
+    ],
+    "prerequisites": [],
+    "status": "available",
+    "optional": true
+  },
+  {
+    "id": "multicloud.study",
+    "title": "AWS & Azure Architecture: Resilience, Cost and Migration",
+    "area": 0,
+    "type": "theory",
+    "minutes": 210,
+    "route": "study/multicloud",
+    "skills": [
+      "Comparing AWS and Azure",
+      "Recovery design",
+      "Cloud cost control",
+      "Migration planning"
+    ],
+    "prerequisites": [],
+    "status": "available",
+    "optional": true
   }
 ]

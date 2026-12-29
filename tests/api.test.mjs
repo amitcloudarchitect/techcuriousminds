@@ -109,22 +109,41 @@ test('studio validates catalogue, lessons, media and grades across accounts',asy
     assert.equal((await request('media/'+m.film+'.'+ext,{auth:false})).status,401)
    }
   }
-  assert.equal(c.questions.length,c.modules.length*5)
+  assert.equal(c.questions.length,c.labs.length?10:c.modules.length*5)
   assert.equal(validKeys(c).length,new Set(validKeys(c)).size)
   const view=(await request(path,{store})).body.course
-  const answers=c.questions.map(([q,a,b,why],i)=>{
-   assert.ok(why&&a!==b&&!questions.has(q));questions.add(q)
-   return view.questions[i].slice(1).indexOf(a)
+  const solve=(list,shown)=>list.map(([q,...rest],i)=>{
+   const why=rest.at(-1),options=rest.slice(0,-1)
+   assert.ok(why&&options.length>1&&new Set(options).size===options.length&&!questions.has(q),q);questions.add(q)
+   assert.deepEqual([...shown[i].slice(1)].sort(),[...options].sort())
+   return shown[i].slice(1).indexOf(options[0])
   })
+  const answers=solve(c.questions,view.questions)
   const put=body=>request(path,{method:'PUT',body,store})
   assert.equal((await put({key:'final',answers,uid:'bob'})).status,400)
   assert.equal((await put({key:'bogus'})).status,400)
   await put({key:'read-0-0',note:'my evidence',marked:true})
   const result=await put({key:'final',answers})
   assert.equal(result.body.saved.items.final.best,answers.length)
-  const retry=await put({key:'final',answers:answers.map(n=>1-n)})
+  const retry=await put({key:'final',answers:answers.map((n,i)=>(n+1)%(view.questions[i].length-1))})
   assert.ok(retry.body.saved.items.final.result.every(v=>!v))
   assert.equal(retry.body.saved.items.final.best,answers.length)
+  for(const [i,m] of c.modules.entries())if(m.quiz.length){
+   const right=solve(m.quiz,view.modules[i].quiz),checked=await put({key:'quiz-'+i,answers:right})
+   assert.equal(checked.body.saved.items['quiz-'+i].best,right.length);assert.equal(checked.body.saved.items['quiz-'+i].done,true)
+   assert.equal(checked.body.feedback.length,right.length)
+   assert.equal((await put({key:'quiz-'+i,answers:right.slice(1)})).status,400)
+  }
+  for(const [i,lab] of c.labs.entries()){
+   const all=lab.steps.map((_,n)=>n)
+   assert.ok(lab.minutes&&lab.cost&&lab.before&&lab.steps.length>4&&lab.steps.every(x=>x.title&&x.text&&x.check))
+   if(lab.steps.some(x=>x.commands.length))assert.equal(lab.steps.at(-1).title,'Clean up')
+   assert.equal((await put({key:'lab-'+i,steps:all.slice(1)})).body.saved.items['lab-'+i].done,false)
+   assert.equal((await put({key:'lab-'+i,steps:all})).body.saved.items['lab-'+i].done,true)
+   assert.equal((await put({key:'lab-'+i,steps:[all.length]})).status,400)
+  }
+  assert.equal((await put({key:'read-0-0',steps:[0]})).status,400)
+  assert.ok(c.stories.every(x=>x.length===8)&&c.games.every(x=>x.length===6)&&c.project.length>=8&&c.glossary.every(x=>x.length===2))
   assert.equal((await request(path,{store})).body.saved.items['read-0-0'].note,'my evidence')
   assert.deepEqual((await request(path,{store,uid:'bob'})).body.saved,{})
  }
@@ -189,4 +208,16 @@ test('a new schedule leaves out work already finished anywhere on the platform',
  await finish(core[0])
  const after=await scheduled('44444444-4444-4444-8444-444444444443')
  assert.ok(!after.has('cloud.study'));assert.ok(after.has('cloud.theory'))
+})
+test('video names outside the course list are refused',async()=>{
+ const store=memoryStore()
+ assert.equal((await request('media/aws9.webm',{store})).status,404)
+})
+test('AWS and Azure courses join a starter plan only when the goal names them',async()=>{
+ const {starter,activityIds}=await import('../backend/planning.mjs')
+ const ids=(text,roleId)=>activityIds(starter({...sampleProfile(),goals:[{text,kind:'switch'}],...(roleId?{roleId}:{})})).filter(id=>['aws.study','azure.study','multicloud.study'].includes(id))
+ assert.deepEqual(ids('Become a Cloud Engineer'),[])
+ assert.deepEqual(ids('Become an AWS engineer'),['aws.study'])
+ assert.deepEqual(ids('Pass the AZ-104 exam'),['azure.study'])
+ assert.deepEqual(ids('Design for AWS and Azure'),['aws.study','azure.study','multicloud.study'])
 })

@@ -1,0 +1,50 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.340
+Azure storage always keeps several copies of your data.
+
+00:00:03.560 --> 00:00:06.198
+These short names tell you where the copies are.
+
+00:00:06.418 --> 00:00:09.096
+The choice decides which failure you survive.
+
+00:00:09.900 --> 00:00:14.334
+LRS keeps copies in one region without spreading them over zones for you.
+
+00:00:14.554 --> 00:00:18.334
+It protects you from a broken disk, at the lowest cost.
+
+00:00:19.100 --> 00:00:22.701
+ZRS writes to three or more zones before it confirms.
+
+00:00:22.921 --> 00:00:27.243
+If one zone fails, your files are still available in the others.
+
+00:00:28.000 --> 00:00:31.132
+GRS also sends a copy to a second region.
+
+00:00:31.352 --> 00:00:32.897
+This happens a little later.
+
+00:00:33.117 --> 00:00:36.804
+After a sudden loss, the newest changes may be missing.
+
+00:00:37.600 --> 00:00:42.462
+No copy protects you from a wrong delete, because the delete is copied too.
+
+00:00:42.682 --> 00:00:46.202
+Turn on soft delete, and you can bring the file back.
+
+00:00:47.000 --> 00:00:49.372
+Ask two questions before you choose.
+
+00:00:49.592 --> 00:00:51.436
+How long can we be offline?
+
+00:00:51.656 --> 00:00:53.400
+How much data can we lose?
+
+00:00:53.620 --> 00:00:55.809
+The answers select the option for you.
+

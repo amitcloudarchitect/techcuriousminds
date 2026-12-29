@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.705
+After a failure, how long may the system be offline?
+
+00:00:03.925 --> 00:00:06.090
+This is the recovery time objective.
+
+00:00:06.310 --> 00:00:09.531
+It is measured from the failure until customers can work.
+
+00:00:10.300 --> 00:00:12.496
+How much recent data may you lose?
+
+00:00:12.716 --> 00:00:14.920
+This is the recovery point objective.
+
+00:00:15.140 --> 00:00:18.107
+It looks back from the failure to the last good copy.
+
+00:00:18.900 --> 00:00:20.609
+There are several strategies.
+
+00:00:20.829 --> 00:00:22.768
+A backup is cheap but slow.
+
+00:00:22.988 --> 00:00:25.188
+A pilot light keeps the data ready.
+
+00:00:25.408 --> 00:00:28.432
+A warm standby already runs in a small size.
+
+00:00:29.200 --> 00:00:31.535
+Say you may lose five minutes of data.
+
+00:00:31.755 --> 00:00:36.392
+A nightly backup can never meet that, even if you restore it very quickly.
+
+00:00:37.200 --> 00:00:39.607
+Remember that parts in a chain multiply.
+
+00:00:39.827 --> 00:00:43.683
+Two parts with three nines each give you less than three nines together.
+
+00:00:44.500 --> 00:00:45.706
+Test with a clock.
+
+00:00:45.926 --> 00:00:50.202
+Often the technical work is fast, but nobody noticed the problem.
+
+00:00:50.422 --> 00:00:53.821
+Measure the time to notice, to decide and to recover.
+

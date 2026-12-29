@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.059
+Your shop gets three hundred requests each second.
+
+00:00:03.279 --> 00:00:05.207
+One server handles one hundred.
+
+00:00:05.427 --> 00:00:07.171
+So you need three servers.
+
+00:00:07.391 --> 00:00:08.971
+But what if a zone fails?
+
+00:00:09.700 --> 00:00:13.374
+With all three servers in one zone, everything stops.
+
+00:00:13.594 --> 00:00:16.796
+Now spread them over three zones, one in each.
+
+00:00:17.016 --> 00:00:19.375
+You lose one, and two are left.
+
+00:00:20.100 --> 00:00:22.460
+Try five servers over three zones.
+
+00:00:22.680 --> 00:00:24.476
+The fullest zone holds two.
+
+00:00:24.696 --> 00:00:27.437
+If it fails, three servers are left.
+
+00:00:27.657 --> 00:00:29.387
+That is exactly what you need.
+
+00:00:30.200 --> 00:00:31.506
+There is another trap.
+
+00:00:31.726 --> 00:00:35.202
+The program crashes, but the machine still runs.
+
+00:00:35.422 --> 00:00:38.566
+The default check sees a healthy machine and does nothing.
+
+00:00:39.300 --> 00:00:42.097
+Turn on load balancer health checks for the group.
+
+00:00:42.317 --> 00:00:46.324
+Now the group replaces a server when its program stops answering.
+
+00:00:47.100 --> 00:00:48.635
+Do not trust the drawing.
+
+00:00:48.855 --> 00:00:52.397
+Stop one server in a test environment and place an order.
+
+00:00:52.617 --> 00:00:54.560
+Then write down what really happened.
+

@@ -1,0 +1,56 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.083
+Azure network rules have numbers.
+
+00:00:02.303 --> 00:00:04.264
+The lowest number is read first.
+
+00:00:04.484 --> 00:00:08.999
+The first rule that matches decides, and Azure does not read the rest.
+
+00:00:09.800 --> 00:00:13.055
+Here, rule one hundred denies the whole network.
+
+00:00:13.275 --> 00:00:15.764
+Rule two hundred allows the web servers.
+
+00:00:15.984 --> 00:00:20.166
+They are still blocked, because Azure stops at the first match.
+
+00:00:20.900 --> 00:00:22.010
+Change the order.
+
+00:00:22.230 --> 00:00:25.610
+First allow the web servers, then deny the rest.
+
+00:00:25.830 --> 00:00:28.946
+Now the web servers connect and other servers do not.
+
+00:00:29.700 --> 00:00:31.658
+What if you leave out the deny rule?
+
+00:00:31.878 --> 00:00:34.958
+A default rule allows traffic inside the network.
+
+00:00:35.178 --> 00:00:37.716
+Your application is more open than you think.
+
+00:00:38.500 --> 00:00:42.021
+For private connections to storage, names matter.
+
+00:00:42.241 --> 00:00:44.912
+The normal name must lead to the private address.
+
+00:00:45.132 --> 00:00:47.539
+Check this first when a connection fails.
+
+00:00:48.300 --> 00:00:52.627
+For administration, do not open remote access to the internet.
+
+00:00:52.847 --> 00:00:55.338
+Azure Bastion connects you through the browser.
+
+00:00:55.558 --> 00:00:57.752
+The server needs no public address.
+

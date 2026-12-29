@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.584
+Three copies of a database, and three different jobs.
+
+00:00:03.804 --> 00:00:06.642
+Many designs fail because people mix them up.
+
+00:00:06.862 --> 00:00:08.751
+Let us look at them one by one.
+
+00:00:09.500 --> 00:00:11.445
+A standby is in another zone.
+
+00:00:11.665 --> 00:00:14.502
+Each write is copied to it before it is confirmed.
+
+00:00:14.722 --> 00:00:18.354
+If the main database fails, the standby takes over.
+
+00:00:19.100 --> 00:00:20.777
+The address stays the same.
+
+00:00:20.997 --> 00:00:23.618
+The application only needs to connect again.
+
+00:00:23.838 --> 00:00:28.406
+In this design, the standby does not answer your queries before that.
+
+00:00:29.200 --> 00:00:31.481
+A read replica does answer queries.
+
+00:00:31.701 --> 00:00:33.886
+It receives changes slightly later.
+
+00:00:34.106 --> 00:00:38.052
+Use it for reports, not for the page that confirms an order.
+
+00:00:38.800 --> 00:00:41.479
+Now someone deletes every order by mistake.
+
+00:00:41.699 --> 00:00:43.739
+The standby copies the deletion.
+
+00:00:43.959 --> 00:00:45.592
+The replica copies it too.
+
+00:00:45.812 --> 00:00:47.313
+Neither of them can help you.
+
+00:00:48.100 --> 00:00:52.142
+A point in time restore creates a new database with the earlier data.
+
+00:00:52.362 --> 00:00:55.049
+Check it, then connect the application.
+
+00:00:55.269 --> 00:00:57.061
+Practise this before you need it.
+

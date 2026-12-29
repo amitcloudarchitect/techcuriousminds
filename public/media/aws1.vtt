@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.444
+Follow one order through a private network.
+
+00:00:02.664 --> 00:00:04.917
+A customer reaches the load balancer.
+
+00:00:05.137 --> 00:00:08.852
+The load balancer then opens its own connection to the application.
+
+00:00:09.600 --> 00:00:11.332
+What makes a subnet public?
+
+00:00:11.552 --> 00:00:12.878
+Only its route table.
+
+00:00:13.098 --> 00:00:18.167
+If traffic for the internet goes to an internet gateway, the subnet is public.
+
+00:00:18.900 --> 00:00:21.534
+The application sits in a private subnet.
+
+00:00:21.754 --> 00:00:25.176
+It can start connections to the internet through a NAT gateway.
+
+00:00:25.396 --> 00:00:27.720
+Nobody outside can start one to it.
+
+00:00:28.500 --> 00:00:30.984
+Files in S3 do not need that path.
+
+00:00:31.204 --> 00:00:35.969
+A gateway endpoint gives a direct private route, with no additional charge.
+
+00:00:36.700 --> 00:00:38.518
+Now add security groups.
+
+00:00:38.738 --> 00:00:43.145
+The application accepts port eighty eighty only from the load balancer's group.
+
+00:00:43.365 --> 00:00:46.376
+The database accepts only the application's group.
+
+00:00:47.100 --> 00:00:49.888
+When something hangs, check in this order.
+
+00:00:50.108 --> 00:00:54.802
+First the route, then the security group, then the network ACL.
+
+00:00:55.022 --> 00:00:57.619
+Last, check the program itself.
+

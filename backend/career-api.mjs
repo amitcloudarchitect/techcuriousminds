@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {courses,directory,content,update,validKeys} from './study.mjs'
+import {courses,directory,content,update,validKeys,questionsFor,mediaFiles} from './study.mjs'
 import {getApps,initializeApp,applicationDefault} from 'firebase-admin/app'
 import {getAuth} from 'firebase-admin/auth'
 import {getFirestore} from 'firebase-admin/firestore'
@@ -51,9 +51,10 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=a
  if(!path.startsWith('/api/career/'))return false
  try{
   if(req.method==='GET'&&path==='/api/career/directory'){respond(res,200,directory);return true}
-  const media=path.match(/^\/api\/career\/media\/(cloud[0-3]\.(webm|png|vtt))$/)
+  const media=path.match(/^\/api\/career\/media\/([a-z]+\d\.(webm|png|vtt))$/)
   if(req.method==='GET'&&media){
    await authenticate(req)
+   if(!mediaFiles.has(media[1]))throw fail(404,'Video unavailable.')
    const bytes=readFileSync(new URL('../public/media/'+media[1],import.meta.url))
    res.writeHead(200,{'Content-Type':{webm:'video/webm',png:'image/png',vtt:'text/vtt'}[media[2]],'Cache-Control':'private, no-store'})
    res.end(bytes);return true
@@ -75,7 +76,7 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=a
     tx.set(ref,next)
     return next
    })
-   respond(res,200,{saved,feedback:input.answers?course.questions.map(([q,a,b,why])=>a+' — '+why):[]});return true
+   respond(res,200,{saved,feedback:input.answers?questionsFor(course,input.key).map(q=>q[1]+' — '+q.at(-1)):[]});return true
   }
   if(req.method==='GET'&&path==='/api/career/enrolments'){
    const uid=await authenticate(req),snap=await storeFactory(uid).state.collection('study').get()

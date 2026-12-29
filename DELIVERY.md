@@ -57,6 +57,17 @@ F. Quantum — Quantum Readiness & Computing
 5. Quantum Readiness, Use Cases & Technology Evaluation
 
 
+## AWS and Azure courses
+Three Cloud courses follow Cloud Foundations: aws, azure and multicloud. Each has 4 modules, 12 lessons, 4 films, 4 module checks (12 questions), 2 labs, 2 simulators, 2 stories, 3 puzzles, 1 project, a final check (10 questions) and flashcards.
+
+- A new course needs its .md file, an entry in the areas list in backend/study.mjs, films in backend/study/films.json and an item in public/career-catalog.json. Items marked optional join a starter plan only when the learner's goal names them, and count in the foundation score only when finished.
+- The sixth field of the first line is the study time in minutes.
+- Module checks use * prompt|correct|distractor|distractor|reason. Final checks use ? with the same fields. The correct option comes first in the file, and the server decides where learners see it.
+- Labs use @ title|goal|minutes|cost|before you start, then + step|instruction|what you should see, then one > command per line. The last step of a lab with commands must be Clean up.
+- Simulators use % id|title|brief. The rules are in public/cloud-sims.js. tests/courses.test.mjs checks that each one can be solved.
+- Render films with node production/render.mjs aws azure multicloud (Windows voice, Chrome or Edge). Captions come from the same script. Check the licence of the voice before commercial use, or record a human voice.
+- Lab commands were checked for syntax against AWS CLI 2.17 and Azure CLI 2.64. They were not run in a live account. An engineer should run each lab once and review the lessons before they are described as expert reviewed.
+
 ## Checkpoint
 Published unit manifest in backend/study.mjs. Cloud 01 has 4 modules, 12 written lessons, 4 short synthetic voice explainers, 20 questions, 2 two-step workplace decisions, 2 sequence exercises and 1 project. Each other stream has 1 opening module, 3 lessons, 5 questions, 1 two-step decision, 1 sequence exercise and 1 project. These are concise introductory materials. No course has passed the full long-form editorial and media standard.
 

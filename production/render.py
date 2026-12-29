@@ -11,7 +11,7 @@ def font(size):
  return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',size)
 with tempfile.TemporaryDirectory() as tmp:
  os.chdir(tmp)
- for i,(title,scenes) in enumerate(json.loads((root/'backend/study/films.json').read_text())):
+ for i,(title,scenes) in enumerate(json.loads((root/'backend/study/films.json').read_text(encoding='utf-8'))['cloud']):
   out=str(root/'public/media/cloud')+str(i)
   subs='WEBVTT\n\n'
   clock=0

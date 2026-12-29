@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.671
+A queue connects two systems that do not work at the same time.
+
+00:00:03.891 --> 00:00:05.679
+One system leaves a message.
+
+00:00:05.899 --> 00:00:07.649
+The other takes it when it is ready.
+
+00:00:08.400 --> 00:00:13.728
+In Amazon SQS, a received message is hidden for thirty seconds by default.
+
+00:00:13.948 --> 00:00:16.741
+The receiver must finish and delete it in that time.
+
+00:00:17.500 --> 00:00:20.781
+Now the receiver charges the customer and then crashes.
+
+00:00:21.001 --> 00:00:22.670
+It never deleted the message.
+
+00:00:22.890 --> 00:00:25.864
+After the timeout, the message appears again.
+
+00:00:26.600 --> 00:00:29.985
+A second receiver takes the same order and charges again.
+
+00:00:30.205 --> 00:00:31.695
+The queue did nothing wrong.
+
+00:00:31.915 --> 00:00:34.215
+It promises to deliver at least once.
+
+00:00:35.000 --> 00:00:36.718
+The solution is in the receiver.
+
+00:00:36.938 --> 00:00:39.477
+Save the order number together with the result.
+
+00:00:39.697 --> 00:00:43.168
+If the number is already there, do not charge again.
+
+00:00:43.900 --> 00:00:45.682
+Some messages never work.
+
+00:00:45.902 --> 00:00:49.454
+After a few attempts, move them to a dead letter queue.
+
+00:00:49.674 --> 00:00:53.297
+Look at it every day, because each message is a customer.
+
