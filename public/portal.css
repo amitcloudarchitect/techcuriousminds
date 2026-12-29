@@ -353,7 +353,7 @@ body #main.showroom:not(.front),body #main.platform-page,.inside #main{
 #main :is(h1,h2,h3){line-height:1.23;letter-spacing:-.028em;text-wrap:balance}
 #main .eyebrow{margin-bottom:18px;line-height:1.55}
 #main .welcome-line h1{line-height:1.15;letter-spacing:-.035em}
-#main .welcome-line p{margin:26px auto 0;max-width:65ch;line-height:1.75}
+#main .welcome-line p{margin:26px auto 0;max-width:min(100%,960px);line-height:1.75}
 #main #reel{margin-top:clamp(32px,3.4vw,52px)}
 #main .goal-buttons{gap:14px;margin-bottom:32px}
 #main #scene{padding-block:clamp(44px,4vw,64px);gap:7%}
