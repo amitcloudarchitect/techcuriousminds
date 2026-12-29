@@ -15,7 +15,7 @@ Connect technology discovery, practical learning, career development and communi
 
 ## Data and boundaries
 
-Existing learner progress remains scoped to the Firebase user ID in this browser. New onboarding preferences and saved demonstration events are stored on this device, scoped to a user when signed in. Guest preferences are separate. No cross-device storage is claimed. No real registrations, prizes, rankings, members or event dates are invented.
+Existing learner progress remains scoped to the Firebase user ID in this browser. New onboarding preferences and saved demonstration events are stored on this device, scoped to a user when signed in. Guest preferences are separate. Signed-in progress is stored in the learner's account. See Account data in CAREER_PLANNING.md. No real registrations, prizes, rankings, members or event dates are invented.
 
 Each technology area has an introductory course and three roadmap stages. Estimates are editorial guidance for the sample activities. Events have undated sample agendas. Calendar previews use a date chosen by the visitor and describe a personal reminder, never an actual scheduled event.
 

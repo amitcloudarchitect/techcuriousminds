@@ -1,6 +1,6 @@
 # Enable learner authentication
 
-The app uses Firebase Authentication. Public pages remain accessible. Learning routes require a Firebase user. Progress is currently stored per Firebase UID in browser local storage, with no cloud sync. Route gating controls the interface. No paid content or privileged backend API is protected by this client gate.
+The app uses Firebase Authentication. Public pages remain accessible. Learning routes require a Firebase user. Signed-in progress is stored in the learner's account. See Account data in CAREER_PLANNING.md. Route gating controls the interface. No paid content or privileged backend API is protected by this client gate.
 
 ## Configure providers
 

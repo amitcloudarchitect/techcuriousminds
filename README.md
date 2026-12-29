@@ -18,7 +18,7 @@ Choose the region for your audience. Deployment may incur charges. Test the gene
 
 ## Curriculum
 
-Edit public/topics.js for concepts, scenarios, answers, career briefs and planned labs. The Cloud lab and game use fictional capacity and prices. They provision no infrastructure. Progress and bookmarks use browser local storage. No login, billing or cross-device sync is enabled.
+Edit public/topics.js for concepts, scenarios, answers, career briefs and planned labs. The Cloud lab and game use fictional capacity and prices. They provision no infrastructure. Signed-in progress is stored in the learner's account. See Account data in CAREER_PLANNING.md. No billing is enabled.
 
 Next Cloud sequence: compute and scaling, storage, networking, identity, containers, hybrid connectivity and recovery. Include a beginner walkthrough, a job-oriented exercise and an architecture trade-off for each module.
 
@@ -44,7 +44,7 @@ Read PRODUCT_BRIEF.md for scope and delivery decisions. The existing plain JavaS
 
 Public destinations include Explore, learning areas, course previews, Practice & Play, Challenges & Hackathons, Events, Career Hub and Community. The onboarding form makes a deterministic recommendation from the visitor's goal, experience, interests, role and weekly time. It is not a validated skills assessment.
 
-The signed-in overview shows a weighted learning score, one next activity, expandable category details and saved events. See ASSESSMENTS_AND_DISCOVERY.md for scoring and AI CV review configuration. No mock user login or fabricated community activity is provided. New platform preferences use a separate tcm-platform:<user ID or guest> browser-storage key. Original tcm:<user ID> progress keys are unchanged. These records do not sync across devices.
+The signed-in overview shows a weighted learning score, one next activity, expandable category details and saved events. See ASSESSMENTS_AND_DISCOVERY.md for scoring and AI CV review configuration. No mock user login or fabricated community activity is provided. New platform preferences use a separate tcm-platform:<user ID or guest> browser-storage key. Original tcm:<user ID> progress keys are unchanged. Signed-in progress is stored in the learner's account. See Account data in CAREER_PLANNING.md.
 
 Events are fictional, undated samples. Filters and month navigation work, but no real event feed, registrations or external registration links are connected. Calendar download creates an all-day PERSONAL reminder on the visitor's chosen date, with the sample status stated in the file. Saving a demonstration event does not register or reserve attendance.
 

@@ -262,7 +262,7 @@ function shell(page){
    const i=Number($('#aspiration').value),draft=cReadDraft()
    if(!draft.goals.some(g=>g.text)&&!draft.guided){
     draft.goals=[{text:journeys[i].label,kind:journeys[i].kind}]
-    try{localStorage[cKey()]=JSON.stringify({profile:draft,step:0})}catch{}
+    cProfile=draft;cStep=0;cLocalSave()
    }
    location.hash='goal'
   }
@@ -279,7 +279,9 @@ function spaceRead(key,fallback){
  try{return JSON.parse(localStorage['space:'+learner.uid+':'+key])??fallback}catch{return fallback}
 }
 function spaceSave(key,value){
+ if(JSON.stringify(spaceRead(key,null))===JSON.stringify(value))return
  try{localStorage['space:'+learner.uid+':'+key]=JSON.stringify(value)}catch{}
+ aMark(key==='learning-area'?'learningArea':key)
 }
 function practiceRecord(id){
  try{return JSON.parse(localStorage['tcm-role-practice:'+learner.uid+':'+id])}catch{return null}
@@ -351,7 +353,7 @@ async function dashboard(page){
   if(page==='scores')host.innerHTML=title('Skills & scores')+summary+
    `<p>The dashboard uses your active plan or target technology, and the full catalogue before you choose a goal. Core course activities earn proportional credit. Your best course check also contributes to knowledge checks. Role scores combine shared technology activities with that role’s quiz and interview practice. Technology scores include all roles in that area. Unattempted work counts as zero. Missing activity types are excluded and the remaining weights rescaled.</p><section class="slate">${target.categories.map(([name,w,a])=>meters(name+' · '+w+'% weight',Math.round(a.reduce((x,y)=>x+y,0)*100/a.length))).join('')}</section>
    <p>Projects and interviews are self-reported practice. Roles in one area share a three-question check. A score measures activity and quiz results, not verified competence.</p>${topics.map(([name],i)=>`<details class="slate"><summary>${name} · ${points(areaRows(i),roles.filter(r=>r.area===i),checks).value} / 100</summary>${roles.filter(r=>r.area===i).map(r=>meters(r.name,forRole(r))+portalLink('self-assessment/'+r.id,checks[r.id]?'Review gaps · '+checks[r.id].correct+'/3 correct':'Take role check')).join('')}</details>`).join('')}`
-  if(page==='rewards')host.innerHTML=title('Achievements')+stats+'<p>20 XP per completed activity, 5 per correct role answer and 10 per interview. Repeats never stack. Every 100 XP unlocks a new level. Streaks count consecutive days of activity on this device.</p>'+badges.map(([label,on])=>`<div class="slate">${on?'★ Earned':'○ Locked'} · ${label}</div>`).join('')+portalLink('league','Weekly leaderboard')+portalLink('challenges','Hackathon briefs')
+  if(page==='rewards')host.innerHTML=title('Achievements')+stats+'<p>20 XP per completed activity, 5 per correct role answer and 10 per interview. Repeats never stack. Every 100 XP unlocks a new level. Streaks count consecutive days of activity.</p>'+badges.map(([label,on])=>`<div class="slate">${on?'★ Earned':'○ Locked'} · ${label}</div>`).join('')+portalLink('league','Weekly leaderboard')+portalLink('challenges','Hackathon briefs')
   if(page==='settings')host.innerHTML=title('Profile & preferences')+mygoal+portalLink('career/resume','Professional profile')+portalLink('discovery','Privacy & employer visibility')+'<button class="btn" onclick="toggleTheme()">Switch theme</button>'
   if(page==='certs')host.innerHTML=title('Certification planning')+'<p>Choose a certification goal and review official sources before scheduling an exam.</p>'+portalLink('goal','Plan my preparation')+cCerts.map(c=>`<section class="slate">${cEscape(c.name||c.title||c.id)} · <a href="${cEscape(c.source)}">Official guide</a> · Checked ${cEscape(c.checkedAt)}</section>`).join('')
   if(page==='dashboard'){

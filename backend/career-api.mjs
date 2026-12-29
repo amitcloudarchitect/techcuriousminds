@@ -5,6 +5,7 @@ import {getAuth} from 'firebase-admin/auth'
 import {getFirestore} from 'firebase-admin/firestore'
 import {z} from 'zod'
 import {randomUUID} from 'node:crypto'
+import {mergeWorkspace} from './progress.mjs'
 import {catalog,byId,certifications,baselines,dateSchema,profileSchema,planSchema,starter,validatePlan,schedule,activityIds,grade,generateAI} from './planning.mjs'
 const id=z.string().uuid(),text=z.string().max(800)
 const now=()=>new Date().toISOString()
@@ -27,6 +28,7 @@ async function readState(uid,storeFactory=accountRefs){
  s.review=s.reviewVersion?(await plans.doc(s.reviewVersion).get()).data()||null:null
  return s
 }
+async function accountDraft(state){const s=(await state.get()).data()||{};return {draft:s.draft||null,draftAt:s.draftAt||s.updatedAt||''}}
 export async function readBody(req){
  let n=0;const chunks=[]
  for await(const chunk of req){n+=chunk.length;if(n>40000)throw fail(413,'This request is too large. Shorten the job description or notes.');chunks.push(Buffer.from(chunk))}
@@ -73,13 +75,22 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=a
   if(req.method==='GET'&&path==='/api/career/sample'){const profile=sampleProfile(new URL(req.url,'http://localhost').searchParams.get('area')==='2'?2:0);respond(res,200,{profile,plan:starter(profile),schedule:schedule(starter(profile),profile.hours,''),origin:'Illustrative catalogue sample, not AI-generated',certification:null});return true}
   const uid=await authenticate(req)
   if(req.method==='GET'&&path==='/api/career/state'){respond(res,200,await readState(uid,storeFactory));return true}
+  if(req.method==='GET'&&path==='/api/career/workspace'){
+   const {state}=storeFactory(uid),items=(await state.collection('data').doc('workspace').get()).data()||{}
+   respond(res,200,{items,...await accountDraft(state)});return true
+  }
   if(!['POST','PUT'].includes(req.method))throw fail(405,'This operation is not supported.')
   if(!(req.headers['content-type']||'').includes('application/json'))throw fail(415,'Send this request as JSON.')
   const body=await readBody(req),{db,state,plans}=storeFactory(uid)
+  if(req.method==='PUT'&&path==='/api/career/workspace'){
+   const ref=state.collection('data').doc('workspace')
+   const items=await db.runTransaction(async tx=>{const next=mergeWorkspace((await tx.get(ref)).data(),body);tx.set(ref,next);return next})
+   respond(res,200,{items,...await accountDraft(state)});return true
+  }
   if(req.method==='PUT'&&path==='/api/career/draft'){
    const {profile,expectedRevision}=z.object({profile:profileSchema,expectedRevision:z.number().int().min(0)}).strict().parse(body)
-   const revision=await db.runTransaction(async tx=>{const s={...defaultState(),...(await tx.get(state)).data()};if(s.revision!==expectedRevision)throw fail(409,'The account draft changed in another tab. Reload your account draft before saving.');tx.set(state,{...s,draft:profile,revision:s.revision+1,updatedAt:now()});return s.revision+1})
-   respond(res,200,{revision,savedAt:now()});return true
+   const savedAt=now(),revision=await db.runTransaction(async tx=>{const s={...defaultState(),...(await tx.get(state)).data()};if(s.revision!==expectedRevision)throw fail(409,'The account draft changed in another tab. Reload your account draft before saving.');tx.set(state,{...s,draft:profile,draftAt:savedAt,revision:s.revision+1,updatedAt:savedAt});return s.revision+1})
+   respond(res,200,{revision,savedAt});return true
   }
   if(req.method==='POST'&&path==='/api/career/assessment'){
    const results=grade(z.object({answers:z.record(z.string(),z.number())}).strict().parse(body).answers)

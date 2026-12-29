@@ -5,7 +5,7 @@ const link=(url,label,cls='btn')=>`<a class="${cls}" href="#${url}">${label} ${i
 let saved=[],done=[]
 let learner=null,authResolved=false
 
-function persist(){try{if(learner)localStorage['tcm:'+learner.uid]=JSON.stringify([saved,done])}catch{$('#storage-notice').textContent='Progress available for this session only'}}
+function persist(){try{if(learner)localStorage['tcm:'+learner.uid]=JSON.stringify([saved,done])}catch{$('#storage-notice').textContent='Progress available for this session only'}aMark('progress')}
 function complete(id){if(!done.includes(id))done.push(id);persist()}
 
 function search(){
@@ -136,6 +136,7 @@ window.setLearner=user=>{
  careerOnSignIn(user)
  learner=user;saved=[];done=[]
  if(user)try{[saved,done]=JSON.parse(localStorage['tcm:'+user.uid]||'[[],[]]')}catch{}
+ const open=()=>{
  if(user&&['login','signup'].includes(location.hash.slice(1))){
   const next=sessionStorage.getItem('studyReturn')||''
   sessionStorage.removeItem('studyReturn')
@@ -143,6 +144,15 @@ window.setLearner=user=>{
   sessionStorage.removeItem('employerAccess')
  }
  else render()
+ }
+ if(!user){open();return}
+ // On a browser that has not loaded this account yet, wait briefly so saved work shows first.
+ if(aMeta(user.uid).ready){open();aPull();return}
+ Promise.race([aPull(false),new Promise(resolve=>setTimeout(()=>resolve('slow'),6000))]).then(result=>{
+  if(learner!==user)return
+  open()
+  if(result==='slow')aPull()
+ })
 }
 const outcomes=['Design resilient cloud infrastructure','Turn raw data into reliable insights','Build AI grounded in useful information','Design APIs that handle retries safely','Understand quantum measurement','Apply least-privilege access']
 function landing(){
@@ -161,7 +171,7 @@ function landing(){
 <section class="preview-section"><div class="preview-intro"><div class="eyebrow">TAKE A LITTLE TEST DRIVE</div><h2>Get a feel for it.<br><span class="gradient-text">Try a real concept.</span></h2><p>Can you keep a busy website online after a server fails? Explore this sample lesson before signing in.</p><span class="preview-badge">PRACTICE SIMULATION</span><div class="preview-note">${icon('lab',22)} A safe simulation. No cloud resources or charges.</div></div><div class="sample-panel"><div class="sample-header"><span class="live-dot"></span> CLOUD / RESILIENCE <span class="level">Sample lesson</span></div><div role="tablist" aria-label="Sample lesson"><button role="tab" id="tab-concept" aria-controls="sample-content" aria-selected="true" onclick="sampleTab('concept')">01. Understand</button><button role="tab" id="tab-try" aria-controls="sample-content" aria-selected="false" tabindex="-1" onclick="sampleTab('try')">02. Experiment</button><button role="tab" id="tab-apply" aria-controls="sample-content" aria-selected="false" tabindex="-1" onclick="sampleTab('apply')">03. Apply</button></div><div id="sample-content" role="tabpanel" aria-labelledby="tab-concept" tabindex="0"></div></div></section>
 <section class="benefits"><div class="eyebrow">MAKE YOUR LEARNING COUNT</div><h2>For the work you want to do.</h2><div class="benefit-layout"><article class="benefit-lead"><span>01 / BUILD CONFIDENCE</span><h3>Know why.<br>Learn how.<br><em>Show what you can do.</em></h3><p>Connect the theory to a practical decision, then explain the trade-off.</p></article><div class="benefit-list"><article><span>↗</span><div><h3>Explore a new direction</h3><p>Try an introduction before committing to a technology or career path.</p></div></article><article><span>⌘</span><div><h3>Bring learning into your work</h3><p>Practise capacity planning, API reliability and other decisions engineers make.</p></div></article><article><span>✧</span><div><h3>Give your next interview substance</h3><p>Use the career briefs to build projects and explain your choices.</p></div></article></div></div></section>
 <section class="closing"><div class="closing-art" aria-hidden="true">✳</div><div class="eyebrow">STAY CURIOUS. START SMALL. KEEP BUILDING.</div><h2>Your next “I made that”<br>starts here.</h2><p>Free introductions across six technology areas.<br>Advanced labs are planned as the curriculum grows.</p>${link('paths','Find Your Starting Point')}<a class="closing-secondary" href="#career">Explore career projects ↗</a></section>
-<section class="faq"><h2>A few things you might be wondering.</h2><details><summary>Do I need experience to start?</summary><p>Begin with an introductory concept. If you already work in technology, explore a workplace project brief and extend it with your own constraints.</p></details><details><summary>What can I try right now?</summary><p>Each subject has an introduction and a challenge. Cloud also has a simulated capacity lab and a scaling game. More activities are planned.</p></details><details><summary>When do I need an account?</summary><p>The sample lesson is open to everyone. Sign in to enter a learning path and save progress on this device.</p></details></section>`
+<section class="faq"><h2>A few things you might be wondering.</h2><details><summary>Do I need experience to start?</summary><p>Begin with an introductory concept. If you already work in technology, explore a workplace project brief and extend it with your own constraints.</p></details><details><summary>What can I try right now?</summary><p>Each subject has an introduction and a challenge. Cloud also has a simulated capacity lab and a scaling game. More activities are planned.</p></details><details><summary>When do I need an account?</summary><p>The sample lesson is open to everyone. Sign in to enter a learning path and save progress to your account.</p></details></section>`
 }
 let sampleMode='concept'
 function sampleTab(mode){

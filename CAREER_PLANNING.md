@@ -6,9 +6,13 @@ The public homepage promotes goal-led learning with a live sample-goal selector.
 
 The five-step goal flow captures multiple ambitions, a primary priority, experience, confidence, prior work, certifications, schedule, learning methods, budget, environment access and optional job-description text. Browser drafts resume after reload. A visitor draft is copied to the signed-in user's local draft only when that user has no existing local career draft. Existing account plans and original browser lesson history are not overwritten.
 
-Authenticated account storage, baseline results, candidate plans, active versions and activity feedback use backend APIs. The account store must be configured first. No mock account or production authentication bypass is supplied. Existing device-local lesson logs remain separate from career-plan records.
+Authenticated account storage, baseline results, candidate plans, active versions and activity feedback use backend APIs. The account store must be configured first. No mock account or production authentication bypass is supplied. Lesson activity is stored in the account separately from career-plan records.
 
 A Gemini proposal or a labelled catalogue starter is reviewed before activation. The server validates response structure, content IDs and prerequisites. Schedule effort comes from catalogue estimates. Candidates retain their original offered activities so learners can deselect and restore them. Activation checks the expected active version, archives the old version and preserves all progress records.
+
+## Account data
+
+GET and PUT /api/career/workspace store completed activities, saved paths, sample events, the project checklist, active days, onboarding choices and role-check answers in careerLearners/{encodedUid}/private/state/data/workspace. public/account.js keeps a per-user browser cache, uploads changes and retries after an outage. Completed activities and active days merge across devices. For other items the latest saved change wins. Role checks are regraded by the server. Goal drafts save automatically to the career state and the most recent draft wins. Guest choices and the light or dark theme stay in the browser.
 
 ## Configure production services
 
