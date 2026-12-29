@@ -34,6 +34,7 @@ export function parseCourse(id){
    sims.push({id,title,brief})
   }else if(line.startsWith('$ '))project=fields
   else if(line.startsWith(': '))glossary.push(fields)
+  else if(!labs.length&&slide?.kind==='code'&&/^>( |$)/.test(line))slide.items.push(line.slice(2))
   else if(labs.length&&line.startsWith('> '))step.commands.push(line.slice(2))
   else if(line.trim())(slide||m.lessons.at(-1)).text.push(line)
  }

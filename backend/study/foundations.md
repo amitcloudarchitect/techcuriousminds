@@ -241,7 +241,7 @@ The next lesson goes one step further and hides the servers completely.
 = flow|A function waits for an event|Event: a photo is uploaded|Function starts|Makes a small copy|Function ends
 A function is a small piece of code that runs when something happens. The event can be a web request, a new file, a message or a time of day. AWS Lambda and Azure Functions are the main services.
 If a hundred photos arrive at once, the provider runs many copies next to each other. If no photo arrives, nothing runs.
-= cards|Strengths and limits|No servers to update|Pay only while it runs|Time limit: 15 minutes at most on Lambda|Cold start: the first call can be slower
+= cards|Strengths and limits|No servers to update|Pay only while it runs|Time limit: 30 minutes at most on Lambda|Cold start: the first call can be slower
 Functions are excellent for short jobs that happen now and then. They are a poor choice for work that runs for hours without a break. There a server or a container is often cheaper and simpler.
 The limits of Azure Functions depend on the plan you choose, so look them up before you design a long job.
 = cards|Platforms for web applications|Azure App Service: bring code, get a website|AWS Elastic Beanstalk: bring code, it creates the servers|You still do: code, settings, access and data
@@ -254,7 +254,7 @@ Green Basket now has a place to run its programs. The next two modules connect i
 * What does a health check decide?|Whether a server receives requests|How much a server costs|Who may sign in|A server that fails the check gets no more customers until it is well.
 * Why set a maximum size for an autoscaling group?|To limit the cost if something goes wrong|To make servers start faster|Because zones have only eight servers|Without a limit, an error or attack could start a very large number of servers.
 * What does a container share with other containers on the same host?|The core of the operating system|Its private files|Its password|That is why containers are small and start fast.
-* A job runs for six hours every night. Which service is a poor fit?|AWS Lambda|A virtual machine|A container|A Lambda function can run for 15 minutes at most.
+* A job runs for six hours every night. Which service is a poor fit?|AWS Lambda|A virtual machine|A container|A normal Lambda function can run for 30 minutes at most.
 # Networking basics|Microsoft Learn • Fundamentals of computer networking|https://learn.microsoft.com/en-us/training/modules/network-fundamentals/
 ## IP addresses
 = cards|An IPv4 address|203.0.113.25|Four numbers, each from 0 to 255|32 bits in total|Every device in a network needs its own

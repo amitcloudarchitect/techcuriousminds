@@ -63,14 +63,21 @@ backend/study/foundations.md is a complete beginner course: 12 modules, 50 lesso
 The earlier Cloud course keeps its id (cloud) and its saved progress. It is now called Cloud Troubleshooting Workshop: Networks & Access and follows the foundations.
 
 - A lesson becomes a slide lesson when it contains = lines: = kind|title|item|item, followed by one paragraph per line. The paragraphs are the teaching text below the slide.
-- Kinds: say (one statement), cards, flow (boxes with arrows), steps (numbered), stack (layers), nest (boxes inside boxes), table (header and rows, cells separated by ;) and ask (quick check: right answer|wrong|wrong|reason).
+- Kinds: say (one statement), cards, flow (boxes with arrows), steps (numbered), stack (layers), nest (boxes inside boxes), table (header and rows, cells separated by ;) , code (see below) and ask (quick check: right answer|wrong|wrong|reason).
+- A code slide has only a title: = code|title. The next lines begin with > and hold the code. The characters | and ; are allowed there. The teaching text follows.
 - In an item, the text before the first colon and space is the bold label. Do not use | or ; for anything else in these fields.
 - public/slides.js draws the slides and public/studio.css holds the styles. The slide number is saved with the lesson in the learner's account.
 - Do not reorder published lessons or questions, because progress is stored by position.
 - Prices, free offers and support plan names change. They were checked on 2026-12-29. Review them every six months.
 
 ## AWS and Azure courses
-Three provider courses follow Cloud Foundations: aws, azure and multicloud. Each has 4 modules, 12 lessons, 4 films, 4 module checks (12 questions), 2 labs, 2 simulators, 2 stories, 3 puzzles, 1 project, a final check (10 questions) and flashcards.
+Three provider courses follow Cloud Foundations: aws, azure and multicloud.
+
+The aws and azure courses are complete courses with slides and text. Each has 10 modules, 41 lessons, 205 slides, 10 module checks (50 questions), a final check (30 questions), 4 labs, 3 simulators, 4 stories, 5 puzzles, 1 project and 24 flashcards. Modules 1 to 4 also have a short optional film from the first version. One system runs through each course: a small online shop on AWS and a clinic booking system on Azure.
+
+The first three lessons of modules 1 to 4, and the first questions, labs, simulators, stories and puzzles, keep their old positions, so earlier progress still fits. A test protects this order. A learner who finished the first version sees the new parts as open.
+
+The multicloud course has 4 modules, 12 lessons, 4 films, 4 module checks (12 questions), 2 labs, 2 simulators, 2 stories, 3 puzzles, 1 project, a final check (10 questions) and flashcards.
 
 - A new course needs its .md file, an entry in the areas list in backend/study.mjs, films in backend/study/films.json and an item in public/career-catalog.json. Items marked optional join a starter plan only when the learner's goal names them, and count in the foundation score only when finished.
 - The sixth field of the first line is the study time in minutes.
@@ -78,7 +85,7 @@ Three provider courses follow Cloud Foundations: aws, azure and multicloud. Each
 - Labs use @ title|goal|minutes|cost|before you start, then + step|instruction|what you should see, then one > command per line. The last step of a lab with commands must be Clean up.
 - Simulators use % id|title|brief. The rules are in public/cloud-sims.js. tests/courses.test.mjs checks that each one can be solved.
 - Render films with node production/render.mjs aws azure multicloud (Windows voice, Chrome or Edge). Captions come from the same script. Check the licence of the voice before commercial use, or record a human voice.
-- Lab commands were checked for syntax against AWS CLI 2.17 and Azure CLI 2.64. They were not run in a live account. An engineer should run each lab once and review the lessons before they are described as expert reviewed.
+- Lab commands were checked for syntax against AWS CLI 2.17 and Azure CLI 2.64. The Python function and the queue settings of the AWS lab were also run locally. The Bicep file and the CloudFormation template were not compiled or deployed. No lab was run in a live account. An engineer should run each lab once and review the lessons before they are described as expert reviewed.
 
 ## Checkpoint
 Published unit manifest in backend/study.mjs. Cloud 01 has 4 modules, 12 written lessons, 4 short synthetic voice explainers, 20 questions, 2 two-step workplace decisions, 2 sequence exercises and 1 project. Each other stream has 1 opening module, 3 lessons, 5 questions, 1 two-step decision, 1 sequence exercise and 1 project. These are concise introductory materials. No course has passed the full long-form editorial and media standard.

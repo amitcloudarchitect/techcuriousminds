@@ -78,6 +78,21 @@ const cloudSims={
     ['Do you pay for no more than 5 servers?',servers<=5,'You pay for '+servers+' servers all the time.']]
   }
  },
+ 'aws-queue':{
+  note:'A simplified model. The function needs up to 40 seconds for a group of 10 order emails. A standard queue delivers each message at least once.',
+  controls:[
+   ['hidden','Visibility timeout of the queue',['30 seconds','4 minutes','12 hours'],0],
+   ['batch','When 1 of 10 messages fails, the function',['Reports the whole group as failed','Reports only the failed message','Reports success for all'],0],
+   ['twice','Before it sends an email, the function',['Sends without a check','Checks for an earlier email'],0],
+   ['dead','A message that fails 3 times',['Is tried until it expires','Moves to a second queue','Second queue with an alarm'],0]],
+  run:s=>[
+   ['Can the function finish before the message appears again?',s.hidden>0,s.hidden?'The message stays hidden for longer than the 40 seconds of work.':'After 30 seconds the message is visible again, although the function is still working.'],
+   ['Is a message tried again soon after a crash?',s.hidden<2,s.hidden===2?'After a crash, the message stays hidden for up to 12 hours. The customer waits.':'The message comes back after a short time.'],
+   ['Do nine good emails stay finished when one fails?',s.batch!==0,s.batch===0?'All ten messages come back to the queue because of one bad address.':'The good messages are deleted from the queue.'],
+   ['Is a failed email tried again?',s.batch!==2,s.batch===2?'The queue deletes the message, so the failed email is lost.':'The failed message returns to the queue.'],
+   ['Does a customer get only one email if a message arrives twice?',s.twice===1,s.twice===1?'The function finds the order number and skips the second email.':'Each delivery sends an email. A standard queue can deliver twice, even with good settings.'],
+   ['Does a person hear about a message that never works?',s.dead===2,['It is tried again and again, and then it disappears without a word.','It waits in the second queue, but nobody knows.','The alarm rings at the first message.'][s.dead]]]
+ },
  'azure-nsg':{
   note:'A simplified model of incoming rules on the application subnet. The default rules of Azure are always active.',
   controls:[
@@ -93,6 +108,21 @@ const cloudSims={
     ['Is port 8080 closed to the internet?',s.from!==2,s.from===2?'The rule opens the application to everyone.':'No allow rule covers the internet, so default rule 65500 denies it.'],
     ['Can administrators connect safely?',s.admin===1,['Anyone on the internet can try to sign in on port 22.','Bastion connects through the browser, and the server needs no public address.','Nobody can repair the server.'][s.admin]]]
   }
+ },
+ 'azure-release':{
+  note:'A simplified model of a release with App Service deployment slots. Version 2 needs a new column in the database.',
+  controls:[
+   ['way','How version 2 goes live',['Directly over production','Staging slot, then swap'],0],
+   ['db','The name of the test database is',['A normal setting of the slot','Marked as a slot setting'],0],
+   ['column','The change of the database',['Add new, delete old column','Only add the new column'],0],
+   ['old','After the release, version 1',['Is deleted at once','Stays ready in the slot'],0],
+   ['watch','After the release you look at',['The processor of the server','Bookings and errors'],0]],
+  run:s=>[
+   ['Is the page available during the release?',s.way===1,s.way===1?'Azure warms up the new version before the change.':'The application restarts, and patients see errors for a moment.'],
+   ['Do patients see only real data?',s.way===0||s.db===1,s.way===0?'No slot is used, so no test setting can move. The first test shows the price of this.':s.db===1?'The test database stays with the staging slot.':'The setting moves with the swap. Patients see names from the test system.'],
+   ['Can version 1 still work with the database?',s.column===1,s.column===1?'Version 1 ignores the new column.':'Version 1 looks for the column that you deleted.'],
+   ['Can you go back in two minutes?',s.way===1&&s.old===1&&s.column===1,s.way===0?'You have to find and copy the old version again.':s.old===0?'Version 1 is gone, so you cannot swap back.':s.column===0?'You can swap, but version 1 fails without the old column.':'A second swap brings back version 1.'],
+   ['Do you notice when patients cannot book?',s.watch===1,s.watch===1?'The number that matters to patients is on the screen.':'A calm processor can also mean that nobody is able to book.']]
  },
  'azure-access':{
   note:'A simplified model of role assignments. The application must read files in the container “letters”. Payroll files are in another container of the same account.',

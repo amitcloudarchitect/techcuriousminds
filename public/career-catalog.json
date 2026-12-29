@@ -715,13 +715,15 @@
     "title": "AWS in Practice: Build and Run a Web Application",
     "area": 0,
     "type": "theory",
-    "minutes": 240,
+    "minutes": 600,
     "route": "study/aws",
     "skills": [
-      "AWS accounts and IAM",
-      "VPC networking",
-      "EC2, S3 and RDS",
-      "Scaling and releases on AWS"
+      "AWS accounts, organisations and IAM",
+      "VPC networking and network faults",
+      "EC2, S3, RDS and DynamoDB",
+      "Lambda, SQS and ECS",
+      "Security, encryption and incident response on AWS",
+      "CloudFormation, monitoring and cost control"
     ],
     "prerequisites": [],
     "status": "available",
@@ -732,13 +734,15 @@
     "title": "Azure in Practice: Build and Run a Business Application",
     "area": 0,
     "type": "theory",
-    "minutes": 240,
+    "minutes": 600,
     "route": "study/azure",
     "skills": [
-      "Azure roles and identities",
-      "Virtual networks and NSGs",
-      "App Service, Storage and SQL Database",
-      "Deployment slots and Bicep"
+      "Azure roles, policies and identities",
+      "Virtual networks, NSGs and network faults",
+      "App Service, virtual machines and Storage",
+      "Azure SQL Database and Cosmos DB",
+      "Functions, Service Bus and Container Apps",
+      "Key Vault, Bicep, monitoring and cost control"
     ],
     "prerequisites": [],
     "status": "available",

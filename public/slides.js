@@ -12,6 +12,7 @@ const slideKinds={
   const names=head.split(';')
   return `<table class="sl-table"><thead><tr>${names.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.split(';').map((x,i)=>i?`<td data-name="${names[i]}">${x}</td>`:`<th scope="row">${x}</th>`).join('')}</tr>`).join('')}</tbody></table>`
  },
+ code:lines=>`<pre class="sl-code" tabindex="0"><code>${lines.join('\n').replaceAll('&','&amp;').replaceAll('<','&lt;')}</code></pre>`,
  ask:([right,...rest])=>{
   const why=rest.pop(),options=[right,...rest].map((text,i)=>({text,ok:!i})).sort((a,b)=>a.text.localeCompare(b.text))
   return `<div class="sl-ask">${options.map(o=>`<button type="button" data-ok="${o.ok?1:''}">${o.text}</button>`).join('')}<p role="status" data-why="${why.replaceAll('"','&quot;')}">Choose an answer. It is not scored.</p></div>`
@@ -50,7 +51,7 @@ function renderDeck(host,lesson,start,{onSlide,onEnd}){
   clearTimeout(timer);timer=setTimeout(()=>{if(host.isConnected)onSlide(at)},1500)
  }
  host.onkeydown=e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey)return
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('.sl-code'))return
   if(e.key==='ArrowRight'){e.preventDefault();go(at+1)}
   if(e.key==='ArrowLeft'){e.preventDefault();go(at-1)}
  }

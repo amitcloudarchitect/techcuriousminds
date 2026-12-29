@@ -102,14 +102,14 @@ test('studio validates catalogue, lessons, media and grades across accounts',asy
   const path='study/'+c.id
   assert.equal((await request(path,{auth:false})).status,401)
   for(const m of c.modules){
-   if(c.id!=='foundations')assert.equal(m.lessons.length,3)
+   if(!['foundations','aws','azure'].includes(c.id))assert.equal(m.lessons.length,3)
    assert.ok(m.lessons.every(l=>[...l.text,...(l.slides||[]).flatMap(s=>[...s.items,...s.text])].join(' ').split(/\s+/).length>=120))
    if(m.film)for(const ext of ['webm','vtt','png']){
     assert.ok(statSync('public/media/'+m.film+'.'+ext).size>500)
     assert.equal((await request('media/'+m.film+'.'+ext,{auth:false})).status,401)
    }
   }
-  assert.equal(c.questions.length,c.id==='foundations'?30:c.labs.length?10:c.modules.length*5)
+  assert.equal(c.questions.length,['foundations','aws','azure'].includes(c.id)?30:c.labs.length?10:c.modules.length*5)
   assert.equal(validKeys(c).length,new Set(validKeys(c)).size)
   const view=(await request(path,{store})).body.course
   const solve=(list,shown)=>list.map(([q,...rest],i)=>{

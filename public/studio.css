@@ -114,6 +114,9 @@
 .sl-table th,.sl-table td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #ffffff2b;color:#fff;background:none;overflow-wrap:normal}
 .sl-table thead th{color:#7fe6d6}
 .sl-table td{color:#dbe6ff}
+#main .sl-code{background:#070d1f;border:1px solid #ffffff2b;border-radius:12px;padding:16px 18px;margin:0;overflow-x:auto;color:#e4ecff;font:500 .92rem/1.6 ui-monospace,Consolas,monospace;tab-size:2}
+#main .sl-code code{font:inherit;color:inherit;background:none;padding:0;white-space:pre}
+@container (max-width:500px){#main .sl-code{font-size:.84rem;padding:12px}#main .sl-code code{white-space:pre-wrap;overflow-wrap:anywhere}}
 .sl-ask{display:grid;gap:10px}
 #st-body .sl-ask button{background:#ffffff14;color:#fff;border:1px solid #ffffff40;padding:13px 16px;margin:0;width:100%}
 #st-body .sl-ask button.right{background:#0d6662;border-color:#4fd8c4}
