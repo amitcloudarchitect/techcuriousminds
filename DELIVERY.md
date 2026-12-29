@@ -15,7 +15,7 @@ Keep draft files outside the release manifest. Use immutable IDs. Change version
 ## Production backlog
 
 A. Cloud — Cloud-Native & Hybrid Infrastructure
-1. Cloud Foundations, Networking & Identity
+1. Cloud Foundations, Networking & Security
 2. AWS Engineering Fundamentals
 3. Azure Engineering Fundamentals
 4. Containers, Kubernetes & Cloud-Native Operations
@@ -57,8 +57,20 @@ F. Quantum — Quantum Readiness & Computing
 5. Quantum Readiness, Use Cases & Technology Evaluation
 
 
+## Cloud Foundations (slides and text)
+backend/study/foundations.md is a complete beginner course: 12 modules, 50 lessons, 246 slides, 12 module checks (60 questions), a final check (30 questions), 4 labs, 3 simulators, 4 stories, 5 puzzles, 1 project and 39 flashcards. Its scope follows the public outlines of AZ-900 and CLF-C02. The text and diagrams are our own. One example, the shop Green Basket, runs through all lessons.
+
+The earlier Cloud course keeps its id (cloud) and its saved progress. It is now called Cloud Troubleshooting Workshop: Networks & Access and follows the foundations.
+
+- A lesson becomes a slide lesson when it contains = lines: = kind|title|item|item, followed by one paragraph per line. The paragraphs are the teaching text below the slide.
+- Kinds: say (one statement), cards, flow (boxes with arrows), steps (numbered), stack (layers), nest (boxes inside boxes), table (header and rows, cells separated by ;) and ask (quick check: right answer|wrong|wrong|reason).
+- In an item, the text before the first colon and space is the bold label. Do not use | or ; for anything else in these fields.
+- public/slides.js draws the slides and public/studio.css holds the styles. The slide number is saved with the lesson in the learner's account.
+- Do not reorder published lessons or questions, because progress is stored by position.
+- Prices, free offers and support plan names change. They were checked on 2026-12-29. Review them every six months.
+
 ## AWS and Azure courses
-Three Cloud courses follow Cloud Foundations: aws, azure and multicloud. Each has 4 modules, 12 lessons, 4 films, 4 module checks (12 questions), 2 labs, 2 simulators, 2 stories, 3 puzzles, 1 project, a final check (10 questions) and flashcards.
+Three provider courses follow Cloud Foundations: aws, azure and multicloud. Each has 4 modules, 12 lessons, 4 films, 4 module checks (12 questions), 2 labs, 2 simulators, 2 stories, 3 puzzles, 1 project, a final check (10 questions) and flashcards.
 
 - A new course needs its .md file, an entry in the areas list in backend/study.mjs, films in backend/study/films.json and an item in public/career-catalog.json. Items marked optional join a starter plan only when the learner's goal names them, and count in the foundation score only when finished.
 - The sixth field of the first line is the study time in minutes.

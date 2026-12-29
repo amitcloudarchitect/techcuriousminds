@@ -32,3 +32,21 @@ test('new courses contain every kind of activity',()=>{
   assert.equal(c.labs.length,2);assert.equal(c.sims.length,2);assert.equal(c.stories.length,2);assert.equal(c.games.length,3)
  }
 })
+test('every slide can be drawn and every lesson teaches with slides and text',()=>{
+ const {kinds,html}=vm.runInNewContext(readFileSync(new URL('../public/slides.js',import.meta.url),'utf8')+';({kinds:slideKinds,html:slideHtml})')
+ const c=courses.find(x=>x.id==='foundations'),titles=c.modules.flatMap(m=>m.lessons.map(l=>l.title))
+ assert.equal(c.modules.length,12);assert.equal(new Set(titles).size,titles.length)
+ for(const m of c.modules){
+  assert.ok(m.lessons.length>=4&&m.quiz.length===5,m.name)
+  for(const l of m.lessons){
+   assert.ok(l.slides.length>=4&&!l.text.length,l.title)
+   assert.equal(l.slides.filter(s=>s.kind==='ask').length,1,l.title+' needs one quick check')
+   for(const [i,s] of l.slides.entries()){
+    assert.ok(kinds[s.kind],s.kind);assert.ok(s.title&&s.text.length&&s.items.length,s.title)
+    if(s.kind==='table')for(const row of s.items)assert.equal(row.split(';').length,s.items[0].split(';').length,s.title+': '+row)
+    if(s.kind==='ask')assert.equal(new Set(s.items).size,4,s.title)
+    assert.ok(!/undefined|\[object/.test(html(s,i,l.slides.length)),s.title)
+   }
+  }
+ }
+})

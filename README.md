@@ -53,7 +53,7 @@ The public quiz and simulator work without an account. Existing authenticated co
 The browser suite covers 32 public routes at five widths, onboarding persistence, filters, public quiz, event calendars and reminder download, account-scoped saved events and paths, lesson completion, progress isolation, search, mobile navigation, keyboard tabs and reduced motion. Authentication is stubbed in browser tests. Real provider consent, email delivery and cloud synchronization are not tested by that suite. The Python browser suite predates the removal of the sample events, community and old landing pages and needs updating before its next use.
 
 
-The Cloud stream has four courses: Cloud Foundations, AWS in Practice, Azure in Practice, and AWS & Azure Architecture. See DELIVERY.md for the course format and film rendering.
+The Cloud stream has five courses: Cloud Foundations (a complete beginner course with slides and text), Cloud Troubleshooting Workshop, AWS in Practice, Azure in Practice, and AWS & Azure Architecture. See DELIVERY.md for the course format and film rendering.
 
 ## Career goal planning
 

@@ -1,6 +1,53 @@
 // Teaching simulators for the cloud courses. Nothing here connects to AWS or Azure.
 // Each run() returns tests as [question, passed, explanation]. All tests must pass to finish.
 const cloudSims={
+ 'cf-service':{
+  note:'The hours are rough examples for learning. Real work depends on the system and the team.',
+  controls:[
+   ['web','The web shop runs on',['Virtual machines','Managed web platform','Email software from a provider (SaaS)'],0],
+   ['db','The database runs on',['A virtual machine, installed by the team','A managed database service'],0],
+   ['photo','Small photo copies are made by',['A server that is always on','A function that starts on upload'],0],
+   ['label','The old label printer program needs its own Windows driver. It runs on',['Managed web platform','A virtual machine','A function'],0]],
+  run:s=>{
+   const hours=[6,1,0][s.web]+[6,1][s.db]+[3,0][s.photo]+[1,3,0][s.label]
+   return [
+    ['Can the team run its own shop code?',s.web!==2,s.web===2?'SaaS is a finished product. You cannot put your own shop into it.':'Your own code can run here.'],
+    ['Does the label printer program work?',s.label===1,s.label===1?'You control the operating system, so you can install the driver.':'You cannot install a Windows driver here. This program needs a virtual machine.'],
+    ['Do you pay nothing for photos when nobody uploads one?',s.photo===1,s.photo===1?'The function runs only when a photo arrives.':'The server costs money all night, even without a single photo.'],
+    ['Is the care of the servers possible in 10 hours per month?',hours<=10,'The parts need about '+hours+' hours per month.']]
+  }
+ },
+ 'cf-address':{
+  note:'The model counts addresses only. AWS and Azure each keep 5 addresses in every subnet. On Azure, one subnet can cover all zones, so you could use fewer subnets there.',
+  controls:[
+   ['net','Range of the whole network',['10.0.0.0/16','10.20.0.0/22','10.20.0.0/16'],0],
+   ['sub','Size of each subnet',['/26','/24','/18'],0],
+   ['zones','Zones',['1','2','3'],0]],
+  run:s=>{
+   const prefix=[26,24,18][s.sub],size=2**(32-prefix),count=(s.zones+1)*3,total=s.net===1?1024:65536,used=count*size,n=x=>x.toLocaleString('en')
+   return [
+    ['Can the network be connected to the office later?',s.net!==0,s.net===0?'The office uses the same range. A packet could not know which side is meant.':'The range is different from the range of the office.'],
+    ['Does each subnet have room for 200 servers?',size-5>=200,'A /'+prefix+' has '+n(size)+' addresses, and '+n(size-5)+' of them are free for you.'],
+    ['Do all subnets fit, with half of the network left for growth?',used<=total/2,'You need '+count+' subnets with '+n(used)+' addresses. The network has '+n(total)+'.'],
+    ['Does the shop survive the loss of one zone?',s.zones>0,s.zones?'The subnets are spread over '+(s.zones+1)+' zones.':'Everything is in one zone.']]
+  }
+ },
+ 'cf-access':{
+  note:'A simplified model. A real check also covers updates, backups, records and alerts.',
+  controls:[
+   ['admin','Remote control of the servers',['Port 22 is open to everyone','Port 22 is open to the office only','Session service, no open port'],0],
+   ['mfa','People sign in with',['Password only','Password and second factor'],0],
+   ['secret','The application opens the storage with',['A key in the code','A role or managed identity'],0],
+   ['rights','The application may',['Do everything in the account','Read and write orders','Only read orders'],0],
+   ['db','The database accepts connections from',['Everyone','All servers in the network','The application only'],0]],
+  run:s=>[
+   ['Are strangers kept away from remote control?',s.admin!==0,s.admin===0?'Programs on the internet will try passwords all day.':'There is no open port for strangers.'],
+   ['Can an administrator help from home at night?',s.admin!==1,s.admin===1?'Port 22 is open to the office only, and the administrator is at home.':s.admin===0?'Yes, but strangers can try as well. See the first test.':'The session service checks the person, not the place.'],
+   ['Is a stolen password useless on its own?',s.mfa===1,s.mfa===1?'The thief does not have the second factor.':'The password alone opens the account.'],
+   ['Is it harmless for the storage if the code becomes public?',s.secret===1,s.secret===1?'The code contains no secret.':'Anyone who reads the code can use the key.'],
+   ['Can customers place orders?',s.rights!==2,s.rights===2?'The application cannot save an order. You removed too much.':'The application can save orders.'],
+   ['Is the damage small if the application is attacked?',s.rights!==0&&s.db===2,s.rights===0?'The attacker could delete the whole account.':s.db!==2?'Other systems can also reach the database, so an attacker has more ways in.':'The attacker reaches only what the application needs.']]
+ },
  'aws-network':{
   note:'A simplified model of routes and security groups. Addresses, ports and AWS costs are not calculated.',
   controls:[

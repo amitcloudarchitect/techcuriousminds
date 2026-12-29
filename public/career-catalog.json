@@ -614,8 +614,24 @@
     "status": "available"
   },
   {
+    "id": "foundations.study",
+    "title": "Cloud Foundations, Networking & Security",
+    "area": 0,
+    "type": "theory",
+    "minutes": 600,
+    "route": "study/foundations",
+    "skills": [
+      "Cloud concepts",
+      "Networking basics",
+      "Cloud security",
+      "Reliability and cost"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
     "id": "cloud.study",
-    "title": "Cloud Foundations, Networking & Identity",
+    "title": "Cloud Troubleshooting Workshop: Networks & Access",
     "area": 0,
     "type": "theory",
     "minutes": 90,

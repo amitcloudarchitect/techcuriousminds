@@ -1,4 +1,4 @@
-Cloud Foundations, Networking & Identity|Cloud Engineer|Beginner|Comfort with web requests and basic arithmetic|Trace a checkout request across network and identity boundaries. Build a release review that explains exactly what each test proves.
+Cloud Troubleshooting Workshop: Networks & Access|Cloud Engineer|Intermediate|The Cloud Foundations course, or the same knowledge of networks and access|Trace a checkout request across network and identity boundaries. Build a release review that explains exactly what each test proves.
 # Choose a network path|AWS • Route tables|https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
 ## Read the address before the diagram
 A checkout worker at 10.4.7.19 needs to reach a till at 10.4.8.5. A drawing places both in the same blue rectangle labelled “production”. Does that tell you they share a subnet? A subnet is a range of addresses with a common prefix. A diagram can group systems by ownership while their addresses group them by network. Write both facts down independently.

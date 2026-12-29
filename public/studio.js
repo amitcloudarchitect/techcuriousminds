@@ -12,7 +12,7 @@ const studio={
   })
   c.labs.forEach((l,i)=>rows.push(['lab-'+i,'Lab',l.title||l]))
   c.sims.forEach((s,i)=>rows.push(['sim-'+i,'Simulator',s.title||s]))
-  c.stories.forEach((s,i)=>rows.push(['case-'+i,'Story',typeof s==='string'?s:s[0]]))
+  c.stories.forEach((s,i)=>rows.push(['case-'+i,'Story',(typeof s==='string'?s:s[0]).split(/(?<=[.?!]) /)[0]]))
   c.games.forEach((g,i)=>rows.push(['game-'+i,'Puzzle',typeof g==='string'?g:g[0]]))
   return [...rows,['project','Project',typeof c.project==='string'?c.project:c.project[0]],['final','Check','Final knowledge check']]
  },
@@ -39,7 +39,7 @@ const studio={
      const rows=this.rows(c).concat(c.modules.map(m=>[m.url,'Reference',m.source]))
      const hits=rows.filter(([key,f,label])=>(!format.value||format.value===f)&&[c.title,c.level,c.role,c.summary,topics[c.area][0],label,f,c.modules[key.split('-')[1]]?.name].join(' ').toLowerCase().includes(q))
      if(!hits.length)return ''
-     return `<article class="st-course"><div class="st-icon" style="background:${topics[c.area][2]}">${icon(topics[c.area][3],32)}</div><div><div class="eyebrow">${topics[c.area][0]} · ${c.level} · ${c.modules.length>1?c.modules.length+' modules':'Opening unit'} · ${studyTime(c.minutes)}</div><h2>${c.title}</h2><p>${c.summary}</p><small>${c.role} · Before you start — ${c.requires}</small><details ${q||format.value?'open':''}><summary>${hits.length} items · View syllabus</summary>${hits.map(([k,f,t])=>`<a class="st-link" href="${f==='Reference'?k:'#study/'+c.id+'/'+k}"><small>${f}</small> ${t}</a>`).join('')}</details><a class="btn" href="#study/${c.id}">${learner?'Open unit':'Sign in to learn'} →</a>${learner?` <a class="text-button" href="#area/${c.id}">Course outline →</a>`:''}</div></article>`
+     return `<article class="st-course"><div class="st-icon" style="background:${topics[c.area][2]}">${icon(topics[c.area][3],32)}</div><div><div class="eyebrow">${topics[c.area][0]} · ${c.level} · ${c.modules.length>1?c.modules.length+' modules':'Opening unit'} · ${studyTime(c.minutes)}${c.slides?' · '+c.slides+' slides':''}</div><h2>${c.title}</h2><p>${c.summary}</p><small>${c.role} · Before you start — ${c.requires}</small><details ${q||format.value?'open':''}><summary>${hits.length} items · View syllabus</summary>${hits.map(([k,f,t])=>`<a class="st-link" href="${f==='Reference'?k:'#study/'+c.id+'/'+k}"><small>${f}</small> ${t}</a>`).join('')}</details><a class="btn" href="#study/${c.id}">${learner?'Open unit':'Sign in to learn'} →</a>${learner?` <a class="text-button" href="#area/${c.id}">Course outline →</a>`:''}</div></article>`
     }).join('')||'<p>No results. Try another stream or clear the search.</p>'
    }
    host.oninput=refresh;refresh()
@@ -72,7 +72,7 @@ const studio={
    const nav=()=>{get('#st-nav').innerHTML=rows.map(([k,f,t],i)=>`${k.endsWith('-0')&&f==='Read'?'<strong>'+c.modules[k.split('-')[1]].name+'</strong>':i&&rows[i-1][0].match(/^(read|watch|quiz)-/)&&!k.match(/^(read|watch|quiz)-/)?'<strong>Practise and assess</strong>':''}<a href="${href(k)}" ${i===pos?'aria-current="step"':''}>${saved.items?.[k]?.done?'✓ ':''}${saved.items?.[k]?.marked?'★ ':''}${f} · ${t}</a>`).join('')
     const required=rows.filter(([,f])=>f!=='Watch')
     const count=required.filter(([key])=>saved.items?.[key]?.done).length
-    get('#st-meter').innerHTML=`<progress aria-label="Recorded activities" value="${count}" max="${required.length}"></progress> ${count} / ${required.length} parts · videos optional`
+    get('#st-meter').innerHTML=`<progress aria-label="Recorded activities" value="${count}" max="${required.length}"></progress> ${count} / ${required.length} parts${rows.some(r=>r[1]==='Watch')?' · videos optional':''}`
    }
    host.innerHTML=`<a href="#library">← Library</a> / <a href="#area/${c.id}">Course outline</a><h1>${c.title}</h1><div id="st-meter"></div><div class="st-layout"><details class="st-toc" ${innerWidth>900?'open':''}><summary>Contents & bookmarks</summary><div id="st-nav"></div></details><article><div class="eyebrow">${kind} · ${pos+1} / ${rows.length}</div><h2 tabindex="-1">${kind==='Story'?'Make a workplace decision':title}</h2><div id="st-body"></div><div class="st-actions"></div><p id="st-status" role="status"></p><details><summary>Personal notes</summary><label>Private account note<textarea maxlength="3000" rows="5">${cEscape(item().note)}</textarea></label><button class="btn">Save note</button></details><details><summary>Flashcards & resources</summary><p>Recall the definition, then reveal the answer.</p>${c.glossary.map(([term,def])=>`<details><summary>${term}</summary><p>${def}</p></details>`).join('')}${c.modules.map(m=>`<a class="st-link" href="${m.url}" target="_blank" rel="noopener">${m.source} ↗</a>`).join('')}<small>English · Public reading · Checked ${c.checked}</small></details><div class="st-actions">${pos?'<a href="'+href(rows[pos-1][0])+'">← Previous</a>':''}${rows[pos+1]?'<a class="btn" href="'+href(rows[pos+1][0])+'">Next →</a>':'<a href="#dashboard">My dashboard →</a>'}</div></article></div>`
    host.removeAttribute('aria-busy');nav()
@@ -103,7 +103,14 @@ const studio={
    get('details textarea').closest('details').querySelector('button').onclick=()=>store({note:get('textarea').value})
    if(saved.items&&saved.last!==key)await store({})
    if(!host.isConnected)return
-   if(kind==='Read'){
+   const lesson=kind==='Read'&&c.modules[idx].lessons[+key.split('-')[2]]
+   if(lesson?.slides){
+    const next=rows[pos+1]
+    renderDeck(body,lesson,item().slide||0,{
+     onSlide:n=>store({slide:n}),
+     onEnd:async()=>{if((item().done||await store({done:true}))&&host.isConnected)location.hash=href(next[0]).slice(1)}
+    })
+   }else if(kind==='Read'){
     body.innerHTML=c.modules[idx].lessons[+key.split('-')[2]].text.map(line=>line.startsWith('> ')?'<pre>'+cEscape(line.slice(2))+'</pre><button class="st-copy">Copy example</button>':'<p>'+cEscape(line)+'</p>').join('')
     for(const b of body.querySelectorAll('.st-copy'))b.onclick=async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='Copied'}catch{b.textContent='Select the text to copy manually'}}
    }

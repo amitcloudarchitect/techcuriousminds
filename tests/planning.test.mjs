@@ -6,7 +6,7 @@ test('catalogue starters support all six areas with genuine content IDs and prer
  const p=sampleProfile();p.areas=[0,1,2,3,4,5]
  const plan=validatePlan(starter(profileSchema.parse(p))),seen=new Set()
  for(const phase of plan.phases)for(const a of phase.activities){assert.ok(byId.has(a.contentId));for(const prereq of byId.get(a.contentId).prerequisites)assert.ok(seen.has(prereq));seen.add(a.contentId)}
- assert.equal(seen.size,28);assert.ok(seen.has('ai.policy-workshop'))
+ assert.equal(seen.size,29);assert.ok(seen.has('ai.policy-workshop'))
  assert.ok(plan.missingContent.length)
 })
 test('reject invented IDs, duplicate activities and identity fields',()=>{

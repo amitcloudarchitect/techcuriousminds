@@ -102,14 +102,14 @@ test('studio validates catalogue, lessons, media and grades across accounts',asy
   const path='study/'+c.id
   assert.equal((await request(path,{auth:false})).status,401)
   for(const m of c.modules){
-   assert.equal(m.lessons.length,3)
-   assert.ok(m.lessons.every(l=>l.text.join(' ').split(/\s+/).length>=120))
+   if(c.id!=='foundations')assert.equal(m.lessons.length,3)
+   assert.ok(m.lessons.every(l=>[...l.text,...(l.slides||[]).flatMap(s=>[...s.items,...s.text])].join(' ').split(/\s+/).length>=120))
    if(m.film)for(const ext of ['webm','vtt','png']){
     assert.ok(statSync('public/media/'+m.film+'.'+ext).size>500)
     assert.equal((await request('media/'+m.film+'.'+ext,{auth:false})).status,401)
    }
   }
-  assert.equal(c.questions.length,c.labs.length?10:c.modules.length*5)
+  assert.equal(c.questions.length,c.id==='foundations'?30:c.labs.length?10:c.modules.length*5)
   assert.equal(validKeys(c).length,new Set(validKeys(c)).size)
   const view=(await request(path,{store})).body.course
   const solve=(list,shown)=>list.map(([q,...rest],i)=>{
@@ -198,7 +198,7 @@ test('a new schedule leaves out work already finished anywhere on the platform',
   return new Set(r.body.candidate.schedule.weeks.flatMap(w=>w.activities.map(a=>a.contentId)))
  }
  const before=await scheduled('44444444-4444-4444-8444-444444444441')
- for(const id of ['cloud.quiz','cloud.study','cloud.theory'])assert.ok(before.has(id),id)
+ for(const id of ['cloud.quiz','foundations.study','cloud.study','cloud.theory'])assert.ok(before.has(id),id)
  await request('workspace',{method:'PUT',body:{initial:false,items:{progress:{saved:[],done:['cloud.quiz']}}},store})
  const cloud=courses.find(c=>c.id==='cloud'),core=validKeys(cloud).filter(k=>!k.startsWith('watch-'))
  const finish=key=>request('study/cloud',{method:'PUT',body:key==='final'?{key,answers:cloud.questions.map(()=>0)}:{key,done:true},store})
@@ -208,6 +208,18 @@ test('a new schedule leaves out work already finished anywhere on the platform',
  await finish(core[0])
  const after=await scheduled('44444444-4444-4444-8444-444444444443')
  assert.ok(!after.has('cloud.study'));assert.ok(after.has('cloud.theory'))
+})
+test('the place in a slide lesson is saved and completing the older course does not touch the new one',async()=>{
+ const store=memoryStore(),put=(course,body)=>request('study/'+course,{method:'PUT',body,store})
+ const saved=await put('foundations',{key:'read-0-0',slide:3})
+ assert.equal(saved.body.saved.items['read-0-0'].slide,3);assert.ok(!saved.body.saved.items['read-0-0'].done)
+ assert.equal((await put('foundations',{key:'read-0-0',done:true})).body.saved.items['read-0-0'].slide,3)
+ const slides=courses.find(c=>c.id==='foundations').modules[0].lessons[0].slides.length
+ assert.equal((await put('foundations',{key:'read-0-0',slide:slides})).status,400)
+ assert.equal((await put('foundations',{key:'quiz-0',slide:0})).status,400)
+ assert.equal((await put('cloud',{key:'read-0-0',slide:0})).status,400)
+ await put('cloud',{key:'read-0-1',done:true})
+ assert.ok(!(await request('study/foundations',{store})).body.saved.items['read-0-1'])
 })
 test('video names outside the course list are refused',async()=>{
  const store=memoryStore()
