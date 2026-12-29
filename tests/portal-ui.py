@@ -35,6 +35,22 @@ try:
    size=page.evaluate('document.documentElement.scrollWidth')
    if size>w:print('overflow',route,w,size)
    assert size<=w
+  page.wait_for_selector('.library-facts strong')
+  assert page.locator('.library-facts strong').count()==5
+  for i in range(6):
+   page.locator('.goal-buttons button').nth(i).click()
+   titles=[]
+   for j in range(3):
+    page.locator('.chapter').nth(j).click()
+    titles.append(page.locator('#scene h2').inner_text())
+    assert 'example' not in page.locator('#reel').inner_text().lower()
+   page.click('.tour-next a')
+   page.wait_for_selector('#story h2')
+   assert page.locator('#aspiration').input_value()==str(i)
+   assert page.locator('#story h2').all_inner_texts()==titles
+   assert all(x not in page.locator('main').inner_text().lower() for x in ['example workspace','fictional','sql','data quality project','running services'])
+   if i==1:page.screenshot(path='/tmp/tour.png')
+   check('home',1280)
   for w in [1822,1768,1740,1739,1641,1521,1440,1300,1280,1200,1100,1024,901,768,390,320]:
    check('home',w)
    if w>900:
@@ -43,15 +59,15 @@ try:
    assert page.locator('header a[href="#login"]').count()==1
    assert page.locator('#play-reel').inner_text()=='▶ Play'
    page.locator('.goal-buttons button').nth(1).click()
-   assert 'IT support' in page.locator('#scene').inner_text()
+   assert 'See which skills transfer' in page.locator('#scene').inner_text()
    page.locator('.chapter').nth(2).click()
-   assert 'data quality project' in page.locator('#scene').inner_text()
+   assert 'Explain why you fit the new role' in page.locator('#scene').inner_text()
    page.click('#play-reel')
    assert 'Pause' in page.locator('#play-reel').inner_text()
    page.click('#play-reel')
    check('tour',w)
    page.select_option('#aspiration','3')
-   page.get_by_role('button',name='Apply',exact=True).click()
+   assert page.locator('#story h2').count()==3
    assert 'official exam guide' in page.locator('#story').inner_text()
    check('catalogue/3',w)
    check('about',w)

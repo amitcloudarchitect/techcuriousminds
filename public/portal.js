@@ -1,4 +1,4 @@
-// Public routes show examples only. All activity routes require a session.
+// Public routes explain the platform. All activity routes require a session.
 const visitorMenu=[
  ['tour','How It Works'],
  ['learn','Learn',[['library','Learning library'],['gather','Events & community'],['catalogue','Explore Technologies'],['experience','Learning Experience']]],
@@ -23,13 +23,38 @@ document.addEventListener('focusin',event=>{
  }
 })
 const journeys=[
- ['Find my first job','Cloud Engineer','Coursework but no project to discuss','Practise scaling a web service','Explain a capacity decision in a first interview','cloud-engineer'],
- ['Switch careers','Data Engineer','Support experience and basic SQL','Trace how records move through a pipeline','Present a data quality project and its trade-offs','data-engineer'],
- ['Grow in my team','Cloud Architect','Running services for one team','Compare reliability and cost in a design review','Propose a resilient architecture to stakeholders','cloud-architect'],
- ['Earn a certification','Cloud certification','A broad syllabus with no study schedule','Match weak topics to a weekly study plan','Review practice results against the official exam guide','cloud-engineer'],
- ['Master a technology','AI Engineer','Familiar with prompts, new to evaluation','Test an assistant against contrasting examples','Demonstrate where the system needs human review','ai-engineer'],
- ['Prepare for interviews','Backend Engineer','Working code but little interview practice','Rehearse how to handle API retries','Explain design choices and defend a trade-off','backend-engineer']
+ {label:'Find my first job',kind:'first-role',steps:[
+  ['Know what to learn first','Choose a role and take a short knowledge check. See which skills you already understand and which ones need practice.','Role profiles','Skill gap analysis'],
+  ['Build experience you can show','Follow a weekly plan from short lessons to guided projects. Use the project rubric to check your work and improve it.','Personal study plan','Guided projects'],
+  ['Walk into interviews with evidence','Turn your project decisions into clear CV points. Rehearse how to explain what you built, how you tested it and what you learned.','AI CV feedback','Mock interviews']
+ ]},
+ {label:'Switch careers',kind:'switch',steps:[
+  ['See which skills transfer','Bring your experience and a target job description. Compare the role’s requirements with what you know and check gaps before choosing courses.','Role comparison','Knowledge checks'],
+  ['Focus on the skills you’re missing','Review an AI-assisted plan that fits your available hours. Adjust the activities, then practise unfamiliar skills through decisions, puzzles and projects.','Weekly roadmap','Practice with feedback'],
+  ['Explain why you fit the new role','Connect past achievements to recent project work. Use CV feedback and interview practice to make your career change clear to employers.','Transferable skills','Project evidence']
+ ]},
+ {label:'Grow in my team',kind:'internal',steps:[
+  ['Define your next responsibility','Describe the work you want to take on. Use your team’s role expectations and a skills check to choose a development priority.','Role expectations','Skills review'],
+  ['Practise the decisions you’ll own','Work through branching stories and challenges. Compare the consequences of different choices, then apply what you learn in a project.','Workplace stories','Decision challenges'],
+  ['Show how your work has grown','Use your project notes and assessment results to explain what you can now handle independently and where you still need support.','Progress history','Development review']
+ ]},
+ {label:'Earn a certification',kind:'certification',steps:[
+  ['Map out the exam objectives','Start with the official exam guide. Compare its objectives with your current knowledge and flag unfamiliar topics for study.','Certification guides','Knowledge checks'],
+  ['Plan revision around your time','Set a target date and weekly study hours. Use the roadmap to organise revision and check where you need material beyond the library.','Weekly schedule','Coverage gaps'],
+  ['Decide what to revise next','Use explained answers and retry scores to find weak areas. Check them against the official exam guide before deciding when to book.','Explained answers','Revision priorities']
+ ]},
+ {label:'Master a technology',kind:'strengthen',steps:[
+  ['Find the right level','Browse the syllabus and prerequisites. Check your understanding to decide where to begin and which foundations to revisit.','Course syllabus','Starting skills'],
+  ['Learn by doing','Read or watch a concept, try it in a puzzle or game, then apply it to a project. Use feedback to understand why a choice works.','Lessons and games','Project rubrics'],
+  ['Test your understanding','Revisit missed questions and explain your project decisions in your own words. Use your results to choose the next skill to deepen.','Quiz history','Project review']
+ ]},
+ {label:'Prepare for interviews',kind:'strengthen',steps:[
+  ['Know what the role calls for','Compare your CV with your target role. Identify skills that need more practice and achievements that deserve a clearer explanation.','AI CV screening','Role requirements'],
+  ['Rehearse answers out loud','Use role-specific interview prompts. Compare your reasoning with the discussion points and ask the AI coach for follow-up questions.','Mock interviews','AI coaching'],
+  ['Make your contribution clear','Refine each answer until you can describe your choices, the results and what you would improve. Keep your strongest evidence ready for follow-up questions.','Answer review','Portfolio evidence']
+ ]}
 ]
+const journeyStages=['Starting point','Guided practice','Target outcome']
 const benefits=[
  ['experience','Practise through play','Stories, puzzles, challenges, games and simulations turn concepts into decisions.','Work through a workplace scenario','Try a decision and read the feedback','Apply the idea to a portfolio project'],
  ['careers','Build a plan around your skills','Check your starting point for a role and choose what to learn next.','Choose one primary goal and add secondary goals','Use a short knowledge check to spot gaps','Set a weekly pace and review your learning plan'],
@@ -51,19 +76,11 @@ const sectionIcons=['M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
  'lab','M5 4h14v17H5ZM9 11l2 2 5-5M9 17h6',goalIcons[2],
  'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2 6-6 2 2-6Z',goalIcons[3],
  'M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7ZM13 14h4v6h-4Z']
-let aspiration=1
+let aspiration=0
 function portalLink(route,text){return `<a href="#${route}">${text} ${icon('next',16)}</a>`}
 function picker(){
- return `<label class="pick">My goal<select id="aspiration">${journeys.map(([label],i)=>`<option value="${i}" ${i===aspiration?'selected':''}>${label}</option>`).join('')}</select></label>`
+ return `<label class="pick">My goal<select id="aspiration">${journeys.map(({label},i)=>`<option value="${i}" ${i===aspiration?'selected':''}>${label}</option>`).join('')}</select></label>`
 }
-const stories=[
- ['From coursework to a cloud project','I know the basics of cloud computing. I’ve never had to decide how much capacity a website needs.','Cloud concepts','Capacity planning','Adjust the server count in a traffic simulation. Test what happens when one server fails.','Traffic','Servers','Capacity','A scaling plan','I can show an interviewer how I chose the server count and what happens during an outage.'],
- ['From IT support to data engineering','I use SQL to investigate support tickets. I want to build data pipelines, but I’m unsure which skills to learn next.','SQL queries','Data quality','Follow a payment through a pipeline. Practise spotting repeated events and checking the final total.','Events','Filter','Report','A data quality project','I can show how my pipeline handles duplicate payments and explain why the totals are reliable.'],
- ['From operations to architecture','I keep cloud services running. I want to take responsibility for the design, too.','Cloud operations','Design trade-offs','Compare two designs under a traffic spike. Weigh the cost of spare capacity against downtime.','Demand','Design','Cost','An architecture proposal','I can present a design review and explain which reliability trade-offs fit my team’s budget.'],
- ['From a syllabus to a study plan','I have the exam guide, but I’m spending most of my time on topics I already know.','Cloud basics','Resilient design','Use a role check to find gaps. Match each topic to the exam guide and schedule short practice sessions.','Check','Study','Review','A focused revision plan','I can map practice results to the official exam guide and decide what to revise before booking.'],
- ['From using AI to evaluating it','I can write prompts. I need a way to tell when an AI assistant should ask a person for help.','Prompting','AI evaluation','Try the AI workshop. Compare answers when the assistant has enough evidence and when policy details are missing.','Question','Evidence','Decision','An AI evaluation brief','I can demonstrate which responses are supported by evidence and where human review is needed.'],
- ['From writing code to explaining it','I can implement an API, but I struggle to explain design decisions in interviews.','API basics','Design reasoning','Rehearse an interview about a payment retry. Explain your approach, then compare it with the discussion points.','Request','Retry','Response','A rehearsed design answer','I can walk through a retry, explain how I prevent duplicate charges and defend the trade-offs.']
-]
 let stopReel
 function mountReel(){
  const root=$('#reel'),motion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -72,14 +89,14 @@ function mountReel(){
  let part=0,elapsed=0,last=0,frame=0,playing=!motion.matches,visible=false,ended=false
  const duration=8500
  function show(){
-  const [title,initial,known,gap,task,a,b,c,deliverable,result]=stories[aspiration]
-  const badge=(symbol,text)=>`<div class="evidence"><i>${symbol}</i>${text}</div>`
-  const visual=[
-   `<small>Example skill check</small>${badge('✓',known+' · familiar')}${badge('→',gap+' · learn next')}`,
-   `<small>Guided practice</small><div class="sequence">${[a,b,c].map((label,i)=>`<div><i>${icon(['M4 5h16v14H4ZM4 10h16M9 10v9','M4 7h16M4 17h16M8 4v6M16 14v6','M5 12l5 5L20 7'][i],25)}</i>${label}</div>`).join('')}</div>`,
-   `<small>Example outcome</small><div class="output">${icon('M5 3h10l4 4v14H5ZM9 13l2 2 5-5',44)}<strong>${deliverable}</strong></div>`
-  ]
-  scene.innerHTML=`<div class="script"><small>${['Where I am today','How I practise','What I can demonstrate'][part]}</small><h2>${[title,'Practise with feedback',deliverable][part]}</h2><p>${[initial,task,result][part]}</p></div><div class="evidence-sheet">${visual[part]}</div>`
+  const {label,steps}=journeys[aspiration]
+  const [title,copy,first,second]=steps[part]
+  const sheet=['Find your priorities','Build your skills','Show your progress'][part]
+  scene.innerHTML=`<div class="script"><small>${label} · ${journeyStages[part]}</small><h2>${title}</h2><p>${copy}</p></div>
+   <div class="evidence-sheet"><small>${sheet}</small>
+    <div class="evidence"><i>${icon(goalIcons[aspiration],20)}</i>${first}</div>
+    <div class="evidence"><i>${icon('next',20)}</i>${second}</div>
+   </div>`
   goals.forEach((button,i)=>button.setAttribute('aria-pressed',i===aspiration))
   chapters.forEach((button,i)=>button.setAttribute('aria-pressed',i===part))
  }
@@ -121,22 +138,23 @@ function publicPage(route,id){
  if(route==='home'){
   main.classList.add('front')
   main.innerHTML=`<section class="welcome-line">${head('TECHCURIOUSMINDS  /  LEARN FOR FREE','Build the skills for <em>your next role.</em>','Choose a goal, check your skills and follow a personal plan. Learn with short videos and stories, solve puzzles, then build projects you can explain in interviews.')}<div class="st-actions"><a class="btn" href="#goal">Build my learning plan →</a><a href="#library">Explore courses</a></div></section>
-  <section id="reel" aria-label="Illustrative career journey">
-   <div class="goal-buttons" role="group" aria-label="Choose your goal">${journeys.map(([name],i)=>`<button>${icon(goalIcons[i],19)}<span>${name}</span></button>`).join('')}</div>
+  <section id="reel" aria-label="How we support your goal">
+   <div class="goal-buttons" role="group" aria-label="Choose your goal">${journeys.map(({label:name},i)=>`<button>${icon(goalIcons[i],19)}<span>${name}</span></button>`).join('')}</div>
    <div class="theatre">
     <div id="scene"></div>
     <div class="play-track"><div id="playhead"></div></div>
-    <div class="controls"><button id="play-reel">Play</button>${['Today','Practice','Outcome'].map((label,i)=>`<button class="chapter">0${i+1} · ${label}</button>`).join('')}<small>Illustrative example</small></div>
+    <div class="controls"><button id="play-reel">Play</button>${['Start','Practice','Outcome'].map((label,i)=>`<button class="chapter">0${i+1} · ${label}</button>`).join('')}<small>How it works</small></div>
    </div>
-   <div class="tour-next">${portalLink('tour','Explore this example workspace')}</div>
+   <div class="tour-next">${portalLink('tour','See your full learning journey')}</div>
   </section>
    <div class="subject-strip">${topics.map(([name,,color,path],i)=>`<a href="#catalogue/${i}">${icon(path,24)} ${name}</a>`).join('')}</div>
-   <section class="slate"><div class="eyebrow">Inside the library</div><h2>Follow an order from click to checkout.</h2><p>Watch a request travel across a network. Decide who can read a receipt, solve a release puzzle and write a project review. Or explore a different skill in any of six streams.</p><div class="st-actions">${portalLink('library/0','See the Cloud syllabus')}${portalLink('gather','Events & community')}</div></section>
+   <section class="slate"><div class="eyebrow">Inside the library</div><h2>Learn, practise and build a portfolio.</h2><p>Choose a course, check your understanding with explained answers and turn what you learn into work you can share.</p><div class="library-facts" aria-label="Published learning materials"></div><div class="st-actions">${portalLink('library','Browse the learning library')}${portalLink('gather','Events & community')}</div></section>
    <section><h2>From learning to opportunity</h2><div class="benefit-list">${benefits.map(([url,title,copy],i)=>`<a href="#${url}"><small>0${i+1}</small><strong>${title}</strong><span>${copy}</span>${icon('next')}</a>`).join('')}</div></section>`
   main.insertAdjacentHTML('beforeend','<section class="slate"><div class="eyebrow">Your next step</div><h2>Make time for one new skill.</h2><p>Choose a role and check your starting point. Turn your available hours into a plan you can review before you start.</p><a href="#goal" class="btn">Build my learning plan →</a></section>')
-  mountReel()
+  mountReel();libraryFacts()
  }else if(route==='tour'){
-  main.innerHTML=head('HOW IT WORKS  /  ILLUSTRATIVE DEMO','See your learning journey.','Choose an ambition and explore an example workspace. All figures are fictional. No assessment or personal record is created.')+chooser
+  main.innerHTML=head('HOW IT WORKS','From where you are to where you want to be.','Choose your goal to see how a skills check, a personal study plan and guided practice work together.')+chooser+
+   `<section class="slate journey-plan"><h2>Set a pace you can keep.</h2><p>Choose how much time you have each week. Review your plan before you start, track completed work separately from quiz scores and adjust your schedule as your priorities change.</p><div class="st-actions">${link('goal','Build my learning plan')}${portalLink('library','Explore courses')}</div></section>`
  }else if(route==='catalogue'){
   const i=/^[0-5]$/.test(id)?Number(id):0
   main.innerHTML=head('COURSE CATALOGUE','Explore six technologies.','Browse each introductory syllabus. Sign in to learn, practise and save your work for free.')+
@@ -147,12 +165,12 @@ function publicPage(route,id){
    `<section class="slate"><h2>Why we built it</h2><p>Knowing the theory is one thing. Explaining how you would keep an online shop running during a sale takes practice. We bring those two parts of learning together, from the first concept to a decision you can explain in an interview.</p>${portalLink('tour','See how learning works')}</section>
    <section><h2>What you can do here</h2><div class="benefit-list">
    ${[['careers','Choose a direction','Pick a role or certification, check your knowledge and decide which gaps to work on first.'],['experience','Practise a decision','Try a simulation or game, see what happened and use the feedback to improve.'],['profile-demo','Show your work','Turn your projects into portfolio examples and rehearse the reasoning behind your choices.']].map(([url,label,desc],i)=>`<a href="#${url}"><small>0${i+1}</small><strong>${label}</strong><span>${desc}</span>${icon('next')}</a>`).join('')}
-   </div></section><section class="slate"><h2>Six areas to explore</h2><p>Study cloud infrastructure, data engineering, AI, microservices, quantum computing and cybersecurity. Browse the catalogue and example journeys before creating a free account.</p>${portalLink('catalogue','Explore technologies')}</section>`
+   </div></section><section class="slate"><h2>Six areas to explore</h2><p>Study cloud infrastructure, data engineering, AI, microservices, quantum computing and cybersecurity. Browse the catalogue and learning journeys before creating a free account.</p>${portalLink('catalogue','Explore technologies')}</section>`
  }else if(route==='employers'){
   main.innerHTML=head('EMPLOYER PORTAL','Meet learners who want to connect.','Register your organisation for manual verification. Once approved, filter opt-in profiles by target role and related skills, review shared quiz evidence and request an introduction.')+'<p>Only the learner can release their contact details. Quiz scores are limited evidence and do not rank applicants.</p>'+link('employers/directory','Employer registration & access')
  }else{
   const [,title,copy,...steps]=benefits.find(x=>x[0]===route)
-  main.innerHTML=head('PLATFORM WALKTHROUGH',title,copy)+`<section class="slate"><h2>How it works</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol>${portalLink('tour','See the interactive example')}</section>`
+  main.innerHTML=head('PLATFORM WALKTHROUGH',title,copy)+`<section class="slate"><h2>How it works</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol>${portalLink('tour','See how it works')}</section>`
  }
  if(route!=='home'&&route!=='employers')main.insertAdjacentHTML('beforeend','<p class="free-note">Every available tool is free with your account.</p>')
  if(['mentor-demo','opportunity-demo','profile-demo','careers','employers'].includes(route)){
@@ -166,18 +184,24 @@ function publicPage(route,id){
  }
  const select=$('#aspiration')
  if(!select)return
- let phase=0
  function draw(){
-  const [,role,start,practice,result]=journeys[aspiration],story=$('#story')
-  story.innerHTML=`<div class="trail">${[start,practice,result].map((s,i)=>`<div><small>0${i+1} / ${['Starting point','Guided practice','Target outcome'][i]}</small><strong>${s}</strong></div>`).join('')}</div>`+
-  (`<section class="slate"><div class="eyebrow">EXAMPLE WORKSPACE · ${role}</div><h2>${['Identify skill gaps','Practise this week','Prepare your evidence'][phase]}</h2>
-  <p>${[start+'. Review the knowledge check to choose a focus.',practice+'. Set aside two hours for practice.',result+'. Keep an example of your work for interviews.'][phase]}</p>
-  <div class="dash-grid"><div class="slate"><div class="eyebrow">SKILL TO DEVELOP</div><h3>${['Capacity planning','Data quality','Reliability design','Exam coverage','Response evaluation','API design'][aspiration]}</h3><p>Example quiz · ${phase+1} / 3 correct</p></div><div class="slate"><div class="eyebrow">THIS WEEK</div><h3>${[0,1,2][phase]} of 2 hours</h3><p>${[practice,'Record your decisions','Review the result'][phase]}</p></div></div>
-  <progress aria-label="Illustrative milestone" max="3" value="${phase+1}"></progress><p>Example milestone ${phase+1} of 3</p><div class="stages">${['Assess','Practise','Apply'].map((v,i)=>`<button aria-pressed="${phase===i}">${v}</button>`).join('')}</div></section>`)
-  story.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{phase=i;draw();story.querySelectorAll('button')[i].focus()})
+  const {steps}=journeys[aspiration]
+  $('#story').innerHTML=`<div class="trail goal-trail">${steps.map(([title,copy,first,second],i)=>`
+   <div><small>0${i+1} / ${journeyStages[i]}</small><h2>${title}</h2><p>${copy}</p>
+   <div class="journey-tools"><span>${first}</span><span>${second}</span></div></div>`).join('')}</div>`
  }
- select.onchange=()=>{aspiration=Number(select.value);phase=0;draw()}
+ select.onchange=()=>{aspiration=Number(select.value);draw()}
  draw()
+}
+function libraryFacts(){
+ const host=document.querySelector('.library-facts')
+ if(!host)return
+ studio.directory().then(list=>{
+  if(!host.isConnected||!list.length)return
+  const total=get=>list.reduce((n,c)=>n+get(c),0)
+  const counts=[[new Set(list.map(c=>c.area)).size,'Technology areas'],[total(c=>c.modules.reduce((n,m)=>n+m.lessons.length,0)),'Written lessons'],[total(c=>c.count),'Quiz questions'],[total(c=>c.games.length+c.stories.length),'Puzzles & stories'],[total(c=>Number(!!c.project)),'Guided projects']]
+  host.innerHTML=counts.map(([value,label])=>`<div><strong>${value}</strong><span>${label}</span></div>`).join('')
+ }).catch(()=>{host.hidden=true})
 }
 const railGroups=[
  ['Overview',['dashboard','My dashboard'],['goal','Goals & schedule'],['growth','My roadmap'],['coach','AI companion']],
@@ -237,8 +261,7 @@ function shell(page){
    spaceSave('welcomed',true)
    const i=Number($('#aspiration').value),draft=cReadDraft()
    if(!draft.goals.some(g=>g.text)&&!draft.guided){
-    draft.goals=[{text:journeys[i][0]+' · '+journeys[i][1],kind:['first-role','switch','internal','certification','strengthen','strengthen'][i]}]
-    draft.roleId=journeys[i][5];draft.areas=[[0,1,0,0,2,3][i]]
+    draft.goals=[{text:journeys[i].label,kind:journeys[i].kind}]
     try{localStorage[cKey()]=JSON.stringify({profile:draft,step:0})}catch{}
    }
    location.hash='goal'
