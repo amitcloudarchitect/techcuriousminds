@@ -222,7 +222,7 @@ function shell(page){
  const known=knownPages.has(page)||Object.hasOwn(legalPages,page)||publicLinks.some(([key])=>page===key)||benefits.some(([key])=>page===key)
  const publicRoute=(route==='home'||Object.hasOwn(legalPages,route)||publicLinks.some(([key])=>route===key)||benefits.some(([key])=>route===key)||/^(catalogue|library)\/[0-5]$/.test(route))
  const auth=['login','signup'].includes(page)
- const inside=!!learner&&(!publicRoute||['library','gather'].includes(page))&&!auth
+ const inside=!!learner&&(!publicRoute||['library','gather','employers'].includes(page))&&!auth
  const destinations=railGroups.flatMap(([, ...links])=>links.map(([r])=>r))
  const parent={area:'library',course:'library',study:'library',scenario:'library',project:'projects',topic:'practice',preview:'practice',quiz:'practice','ai-workshop':'practice',plan:'growth',baseline:'self-assessment',role:'career',challenge:'challenges'}
  const active=destinations.includes(route)?route:destinations.includes(page)?page:parent[page]
@@ -351,7 +351,7 @@ async function dashboard(page){
    <p>You record projects and interviews yourself. Roles in the same technology share a three-question check. The score shows your practice on this platform. It is not a certification.</p>${topics.map(([name],i)=>`<details class="slate"><summary>${name} · ${points(areaRows(i),roles.filter(r=>r.area===i),checks).value} / 100</summary>${roles.filter(r=>r.area===i).map(r=>meters(r.name,forRole(r))+portalLink('self-assessment/'+r.id,checks[r.id]?'Review gaps · '+checks[r.id].correct+'/3 correct':'Take role check')).join('')}</details>`).join('')}`
   if(page==='rewards')host.innerHTML=title('Achievements')+stats+'<p>20 XP per completed activity, 5 per correct role answer and 10 per interview. Repeats never stack. Every 100 XP unlocks a new level. Streaks count consecutive days of activity.</p>'+badges.map(([label,on])=>`<div class="slate">${on?'★ Earned':'○ Locked'} · ${label}</div>`).join('')+portalLink('league','Weekly leaderboard')+portalLink('challenges','Practice briefs')
   if(page==='settings')host.innerHTML=title('Profile & preferences')+mygoal+portalLink('career/resume','Professional profile')+portalLink('discovery','Privacy & employer visibility')+'<button class="btn" onclick="toggleTheme()">Switch theme</button>'
-  if(page==='certs')host.innerHTML=title('Certification planning')+'<p>Choose a certification goal and review official sources before scheduling an exam.</p>'+portalLink('goal','Plan my preparation')+cCerts.map(c=>`<section class="slate">${cEscape(c.name||c.title||c.id)} · <a href="${cEscape(c.source)}">Official guide</a> · Checked ${cEscape(c.checkedAt)}</section>`).join('')
+  if(page==='certs')host.innerHTML=title('Certification planning')+'<p>Choose a certification goal and review official sources before scheduling an exam.</p>'+portalLink('goal','Plan my preparation')+cCerts.map(c=>`<section class="slate">${cEscape(c.name||c.title||c.id)} · <a href="${cEscape(c.source)}" target="_blank" rel="noopener">Official guide ↗</a> · Checked ${cEscape(c.checkedAt)}</section>`).join('')
   if(page==='dashboard'){
    if(status.aiConfigured){
     const box=document.createElement('details')

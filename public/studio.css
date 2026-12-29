@@ -92,14 +92,15 @@
 .sl-cards li,.sl-flow li,.sl-stack li{background:#234fb0;border-radius:14px;padding:16px}
 .sl-cards li:nth-child(3n+2),.sl-flow li:nth-child(3n+2),.sl-stack li:nth-child(3n+2){background:#4c37a0}
 .sl-cards li:nth-child(3n),.sl-flow li:nth-child(3n),.sl-stack li:nth-child(3n){background:#0d6662}
-.sl-deck{container-type:inline-size}
+.sl-deck{container:deck/inline-size}
+.sl-stage{container:stage/inline-size}
 .sl-flow{display:flex;flex-direction:column;gap:30px;align-items:stretch}
 .sl-flow li{flex:1 1 0;min-width:0;position:relative;padding-block:12px}
 .sl-flow li+li:before{content:"↓";position:absolute;left:24px;top:-29px;color:#8fb8ff;font-size:1.3rem;font-weight:700}
 /* A row of boxes only where every box is wide enough for whole words. */
-@container (min-width:640px){.sl-flow.sl-n3{flex-direction:row}.sl-flow.sl-n3 li+li:before{content:"→";left:-26px;top:50%;transform:translateY(-50%)}}
-@container (min-width:760px){.sl-flow.sl-n4{flex-direction:row}.sl-flow.sl-n4 li+li:before{content:"→";left:-26px;top:50%;transform:translateY(-50%)}}
-@container (min-width:940px){.sl-flow.sl-n5{flex-direction:row}.sl-flow.sl-n5 li+li:before{content:"→";left:-26px;top:50%;transform:translateY(-50%)}}
+@container stage (min-width:564px){.sl-flow.sl-n3{flex-direction:row}.sl-flow.sl-n3 li+li:before{content:"→";left:-26px;top:50%;transform:translateY(-50%)}}
+@container stage (min-width:684px){.sl-flow.sl-n4{flex-direction:row}.sl-flow.sl-n4 li+li:before{content:"→";left:-26px;top:50%;transform:translateY(-50%)}}
+@container stage (min-width:864px){.sl-flow.sl-n5{flex-direction:row}.sl-flow.sl-n5 li+li:before{content:"→";left:-26px;top:50%;transform:translateY(-50%)}}
 .sl-steps{display:grid;gap:10px;counter-reset:s}
 .sl-steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;background:#ffffff12;border-radius:12px;padding:11px 14px}
 .sl-steps li:before{content:counter(s);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#4fd8c4;color:#0b1530;font-weight:750}
@@ -116,7 +117,7 @@
 .sl-table td{color:#dbe6ff}
 #main .sl-code{background:#070d1f;border:1px solid #ffffff2b;border-radius:12px;padding:16px 18px;margin:0;overflow-x:auto;color:#e4ecff;font:500 .92rem/1.6 ui-monospace,Consolas,monospace;tab-size:2}
 #main .sl-code code{font:inherit;color:inherit;background:none;padding:0;white-space:pre}
-@container (max-width:500px){#main .sl-code{font-size:.84rem;padding:12px}#main .sl-code code{white-space:pre-wrap;overflow-wrap:anywhere}}
+@container stage (max-width:460px){#main .sl-code{font-size:.84rem;padding:12px}#main .sl-code code{white-space:pre-wrap;overflow-wrap:anywhere}}
 .sl-ask{display:grid;gap:10px}
 #st-body .sl-ask button{background:#ffffff14;color:#fff;border:1px solid #ffffff40;padding:13px 16px;margin:0;width:100%}
 #st-body .sl-ask button.right{background:#0d6662;border-color:#4fd8c4}
@@ -136,11 +137,34 @@
  .sl-stage{min-height:0}
  .sl-nest{padding:10px}
 }
-@container (max-width:759px){.sl-table{font-size:.88rem}.sl-table th,.sl-table td{padding:9px 7px}}
-@container (max-width:519px){
+@container stage (max-width:683px){.sl-table{font-size:.88rem}.sl-table th,.sl-table td{padding:9px 7px}}
+@container stage (max-width:470px){
  .sl-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .sl-table tr{display:block;border-bottom:1px solid #ffffff40;padding:10px 0}
  .sl-table th,.sl-table td{display:block;border:0;padding:3px 0}
  .sl-table td:before{content:attr(data-name) ": ";color:#7fe6d6;font-weight:600}
 }
 @media print{.sl-nav,.sl-all{display:none}.sl-stage{break-inside:avoid;print-color-adjust:exact}}
+
+/* Signed-in pages use the full width of large screens. Long text keeps a readable line length. */
+@media(min-width:901px){
+ body.inside header nav{max-width:none;padding-inline:26px}
+ .inside #frame{max-width:none;grid-template-columns:clamp(220px,14vw,250px) minmax(0,1fr)}
+ .inside main#main{max-width:none}
+ .inside .studio{max-width:none;padding-top:20px}
+ .inside footer.site-footer{max-width:none}
+ .inside .st-layout{grid-template-columns:min(24%,310px) minmax(0,1fr)}
+}
+/* On a wide screen the teaching text stands beside its slide. */
+@container deck (min-width:1080px){
+ .sl-pair{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:clamp(28px,3vw,52px);align-items:center}
+ .sl-pair .sl-text{margin:0}
+}
+@media(min-width:1700px){
+ body.inside main#main.showroom>div:has(>.dashboard-heading){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+ body.inside main#main.showroom>div:has(>.dashboard-heading)>*{grid-column:1/-1;margin:0}
+ body.inside main#main.showroom>div:has(>.dashboard-heading)>.dash-grid{grid-column:span 2;align-self:stretch;gap:24px}
+ body.inside main#main.showroom>div:has(>.dashboard-heading)>.focus-step{grid-column:span 1;align-self:stretch}
+ body.inside main#main.showroom>div:has(>.dashboard-heading)>.course-panel{grid-column:span 2}
+ body.inside main#main.showroom>div:has(>.dashboard-heading)>.course-panel+.slate{grid-column:span 1}
+}

@@ -19,7 +19,7 @@ const slideKinds={
  }
 }
 function slideHtml(slide,n,total){
- return `<section class="sl-stage sl-${slide.kind}-slide" aria-label="Slide ${n+1} of ${total}"><small>${slide.kind==='ask'?'Quick check':'Slide '+(n+1)+' of '+total}</small><h3 tabindex="-1">${slide.title}</h3>${slideKinds[slide.kind](slide.items)}</section><div class="sl-text">${slide.text.map(t=>`<p>${t}</p>`).join('')}</div>`
+ return `<div class="sl-pair"><section class="sl-stage sl-${slide.kind}-slide" aria-label="Slide ${n+1} of ${total}"><small>${slide.kind==='ask'?'Quick check':'Slide '+(n+1)+' of '+total}</small><h3 tabindex="-1">${slide.title}</h3>${slideKinds[slide.kind](slide.items)}</section><div class="sl-text">${slide.text.map(t=>`<p>${t}</p>`).join('')}</div></div>`
 }
 function renderDeck(host,lesson,start,{onSlide,onEnd}){
  const slides=lesson.slides,total=slides.length

@@ -220,6 +220,11 @@ onhashchange=render
 $('#links').addEventListener('click',event=>{if(event.target.closest('a'))setMobileMenu(false)})
 render()
 
+// Links to other websites always open in a new tab, so learners keep their place here.
+document.addEventListener('click',event=>{
+ const link=event.target.closest?.('a[href]')
+ if(link&&/^https?:$/.test(link.protocol)&&link.host!==location.host){link.target='_blank';link.relList.add('noopener')}
+},true)
 document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()}
 
 document.addEventListener('keydown',e=>{if(!e.defaultPrevented&&e.key==='Escape'&&$('#links').classList.contains('open')){setMobileMenu(false,true)}})

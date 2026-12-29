@@ -66,3 +66,10 @@ test('every slide can be drawn and every lesson teaches with slides and text',()
  }
  }
 })
+test('links to other websites open in a new tab',()=>{
+ for(const f of ['app','aspire','career','experience','legal','navigation','platform','portal','studio']){
+  let text;try{text=readFileSync(new URL('../public/'+f+'.js',import.meta.url),'utf8')}catch{continue}
+  for(const [tag] of text.matchAll(/<a [^>]*href="(?:https?:|\$\{(?:url|m\.url|cEscape\([^)]*\))\}|'\+cEscape\()[^>]*>/g))assert.ok(/target="_blank"/.test(tag),f+': '+tag)
+ }
+ assert.match(readFileSync(new URL('../public/app.js',import.meta.url),'utf8'),/link\.target='_blank'/)
+})
