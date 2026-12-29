@@ -1,5 +1,6 @@
 // Public routes explain the platform. All activity routes require a session.
 const visitorMenu=[
+ ['home','Home'],
  ['tour','How It Works'],
  ['learn','Learn',[['library','Learning library'],['gather','Tech events'],['catalogue','Explore Technologies'],['experience','Learning Experience']]],
  ['careers','Careers',[['careers','Career Growth'],['insights','Industry Insights']]],
@@ -20,6 +21,8 @@ function closePublicGroups(event){
  }
 }
 document.addEventListener('click',closePublicGroups)
+// On the home page itself, a link to Home goes back to the top.
+document.addEventListener('click',event=>{if(event.target.closest?.('a[href="#home"]')&&(location.hash.slice(1)||'home')==='home')window.scrollTo({top:0,behavior:'smooth'})})
 document.addEventListener('focusin',event=>{
  if(!matchMedia('(max-width:900px)').matches){
   for(const group of document.querySelectorAll('.public-group[open]'))if(!group.contains(event.target))group.open=false
@@ -166,6 +169,7 @@ function publicPage(route,id){
   main.classList.add('about-page')
   main.innerHTML=head('ABOUT TECHCURIOUSMINDS','Learn technology by putting it to work.','TechCuriousMinds is a free learning platform for people starting a tech career, changing roles or growing in their current team.')+
    `<section class="slate"><h2>Why we built it</h2><p>Knowing the theory is one thing. Explaining how you would keep an online shop running during a sale takes practice. We bring those two parts of learning together, from the first concept to a decision you can explain in an interview.</p>${portalLink('tour','See how learning works')}</section>
+   <section class="slate founder"><div class="eyebrow">WHO DEVELOPED IT</div><h2>Amit Kumar</h2><p><strong>Enterprise Architect · 18+ years of experience in the IT industry</strong></p><p>TechCuriousMinds is developed by Amit Kumar, an Enterprise Architect who specialises in the six technology areas you can learn here:</p><ul>${topics.map(([name],i)=>`<li><a href="#catalogue/${i}">${name}</a></li>`).join('')}</ul></section>
    <section><h2>What you can do here</h2><div class="benefit-list">
    ${[['careers','Choose a direction','Pick a role or certification, check your knowledge and decide which gaps to work on first.'],['experience','Practise a decision','Try a simulation or game, see what happened and use the feedback to improve.'],['profile-demo','Show your work','Turn your projects into portfolio examples and rehearse the reasoning behind your choices.']].map(([url,label,desc],i)=>`<a href="#${url}"><small>0${i+1}</small><strong>${label}</strong><span>${desc}</span>${icon('next')}</a>`).join('')}
    </div></section><section class="slate"><h2>Six areas to explore</h2><p>Study cloud infrastructure, data engineering, AI, microservices, quantum computing and cybersecurity. Browse the catalogue and learning journeys before creating a free account.</p>${portalLink('catalogue','Explore technologies')}</section>`
@@ -207,7 +211,7 @@ function libraryFacts(){
  }).catch(()=>{host.hidden=true})
 }
 const railGroups=[
- ['Overview',['dashboard','My dashboard'],['growth','My roadmap'],['goal','Goals & schedule'],['coach','AI companion']],
+ ['Overview',['home','Home'],['dashboard','My dashboard'],['growth','My roadmap'],['goal','Goals & schedule'],['coach','AI companion']],
  ['Learn',['library','Courses'],['saved','Saved courses'],['certs','Certifications']],
  ['Practise',['practice','Activities'],['projects','Portfolio projects'],['challenges','Practice briefs']],
  ['Progress',['scores','Skills & scores'],['self-assessment','Role knowledge check'],['rewards','Achievements'],['league','Weekly competition']],

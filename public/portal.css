@@ -481,3 +481,8 @@ header #tools .btn{font-size:14px}
 .module .lesson-item small{flex:0 0 72px}
 .module summary small{margin-left:8px;white-space:nowrap}
 .learner-overview .task-scope{margin:16px 0 8px;font-weight:600}
+
+.founder .eyebrow{margin-bottom:8px}
+#main .founder ul{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:18px 0 0;padding:0}
+#main .founder li{margin:0;padding:0}
+#main .founder li a{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:999px;font-weight:600;text-decoration:none}
