@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.750
+A billing worker needs to read one receipt.
+
+00:00:02.750 --> 00:00:06.390
+The network works, but the service returns access denied.
+
+00:00:06.390 --> 00:00:07.690
+Where should you look?
+
+00:00:08.500 --> 00:00:11.420
+First identify the caller recorded for that request.
+
+00:00:11.420 --> 00:00:16.290
+A developer testing with a personal login may see a completely different result.
+
+00:00:17.000 --> 00:00:20.395
+For this example a role policy allows reading receipts.
+
+00:00:20.395 --> 00:00:22.485
+It grants no write access.
+
+00:00:22.485 --> 00:00:26.295
+The worker asks for a receipt, so the action and resource match.
+
+00:00:27.000 --> 00:00:29.390
+Now ask for an archive file.
+
+00:00:29.390 --> 00:00:31.380
+Assume there are no other grants.
+
+00:00:31.380 --> 00:00:35.375
+Without a matching allow, the decision is an implicit denial.
+
+00:00:36.000 --> 00:00:40.330
+Suppose another applicable rule explicitly denies reading private receipts.
+
+00:00:40.330 --> 00:00:44.830
+Even a matching allow for all receipts cannot override that denial.
+
+00:00:45.500 --> 00:00:46.900
+Write a test pair.
+
+00:00:46.900 --> 00:00:49.065
+One ordinary receipt should open.
+
+00:00:49.065 --> 00:00:51.455
+An attempt to write should fail.
+
+00:00:51.455 --> 00:00:53.960
+Record the caller and decision for each.
+

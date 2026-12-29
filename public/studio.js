@@ -1,0 +1,184 @@
+// Published metadata only. Course text and all account actions require a verified session.
+const studio={
+ sources:[['AWS Events','Cloud workshops','https://aws.amazon.com/events/'],['Linux Foundation Events','Open source conferences','https://events.linuxfoundation.org/'],['Devpost','Team and solo hackathons','https://devpost.com/hackathons'],['Meetup','Local study groups','https://www.meetup.com/']],
+ list:[],
+ rows(c){
+  const rows=[]
+  c.modules.forEach((m,i)=>{
+   m.lessons.forEach((l,j)=>rows.push(['read-'+i+'-'+j,'Read',l.title||l]))
+   if(m.film)rows.push(['watch-'+i,'Watch',m.name])
+  })
+  c.stories.forEach((s,i)=>rows.push(['case-'+i,'Story',typeof s==='string'?s:s[0]]))
+  c.games.forEach((g,i)=>rows.push(['game-'+i,'Puzzle',typeof g==='string'?g:g[0]]))
+  return [...rows,['project','Project',typeof c.project==='string'?c.project:c.project[0]],['final','Check','Knowledge check']]
+ },
+ async directory(){
+  if(!this.list.length)this.list=await fetch('/api/career/directory').then(r=>{if(!r.ok)throw Error();return r.json()})
+  return this.list
+ },
+ links(){
+  return this.sources.map(([name,topic,url])=>`<a class="st-link" href="${url}" target="_blank" rel="noopener">${name} ↗ <small>${topic}</small></a>`).join('')
+ },
+ async browse(area){
+  main.innerHTML='<section class="studio"><div class="eyebrow">Learning library</div><h1>Find a skill to practise.</h1><p>Browse the syllabus and references freely. Sign in to open activities and save progress.</p><div id="st-results" role="status">Loading courses…</div></section>'
+  const host=$('#st-results')
+  try{
+   const courses=await this.directory()
+   if(!host.isConnected)return
+   host.innerHTML=`<div class="st-filter"><label>Search courses and activities<input type="search" placeholder="Try routes, precision or security"></label><label>Technology<select><option value="">All streams</option>${topics.map(([name],i)=>`<option value="${i}">${name}</option>`).join('')}</select></label><label>Format<select><option value="">All formats</option>${['Read','Watch','Story','Puzzle','Project','Check','Reference'].map(f=>'<option>'+f+'</option>').join('')}</select></label><label>Role<select><option value="">All roles</option>${courses.map(c=>'<option>'+c.role+'</option>').join('')}</select></label><label>Time available<select><option value="">Any duration</option><option value="25">Up to 25 minutes</option><option value="90">Up to 90 minutes</option></select></label></div><div id="st-hits"></div><section id="outings" class="slate"><h2>Events & community</h2><p>No confirmed upcoming listings here yet. Browse these external directories for dates, prices and registration. Links checked 29 December 2026.</p>${this.links()}<p>With an account, explore the <a href="#events">demo calendar</a>, <a href="#challenges">challenge hub</a> and <a href="#community">community guide</a>.</p></section>`
+   const [query,stream,format,role,duration]=host.querySelectorAll('input,select')
+   if(/^[0-5]$/.test(area))stream.value=area
+   const refresh=()=>{
+    const q=query.value.trim().toLowerCase()
+    $('#st-hits').innerHTML=courses.map(c=>{
+     if((stream.value&&+stream.value!==c.area)||(role.value&&role.value!==c.role)||(duration.value&&+duration.value<(c.area?25:90)))return ''
+     const rows=this.rows(c).concat(c.modules.map(m=>[m.url,'Reference',m.source]))
+     const hits=rows.filter(([key,f,label])=>(!format.value||format.value===f)&&[c.title,c.level,c.role,c.summary,topics[c.area][0],label,f,c.modules[key.split('-')[1]]?.name].join(' ').toLowerCase().includes(q))
+     if(!hits.length)return ''
+     return `<article class="st-course"><div class="st-icon" style="background:${topics[c.area][2]}">${icon(topics[c.area][3],32)}</div><div><div class="eyebrow">${topics[c.area][0]} · ${c.level} · ${c.modules.length>1?'4 modules · 90 min':'Opening unit · 25 min'}</div><h2>${c.title}</h2><p>${c.summary}</p><small>${c.role} · Before you start — ${c.requires}</small><details ${q||format.value?'open':''}><summary>${hits.length} items · View syllabus</summary>${hits.map(([k,f,t])=>`<a class="st-link" href="${f==='Reference'?k:'#study/'+c.id+'/'+k}"><small>${f}</small> ${t}</a>`).join('')}</details><a class="btn" href="#study/${c.id}">${learner?'Open unit':'Sign in to learn'} →</a></div></article>`
+    }).join('')||'<p>No results. Try another stream or clear the search.</p>'
+   }
+   host.oninput=refresh;refresh()
+  }catch{host.innerHTML='<p>Course list unavailable.</p><button onclick="render()">Retry</button>'}
+ },
+ async resume(el){
+  try{
+   const [list,saved]=await Promise.all([this.directory(),cApi('enrolments')])
+   if(!el.isConnected)return
+   el.innerHTML='<div class="eyebrow">My courses</div>'+saved.sort((a,b)=>b.time-a.time).map(s=>{
+    const c=list.find(x=>x.id===s.id)
+    if(!c)return ''
+    const required=this.rows(c).filter(([,f])=>f!=='Watch'),n=required.filter(([key])=>s.items[key]?.done).length
+    return `<a class="st-link" href="#study/${s.id}">Resume · ${c.title} →</a><p>${n} of ${required.length} core activities recorded · ${s.items.final?.best!=null?'Best check '+s.items.final.best+'/'+c.count:'Check pending'}</p>`
+   }).join('')+'<a class="st-link" href="#library">Explore the learning library →</a>'
+  }catch{el.innerHTML='Course history unavailable. <a href="#library">Browse courses</a>'}
+ },
+ async player(id,requested){
+  main.innerHTML='<section class="studio" id="st-player" aria-busy="true">Opening your course…</section>'
+  const host=$('#st-player')
+  try{
+   const data=await cApi('study/'+encodeURIComponent(id)),c=data.course
+   if(!host.isConnected)return
+   let saved=data.saved
+   const rows=this.rows(c),pos=Math.max(0,rows.findIndex(r=>r[0]===(requested||saved.last))),[key,kind,title]=rows[pos],idx=+key.split('-')[1]
+   const href=k=>'#study/'+id+'/'+k
+   const item=()=>saved.items?.[key]||{}
+   const get=s=>host.querySelector(s)
+   const nav=()=>{get('#st-nav').innerHTML=rows.map(([k,f,t],i)=>`${k.endsWith('-0')&&f==='Read'?'<strong>'+c.modules[k.split('-')[1]].name+'</strong>':''}<a href="${href(k)}" ${i===pos?'aria-current="step"':''}>${saved.items?.[k]?.done?'✓ ':''}${saved.items?.[k]?.marked?'★ ':''}${f} · ${t}</a>`).join('')
+    const required=rows.filter(([,f])=>f!=='Watch')
+    const count=required.filter(([key])=>saved.items?.[key]?.done).length
+    get('#st-meter').innerHTML=`<progress aria-label="Recorded activities" value="${count}" max="${required.length}"></progress> ${count} / ${required.length} core activities · videos optional`
+   }
+   host.innerHTML=`<a href="#library">← Library</a> / ${topics[c.area][0]}<h1>${c.title}</h1><div id="st-meter"></div><div class="st-layout"><details class="st-toc" ${innerWidth>900?'open':''}><summary>Contents & bookmarks</summary><div id="st-nav"></div></details><article><div class="eyebrow">${kind} · ${pos+1} / ${rows.length}</div><h2 tabindex="-1">${kind==='Story'?'Make a workplace decision':title}</h2><div id="st-body"></div><div class="st-actions"></div><p id="st-status" role="status"></p><details><summary>Personal notes</summary><label>Private account note<textarea maxlength="3000" rows="5">${cEscape(item().note)}</textarea></label><button class="btn">Save note</button></details><details><summary>Flashcards & resources</summary><p>Recall the definition, then reveal the answer.</p>${c.glossary.map(([term,def])=>`<details><summary>${term}</summary><p>${def}</p></details>`).join('')}${c.modules.map(m=>`<a class="st-link" href="${m.url}" target="_blank" rel="noopener">${m.source} ↗</a>`).join('')}<small>English · Public reading · Checked ${c.checked}</small></details><div class="st-actions">${pos?'<a href="'+href(rows[pos-1][0])+'">← Previous</a>':''}${rows[pos+1]?'<a class="btn" href="'+href(rows[pos+1][0])+'">Next →</a>':'<a href="#dashboard">My dashboard →</a>'}</div></article></div>`
+   host.removeAttribute('aria-busy');nav()
+   const body=get('#st-body'),status=get('#st-status'),actions=get('.st-actions')
+   const store=async change=>{
+    if(!host.isConnected)return
+    status.textContent='Saving…'
+    try{
+     const result=await cApi('study/'+id,'PUT',{key,...change})
+     saved=result.saved
+     if(host.isConnected){nav();buttons();status.textContent='Saved to your account.'}
+     return result
+    }catch(e){status.textContent=e.message+' Retry before leaving this page.'}
+   }
+   const buttons=()=>{
+    actions.innerHTML='<button id="st-mark">'+(item().marked?'★ Remove bookmark':'☆ Bookmark')+'</button>'
+    get('#st-mark').onclick=()=>store({marked:!item().marked})
+    if(['Read','Watch','Project'].includes(kind)){
+     actions.insertAdjacentHTML('beforeend','<button class="btn" id="st-done">'+(item().done?'✓ Completed · Undo':'Mark complete')+'</button>')
+     get('#st-done').onclick=()=>store({done:!item().done})
+    }
+    if(!Object.keys(saved.items||{}).length)actions.insertAdjacentHTML('beforeend','<button onclick="this.disabled=true" id="st-join">Enrol in my courses</button>')
+    if(get('#st-join'))get('#st-join').onclick=()=>store({})
+   }
+   buttons()
+   get('details textarea').closest('details').querySelector('button').onclick=()=>store({note:get('textarea').value})
+   if(saved.items&&saved.last!==key)await store({})
+   if(!host.isConnected)return
+   if(kind==='Read'){
+    body.innerHTML=c.modules[idx].lessons[+key.split('-')[2]].text.map(line=>line.startsWith('> ')?'<pre>'+cEscape(line.slice(2))+'</pre><button class="st-copy">Copy example</button>':'<p>'+cEscape(line)+'</p>').join('')
+    for(const b of body.querySelectorAll('.st-copy'))b.onclick=async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='Copied'}catch{b.textContent='Select the text to copy manually'}}
+   }
+   if(kind==='Project'){
+    const [name,brief,steps,hint,solution,...rubric]=c.project
+    body.innerHTML=`<p>${brief}</p><h3>What to deliver</h3><p>${steps} Write your response in personal notes below.</p><h3>Self-review · one point each</h3>${rubric.map(x=>'<label><input type="checkbox"> '+x+'</label>').join('')}<output aria-live="polite"></output><details><summary>Show hint</summary>${hint}</details><details><summary>Compare with a reference solution</summary>${solution}</details>`
+    body.onchange=()=>get('output').textContent=body.querySelectorAll(':checked').length+' / '+rubric.length+' · self-review only'
+   }
+   if(kind==='Story'){
+    const s=c.stories[idx]
+    const scene=(n,feedback='')=>{
+     body.innerHTML=`<p role="status">${feedback}</p><p>${n!==null?s[n]:''}</p>`
+     if(n!==null)for(const k of Math.random()<.5?[1,2]:[2,1]){
+      const b=document.createElement('button');b.textContent=s[n+k];body.append(b)
+      b.onclick=()=>{if(k===2)scene(n,'Reconsider. '+s[n+3]);else if(n===0)scene(4,'Good decision. '+s[n+3]);else{scene(null,'Case resolved. '+s[n+3]);store({done:true})}}
+     }else{body.insertAdjacentHTML('beforeend','<button>Retry case</button>');get('#st-body button').onclick=()=>scene(0)}
+    }
+    scene(0)
+   }
+   if(kind==='Puzzle'){
+    const [,a,b,d,e,why]=c.games[idx],steps=[a,b,d,e]
+    const play=(order=[])=>{
+     body.innerHTML='<p>Select the steps in working order.</p><ol>'+order.map(i=>'<li>'+steps[i]+'</li>').join('')+'</ol>'
+     for(const i of [2,0,3,1].filter(i=>!order.includes(i))){
+      const btn=document.createElement('button');btn.textContent=steps[i];btn.onclick=()=>play([...order,i]);body.append(btn)
+     }
+     if(order.length===4){
+      const ok=order.every((v,i)=>v===i)
+      body.insertAdjacentHTML('beforeend','<p role="status">'+(ok?'Correct. ':'Review your sequence. ')+why+'</p>')
+      if(ok)store({done:true})
+     }
+     body.insertAdjacentHTML('beforeend','<button id="st-reset">Start over</button>');get('#st-reset').onclick=()=>play()
+    };play()
+   }
+   if(kind==='Check'){
+    const form=()=>{body.innerHTML=`<p>${item().attempts?'Best score '+item().best+' / '+c.questions.length+' · '+item().attempts+' attempts':'Take your time. Retry as needed.'}</p><button id="st-clock">Start optional timer</button><output id="st-time"></output><form>${c.questions.map(([q,...opts],i)=>`<fieldset><legend>${i+1}. ${q}</legend>${opts.map((a,j)=>`<label><input required type="radio" name="q${i}" value="${j}"> ${a}</label>`).join('')}<p></p></fieldset>`).join('')}<button class="btn">Score answers</button></form>`
+     const clock=get('#st-clock'),time=get('#st-time')
+     let timer
+     clock.onclick=()=>{
+      if(timer){clearInterval(timer);timer=null;clock.textContent='Restart timer';return}
+      const end=Date.now()+c.questions.length*60000
+      clock.textContent='Stop timer'
+      const tick=()=>{
+       if(!time.isConnected){clearInterval(timer);return}
+       const left=Math.ceil((end-Date.now())/1000)
+       time.textContent=left>0?Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' remaining':'Time reached. Finish at your own pace.'
+       if(left<=0)clock.click()
+      }
+      timer=setInterval(tick,1000);tick()
+     }
+     get('form').onsubmit=async e=>{
+      clearInterval(timer);clock.hidden=true;clock.remove();time.remove()
+      e.preventDefault()
+      const values=new FormData(e.target),btn=e.submitter;btn.disabled=true
+      const res=await store({answers:c.questions.map((_,i)=>Number(values.get('q'+i)))})
+      if(!res){btn.disabled=false;return}
+      const result=res.saved.items.final.result
+      body.querySelectorAll('fieldset').forEach((f,i)=>{f.disabled=true;f.querySelector('p').textContent=(result[i]?'Correct. ':'Review. ')+res.feedback[i]})
+      btn.textContent='Retry quiz';btn.type='button';btn.disabled=false;btn.onclick=form
+      body.firstChild.textContent='Score '+result.filter(Boolean).length+' / '+result.length+' · Review explanations below.'
+      body.scrollIntoView()
+     }
+    };form()
+   }
+   if(kind==='Watch')await this.watch(body,c,idx)
+  }catch(e){host.textContent=e.message;host.insertAdjacentHTML('beforeend',' <button onclick="render()">Retry</button> <a href="#library">Back to library</a>')}
+ },
+ async watch(el,c,i){
+  const [title,scenes]=c.films[i],path='/api/career/media/'+c.modules[i].film
+  el.innerHTML='<p>Loading film…</p>'
+  const headers={Authorization:'Bearer '+await window.tcmAuth.token()}
+  const media=await Promise.all(['webm','vtt','png'].map(async ext=>{
+   const r=await fetch(path+'.'+ext,{headers});if(!r.ok)throw Error('Video unavailable. Try again or read the module.');return r.blob()
+  }))
+  if(!el.isConnected)return
+  const [film,vtt,poster,txt]=[...media,new Blob([title+'\n\n'+scenes.map(s=>s[3]).join('\n\n')],{type:'text/plain'})].map(b=>URL.createObjectURL(b))
+  const clean=new MutationObserver(()=>{if(!el.isConnected){[film,vtt,poster,txt].forEach(url=>URL.revokeObjectURL(url));clean.disconnect()}})
+  clean.observe(main,{childList:true,subtree:true})
+  el.innerHTML=`<h3>${title}</h3><video controls playsinline poster="${poster}" src="${film}"><track default kind="captions" label="English" srclang="en" src="${vtt}"></video><label>Speed<select>${[.75,1,1.25,1.5,2].map(x=>'<option '+(x===1?'selected':'')+'>'+x+'</option>').join('')}</select></label><a class="st-link" download="transcript.txt" href="${txt}">Download transcript ↓</a><details><summary>Chapters & transcript</summary>${scenes.map(([a,b,d,t])=>`<button>${a} → ${d}</button><p>${t}</p>`).join('')}</details>`
+  const v=el.querySelector('video')
+  el.querySelector('select').onchange=e=>v.playbackRate=+e.target.value
+  let cue=0
+  el.querySelectorAll('details button').forEach((btn,j)=>{const start=cue;cue+=scenes[j][3].split(/(?<=[.?]) /).length;btn.onclick=()=>{v.currentTime=v.textTracks[0].cues?.[start]?.startTime||0;v.focus()}})
+ }
+}

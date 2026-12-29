@@ -1,0 +1,34 @@
+[
+ ["Which way to the till?",[
+ ["Checkout","10.4.7.19","Till","Imagine an order leaving checkout. Its destination is ten dot four dot seven dot nineteen. How does a router choose an exit?"],
+ ["Route A","10.4.0.0/16","Hub","The table has a route for addresses starting with ten dot four. Sixteen bits are fixed. That route leads to a hub."],
+ ["Route B","10.4.7.0/24","Local","The second route fixes twenty four bits. It matches the first three numbers, ten, four, and seven. This exit stays local."],
+ ["16 bits","24 bits","Local wins","Both entries match. For these distinct prefixes the longest match wins. Our order takes the local exit, even if the hub appears first."],
+ ["Change to 8","10.4.8.19","Hub wins","Now change seven to eight. Pause and predict the result. The narrower entry drops out. The hub still matches."],
+ ["Request","Reply","Check both","A route tells you where traffic goes. It does not grant access. Sketch the return trip from the till and check its table independently."]
+ ]],
+ ["Can the worker read?",[
+ ["Worker","Role","Receipt","A billing worker needs to read one receipt. The network works, but the service returns access denied. Where should you look?"],
+ ["Expected","Billing","Actual?","First identify the caller recorded for that request. A developer testing with a personal login may see a completely different result."],
+ ["Read","Receipts","Allow","For this example a role policy allows reading receipts. It grants no write access. The worker asks for a receipt, so the action and resource match."],
+ ["Archive","Read","No grant","Now ask for an archive file. Assume there are no other grants. Without a matching allow, the decision is an implicit denial."],
+ ["Private","Read","Deny","Suppose another applicable rule explicitly denies reading private receipts. Even a matching allow for all receipts cannot override that denial."],
+ ["Test read","Test write","Record","Write a test pair. One ordinary receipt should open. An attempt to write should fail. Record the caller and decision for each."]
+ ]],
+ ["The port that mattered",[
+ ["Customer","Gateway","Worker","A customer reaches the gateway over port four forty three. The gateway starts a new connection to the worker. Does the worker also use that port?"],
+ ["Gateway","TCP 8080","Worker","Here the worker listens on port eighty eighty. The destination port belongs to the receiving service. Check the actual listener before changing a rule."],
+ ["Worker","443 only","Timeout","The worker's security group allows only four forty three. That does not cover the gateway's new connection. A timeout fits this explanation but does not prove it."],
+ ["Gateway SG","8080","Worker SG","For these two groups in one virtual network, allow the gateway group as source on the worker port. Assume the gateway can send traffic there."],
+ ["Worker","Reply","Gateway","Security groups track connections. A reply to allowed traffic can return. A new connection started by the worker is a separate decision."],
+ ["Gateway","Unrelated","Compare","Try a positive check from the gateway and a negative check from an unrelated client. Before release, look for wider rules on every attached group."]
+ ]],
+ ["When green is misleading",[
+ ["Probe","/health","200","A store shows a green dashboard while orders fail. The health probe asks for a static file. What does the green signal really prove?"],
+ ["Checkout","Order store","Timeout","The real checkout waits on an order store. A static file never touches that dependency. Both observations can be correct at once."],
+ ["Probe","Ready?","Bounded","Design a fast readiness check for this target. Include local configuration and a short timeout. Avoid writing a real order during every check."],
+ ["Shared","All fail","Risk","If every target needs the same remote store, removing all targets may make recovery harder. Monitor the shared dependency separately and define degraded behaviour."],
+ ["Fail","Fail","Remove","In a simplified policy, two consecutive failures remove a previously healthy target from normal rotation. A single success between failures resets that streak."],
+ ["Restore","Test order","Verify","After recovery, run a controlled test order and verify its result. Write down one failure a green probe could still miss."]
+ ]]
+]

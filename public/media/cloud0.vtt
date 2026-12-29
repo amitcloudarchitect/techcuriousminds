@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.290
+Imagine an order leaving checkout.
+
+00:00:02.290 --> 00:00:05.965
+Its destination is ten dot four dot seven dot nineteen.
+
+00:00:05.965 --> 00:00:07.895
+How does a router choose an exit?
+
+00:00:08.500 --> 00:00:11.985
+The table has a route for addresses starting with ten dot four.
+
+00:00:11.985 --> 00:00:13.910
+Sixteen bits are fixed.
+
+00:00:13.910 --> 00:00:15.580
+That route leads to a hub.
+
+00:00:16.500 --> 00:00:18.750
+The second route fixes twenty four bits.
+
+00:00:18.750 --> 00:00:22.805
+It matches the first three numbers, ten, four, and seven.
+
+00:00:22.805 --> 00:00:24.815
+This exit stays local.
+
+00:00:25.500 --> 00:00:27.095
+Both entries match.
+
+00:00:27.095 --> 00:00:30.055
+For these distinct prefixes the longest match wins.
+
+00:00:30.055 --> 00:00:34.285
+Our order takes the local exit, even if the hub appears first.
+
+00:00:35.000 --> 00:00:36.710
+Now change seven to eight.
+
+00:00:36.710 --> 00:00:38.920
+Pause and predict the result.
+
+00:00:38.920 --> 00:00:40.890
+The narrower entry drops out.
+
+00:00:40.890 --> 00:00:42.490
+The hub still matches.
+
+00:00:43.000 --> 00:00:45.255
+A route tells you where traffic goes.
+
+00:00:45.255 --> 00:00:47.185
+It does not grant access.
+
+00:00:47.185 --> 00:00:51.160
+Sketch the return trip from the till and check its table independently.
+

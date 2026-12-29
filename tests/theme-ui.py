@@ -35,7 +35,7 @@ try:
    page.set_viewport_size({'width':width,'height':860})
    footer=page.locator('.site-footer')
    assert page.evaluate('document.documentElement.scrollWidth')<=width,width
-   assert footer.locator('.site-links a').count()==6
+   assert footer.locator('.site-links a').count()==8
    assert footer.evaluate("""el=>[...el.querySelectorAll('a,button')].every(a=>a.getBoundingClientRect().right<=el.getBoundingClientRect().right+1&&a.scrollWidth<=a.clientWidth+1)"""),width
    if width in [1440,390]:footer.screenshot(path='/tmp/foot'+str(width)+'.png',timeout=45000)
   for route in ['tour','experience','careers','profile-demo','insights','employers']:
@@ -65,6 +65,6 @@ try:
   toggle.click()
   check(False)
   assert not errors,errors
-  print('Default dark, keyboard, persistence, 13 widths, six footer routes, top focus, cross-tab reset and blocked storage passed')
+  print('Default dark, keyboard, persistence, 13 widths, eight footer links, top focus, cross-tab reset and blocked storage passed')
   b.close()
 finally:server.terminate()

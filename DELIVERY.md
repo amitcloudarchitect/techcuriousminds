@@ -1,0 +1,68 @@
+# Learning studio • release tracker • 2026-12-29
+
+## Product and audit
+Connect a learner's stated goal to a practical decision, an explained check and portfolio evidence. Preserve the public hash routes, grouped navigation, theme preference, Firebase sign-in, authenticated Node APIs, Firestore UID boundary and server-side Gemini. Existing platform.js includes sample events, community and practice pages. Existing career-catalog.json describes introductory activities. Docker copies public and backend. No external media bucket identified.
+
+## Delivery order
+1. Establish a Cloud reference course and narrated media pipeline. Validate instructional units independently of course count.
+2. Add shared discovery, authenticated player, grading, notes and progress. Extend to the five other streams.
+3. Review dashboard and plan links, events, community, keyboard controls and small screens. Regression test before publishing.
+4. Expand the remaining catalogue using the same workflow. No cloud provisioning or paid jobs.
+
+## Editorial
+Keep draft files outside the release manifest. Use immutable IDs. Change version for edits, create a new ID for incompatible changes. Validate source, scenarios, distractors, links, rendered narration and caption timings, review in both themes and then publish by explicit manifest inclusion. Record corrections by course and lesson ID. Editorial checks do not constitute expert certification.
+
+## Production backlog
+
+A. Cloud — Cloud-Native & Hybrid Infrastructure
+1. Cloud Foundations, Networking & Identity
+2. AWS Engineering Fundamentals
+3. Azure Engineering Fundamentals
+4. Containers, Kubernetes & Cloud-Native Operations
+5. Hybrid Cloud Architecture, Reliability & FinOps
+
+B. Data — Data Engineering & Analytics Platforms
+1. SQL & Data Modelling Foundations
+2. Python for Data Engineering
+3. ETL, ELT & Data Pipeline Design
+4. Data Warehouses, Lakes & Lakehouse Architecture
+5. Analytics, Data Quality & Governance
+
+C. AI — Generative & Agentic AI
+1. AI & Machine Learning Foundations
+2. Generative AI, LLMs & Prompt Design
+3. Retrieval-Augmented Generation & Knowledge Systems
+4. Agentic AI, Tools & Workflow Orchestration
+5. AI Evaluation, Responsible AI & Production Operations
+
+D. Microservices — Distributed Systems & APIs
+1. API Design & HTTP Foundations
+2. Building Microservices
+3. Event-Driven Architecture & Messaging
+4. Distributed Systems, Reliability & Observability
+5. API Security, Testing & Deployment Patterns
+
+E. Cybersecurity — Zero Trust & Cloud Security
+1. Cybersecurity & Security Operations Foundations
+2. Identity, Access Management & Zero Trust
+3. Cloud Security Engineering
+4. Threat Detection, Incident Response & Recovery
+5. Application Security, DevSecOps & Governance
+
+F. Quantum — Quantum Readiness & Computing
+1. Quantum Computing Concepts & Mathematical Foundations
+2. Qubits, Gates, Circuits & Measurement
+3. Quantum Programming Foundations
+4. Quantum Noise, Error Correction & Hardware Concepts
+5. Quantum Readiness, Use Cases & Technology Evaluation
+
+
+## Checkpoint
+Published unit manifest in backend/study.mjs. Cloud 01 has 4 modules, 12 written lessons, 4 short synthetic voice explainers, 20 questions, 2 two-step workplace decisions, 2 sequence exercises and 1 project. Each other stream has 1 opening module, 3 lessons, 5 questions, 1 two-step decision, 1 sequence exercise and 1 project. These are concise introductory materials. No course has passed the full long-form editorial and media standard.
+
+### Resume here
+1. Extend the 12 Cloud lessons toward 400–800 words with worked traces and embedded checks. Review for technical accuracy. Replace the short films with reviewed longer walkthroughs. Keep IDs and ordering stable. Use backend/study/films.json and python production/render.py (Pillow, DejaVu Sans, FFmpeg with Flite, VP9 and Opus). Current four small WebMs total about 1 MB. Configure approved object storage and authenticated streaming before expanding. Verify narration and timing manually in addition to browser checks.
+2. Complete Data 01 next. Add modules on keys and constraints, grouping and nulls, and transaction boundaries. Add 9 lessons, 15 questions, a decision and a puzzle, then render 4 videos. Repeat for AI, API, Quantum and Security opening units before the other 24 courses. Outstanding numeric minimums are 111 modules, 333 lessons, 116 video files, 555 questions, 53 stories, 53 activities and 24 projects before quality review.
+3. To add a module, use # title|publisher and title|URL, then three ## headings and paragraphs. Prefix a diagram or SQL with >. Question format is ? prompt|correct|distractor|reason. Case format is ! situation|best|alternative|why repeated twice. Sequence uses ~ prompt|four ordered steps|reason. Project uses $ title|brief|deliverables|hint|solution|rubric items. Glossary uses : term|definition. Keep delimiter characters out of fields. Publish trusted editorial text only. Add stream and IDs to the manifest and career catalogue. Add per-course media lookup before publishing films beyond Cloud. Do not reorder published assessment questions without migrating attempt records.
+4. Run npm test, tests/studio-ui.py, tests/theme-ui.py and tests/portal-ui.py with Python Playwright and BROWSER_PATH. Test real Firebase accounts with cross-device resume. Study data lives under careerLearners/{uid}/private/state/study/{course}. Course completion and individual career-plan reporting remain separate. Review scored attempts as practice only. No hiring scores use studio quizzes.
+5. Review verified live event ingestion, sharing consent, moderation and reporting before enabling community posting or live competition submissions. Directory links are external. Existing local examples stay labelled. Further work includes course-level review gates, long-form interviews, richer assessments, and a full cross-library index.

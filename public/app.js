@@ -137,7 +137,9 @@ window.setLearner=user=>{
  learner=user;saved=[];done=[]
  if(user)try{[saved,done]=JSON.parse(localStorage['tcm:'+user.uid]||'[[],[]]')}catch{}
  if(user&&['login','signup'].includes(location.hash.slice(1))){
-  location.replace(sessionStorage.getItem('employerAccess')==='1'?'#employers/directory':'#dashboard')
+  const next=sessionStorage.getItem('studyReturn')||''
+  sessionStorage.removeItem('studyReturn')
+  location.replace(sessionStorage.getItem('employerAccess')==='1'?'#employers/directory':next==='goal'?'#goal':/^study\/[a-z]+(\/[a-z0-9-]+)?$/.test(next)?'#'+next:'#dashboard')
   sessionStorage.removeItem('employerAccess')
  }
  else render()

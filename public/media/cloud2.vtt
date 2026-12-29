@@ -1,0 +1,50 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.870
+A customer reaches the gateway over port four forty three.
+
+00:00:03.870 --> 00:00:06.575
+The gateway starts a new connection to the worker.
+
+00:00:06.575 --> 00:00:09.015
+Does the worker also use that port?
+
+00:00:10.000 --> 00:00:12.495
+Here the worker listens on port eighty eighty.
+
+00:00:12.495 --> 00:00:15.835
+The destination port belongs to the receiving service.
+
+00:00:15.835 --> 00:00:19.055
+Check the actual listener before changing a rule.
+
+00:00:20.000 --> 00:00:23.835
+The worker's security group allows only four forty three.
+
+00:00:23.835 --> 00:00:26.720
+That does not cover the gateway's new connection.
+
+00:00:26.720 --> 00:00:29.910
+A timeout fits this explanation but does not prove it.
+
+00:00:30.500 --> 00:00:36.135
+For these two groups in one virtual network, allow the gateway group as source on the worker port.
+
+00:00:36.135 --> 00:00:38.785
+Assume the gateway can send traffic there.
+
+00:00:39.500 --> 00:00:42.195
+Security groups track connections.
+
+00:00:42.195 --> 00:00:44.875
+A reply to allowed traffic can return.
+
+00:00:44.875 --> 00:00:48.380
+A new connection started by the worker is a separate decision.
+
+00:00:49.000 --> 00:00:53.580
+Try a positive check from the gateway and a negative check from an unrelated client.
+
+00:00:53.580 --> 00:00:56.900
+Before release, look for wider rules on every attached group.
+

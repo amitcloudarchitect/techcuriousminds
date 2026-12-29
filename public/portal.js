@@ -1,7 +1,7 @@
 // Public routes show examples only. All activity routes require a session.
 const visitorMenu=[
  ['tour','How It Works'],
- ['learn','Learn',[['catalogue','Explore Technologies'],['experience','Learning Experience']]],
+ ['learn','Learn',[['library','Learning library'],['gather','Events & community'],['catalogue','Explore Technologies'],['experience','Learning Experience']]],
  ['careers','Careers',[['careers','Career Growth'],['insights','Industry Insights']]],
  ['employers','For Employers'],['about','About Us']
 ]
@@ -120,7 +120,7 @@ function publicPage(route,id){
  const head=(tag,title,copy)=>`<div class="eyebrow">${tag}</div><h1>${title}</h1><p>${copy}</p>`
  if(route==='home'){
   main.classList.add('front')
-  main.innerHTML=`<section class="welcome-line">${head('TECHCURIOUSMINDS  /  LEARN FOR FREE','Build the skills for <em>your next role.</em>','Get a learning plan built around your skill gaps. Practise with games and simulations, build projects and prepare for interviews.')}</section>
+  main.innerHTML=`<section class="welcome-line">${head('TECHCURIOUSMINDS  /  LEARN FOR FREE','Build the skills for <em>your next role.</em>','Choose a goal, check your skills and follow a personal plan. Learn with short videos and stories, solve puzzles, then build projects you can explain in interviews.')}<div class="st-actions"><a class="btn" href="#goal">Build my learning plan →</a><a href="#library">Explore courses</a></div></section>
   <section id="reel" aria-label="Illustrative career journey">
    <div class="goal-buttons" role="group" aria-label="Choose your goal">${journeys.map(([name],i)=>`<button>${icon(goalIcons[i],19)}<span>${name}</span></button>`).join('')}</div>
    <div class="theatre">
@@ -131,14 +131,16 @@ function publicPage(route,id){
    <div class="tour-next">${portalLink('tour','Explore this example workspace')}</div>
   </section>
    <div class="subject-strip">${topics.map(([name,,color,path],i)=>`<a href="#catalogue/${i}">${icon(path,24)} ${name}</a>`).join('')}</div>
+   <section class="slate"><div class="eyebrow">Inside the library</div><h2>Follow an order from click to checkout.</h2><p>Watch a request travel across a network. Decide who can read a receipt, solve a release puzzle and write a project review. Or explore a different skill in any of six streams.</p><div class="st-actions">${portalLink('library/0','See the Cloud syllabus')}${portalLink('gather','Events & community')}</div></section>
    <section><h2>From learning to opportunity</h2><div class="benefit-list">${benefits.map(([url,title,copy],i)=>`<a href="#${url}"><small>0${i+1}</small><strong>${title}</strong><span>${copy}</span>${icon('next')}</a>`).join('')}</div></section>`
+  main.insertAdjacentHTML('beforeend','<section class="slate"><div class="eyebrow">Your next step</div><h2>Make time for one new skill.</h2><p>Choose a role and check your starting point. Turn your available hours into a plan you can review before you start.</p><a href="#goal" class="btn">Build my learning plan →</a></section>')
   mountReel()
  }else if(route==='tour'){
   main.innerHTML=head('HOW IT WORKS  /  ILLUSTRATIVE DEMO','See your learning journey.','Choose an ambition and explore an example workspace. All figures are fictional. No assessment or personal record is created.')+chooser
  }else if(route==='catalogue'){
   const i=/^[0-5]$/.test(id)?Number(id):0
   main.innerHTML=head('COURSE CATALOGUE','Explore six technologies.','Browse each introductory syllabus. Sign in to learn, practise and save your work for free.')+
-   `<div class="subject-strip">${topics.map(([name],j)=>`<a class="${i===j?'chosen':''}" href="#catalogue/${j}">${name}</a>`).join('')}</div><section class="slate"><div class="eyebrow">${topics[i][0]} · FOUNDATION</div><h2>${topics[i][1]}</h2><p>${outcomes[i]}</p><ol><li>Core concepts</li><li>${workplaceLessons[i].title} · guided exercise</li><li>Portfolio brief for a ${topics[i][4]}</li></ol>${portalLink('experience','Explore the learning experience')}</section>`
+   `<div class="subject-strip">${topics.map(([name],j)=>`<a class="${i===j?'chosen':''}" href="#catalogue/${j}">${name}</a>`).join('')}</div><section class="slate"><div class="eyebrow">${topics[i][0]} · FOUNDATION</div><h2>${topics[i][1]}</h2><p>${outcomes[i]}</p><ol><li>Core concepts</li><li>${workplaceLessons[i].title} · guided exercise</li><li>Portfolio brief for a ${topics[i][4]}</li></ol><div class="st-actions">${portalLink('library/'+i,'Open syllabus')}${portalLink('experience','Explore the learning experience')}</div></section>`
  }else if(route==='about'){
   main.classList.add('about-page')
   main.innerHTML=head('ABOUT TECHCURIOUSMINDS','Learn technology by putting it to work.','TechCuriousMinds is a free learning platform for people starting a tech career, changing roles or growing in their current team.')+
@@ -179,20 +181,20 @@ function publicPage(route,id){
 }
 const railGroups=[
  ['Overview',['dashboard','My dashboard'],['goal','Goals & schedule'],['growth','My roadmap'],['coach','AI companion']],
- ['Learn',['paths','Learning paths'],['how','Guided lessons'],['saved','Saved paths'],['certs','Certifications']],
+ ['Learn',['library','Course library'],['paths','Learning paths'],['how','Guided lessons'],['saved','Saved paths'],['certs','Certifications']],
  ['Practise',['practice','Activity library'],['preview','Cloud simulator'],['topic/0/2','Traffic rush game'],['ai-workshop','AI workshop'],['projects','Portfolio projects'],['challenges','Challenges & hackathons']],
  ['Evaluate',['self-assessment','Role knowledge check'],['baseline','Baseline assessment'],['quiz','Quick quiz'],['scores','Skill gaps & scores']],
  ['Accelerate',['career','Career hub'],['cv-review','AI CV screening'],['career/interviews','Mock interviews'],['career/resume','Profile guidance']],
- ['Discover',['industry','Industry updates'],['market','Role research'],['events','Events'],['contacts','Introductions'],['employers','Employer portal']],
+ ['Discover',['community','Community'],['industry','Industry updates'],['market','Role research'],['events','Events'],['contacts','Introductions'],['employers','Employer portal']],
  ['Achievements',['rewards','XP, badges & rewards'],['league','Weekly competition']],
  ['Settings',['settings','Profile & preferences'],['discovery','Employer visibility']]
 ]
 function shell(page){
  stopReel?.();stopReel=null
  const route=location.hash.slice(1)||'home'
- const publicRoute=(route==='home'||publicLinks.some(([key])=>route===key)||benefits.some(([key])=>route===key)||/^catalogue\/[0-5]$/.test(route))
+ const publicRoute=(route==='home'||publicLinks.some(([key])=>route===key)||benefits.some(([key])=>route===key)||/^(catalogue|library)\/[0-5]$/.test(route))
  const auth=['login','signup'].includes(page)
- const inside=!!learner&&!publicRoute&&!auth
+ const inside=!!learner&&(!publicRoute||page==='library')&&!auth
  const currentSection=railGroups.findIndex(([, ...links])=>links.some(([r])=>r===route||r===page))
  main.dataset.tone=['sky','violet','teal','amber','rose','sky','violet','teal'][currentSection]||'sky'
  main.className=''
@@ -207,16 +209,21 @@ function shell(page){
  $('#tools').innerHTML='<button id="theme-toggle" type="button" role="switch" aria-label="Dark theme" onclick="toggleTheme()"></button>'+
  (inside?'<button aria-label="Search" onclick="platformSearch()">'+icon('search')+'</button><a class="btn small" href="#dashboard">My Learning Workspace</a>':auth?'':link(entry,learner?'My Learning Workspace':'Transform My Career','btn small'))
  syncThemeButton()
+ if(page==='library'){studio.browse(route.split('/')[1]);return true}
+ if(page==='gather'){
+  main.innerHTML='<section class="studio"><div class="eyebrow">Explore together</div><h1>Events & community</h1><p>Find a workshop, join a local study group or build with a team. There are no verified upcoming listings on the platform yet. Check dates, pricing and registration directly with the organiser.</p>'+studio.links()+'<p>Directory links checked 29 December 2026.</p><div class="st-actions"><a href="#challenges">Challenges & hackathons →</a><a href="#community">Community guide →</a><a href="#events">Sample calendar →</a></div></section>';return true
+ }
  if(publicRoute){publicPage(page,route.split('/')[1]);return true}
  if(!learner){
   if(!auth&&!authResolved){
    main.innerHTML='<section class="panel"><p>Checking your session…</p><a href="#login" class="btn">Sign in</a></section>'
    return true
   }
-  if(!auth)location.replace('#login')
+  if(!auth){if(['study','goal'].includes(page))sessionStorage.setItem('studyReturn',route);location.replace('#login')}
   else loginView(page==='signup')
   return true
  }
+ if(page==='study'){studio.player(...route.split('/').slice(1));return true}
  if(auth){location.replace('#dashboard');return true}
  if(page==='dashboard'&&!spaceRead('welcomed',false)){
   main.className='showroom'
@@ -317,6 +324,9 @@ async function dashboard(page){
   if(page==='certs')host.innerHTML=title('Certification planning')+'<p>Choose a certification goal and review official sources before scheduling an exam.</p>'+portalLink('goal','Plan my preparation')+cCerts.map(c=>`<section class="slate">${cEscape(c.name||c.title||c.id)} · <a href="${cEscape(c.source)}">Official guide</a> · Checked ${cEscape(c.checkedAt)}</section>`).join('')
   if(page==='dashboard'){
    const data=pState()
+   const courseBox=document.createElement('section')
+   courseBox.className='slate';courseBox.textContent='Loading your courses…'
+   host.querySelector('.focus-step').after(courseBox);studio.resume(courseBox)
    const savedEvents=tcmCatalog.events.filter(e=>data.events.includes(e.id))
    host.insertAdjacentHTML('beforeend','<details class="slate"><summary>Saved events · '+savedEvents.length+'</summary>'+savedEvents.map(e=>portalLink('event/'+e.id,e.title)).join('')+portalLink('events','Explore events')+'</details>')
    if(status.aiConfigured){

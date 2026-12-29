@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+import {courses,directory,content,update} from './study.mjs'
 import {getApps,initializeApp,applicationDefault} from 'firebase-admin/app'
 import {getAuth} from 'firebase-admin/auth'
 import {getFirestore} from 'firebase-admin/firestore'
@@ -35,6 +37,37 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=a
  const path=new URL(req.url,'http://localhost').pathname
  if(!path.startsWith('/api/career/'))return false
  try{
+  if(req.method==='GET'&&path==='/api/career/directory'){respond(res,200,directory);return true}
+  const media=path.match(/^\/api\/career\/media\/(cloud[0-3]\.(webm|png|vtt))$/)
+  if(req.method==='GET'&&media){
+   await authenticate(req)
+   const bytes=readFileSync(new URL('../public/media/'+media[1],import.meta.url))
+   res.writeHead(200,{'Content-Type':{webm:'video/webm',png:'image/png',vtt:'text/vtt'}[media[2]],'Cache-Control':'private, no-store'})
+   res.end(bytes);return true
+  }
+  if(path.startsWith('/api/career/study/')){
+   const uid=await authenticate(req),course=courses.find(c=>path==='/api/career/study/'+c.id)
+   if(!course)throw fail(404,'Course unavailable.')
+   const ref=storeFactory(uid).state.collection('study').doc(course.id)
+   if(req.method==='GET'){
+    const saved=(await ref.get()).data()||{}
+    respond(res,200,{course:content(course),saved});return true
+   }
+   if(req.method!=='PUT'||!req.headers['content-type']?.includes('application/json'))throw fail(400,'Expected a JSON update.')
+   const input=await readBody(req)
+   const saved=await storeFactory(uid).db.runTransaction(async tx=>{
+    const state=(await tx.get(ref)).data()||{}
+    const item=update(course,input,state.items?.[input.key])
+    const next={items:{...state.items,[input.key]:item},last:input.key,version:course.version,time:Date.now()}
+    tx.set(ref,next)
+    return next
+   })
+   respond(res,200,{saved,feedback:input.answers?course.questions.map(([q,a,b,why])=>a+' — '+why):[]});return true
+  }
+  if(req.method==='GET'&&path==='/api/career/enrolments'){
+   const uid=await authenticate(req),snap=await storeFactory(uid).state.collection('study').get()
+   respond(res,200,snap.docs.map(d=>({id:d.id,...d.data()})));return true
+  }
   if(req.method==='GET'&&path==='/api/career/status'){respond(res,200,{aiConfigured:!!(process.env.GEMINI_API_KEY&&process.env.GEMINI_MODEL),storageConfigured:process.env.CAREER_STORE==='firestore',provider:'Gemini',scope:'Introductory catalogue only; gaps are explicit.'});return true}
   if(req.method==='GET'&&path==='/api/career/catalog'){await authenticate(req);respond(res,200,{catalog,certifications,baselines:baselines.map(({answer,...q})=>q)});return true}
   if(req.method==='GET'&&path==='/api/career/sample'){const profile=sampleProfile(new URL(req.url,'http://localhost').searchParams.get('area')==='2'?2:0);respond(res,200,{profile,plan:starter(profile),schedule:schedule(starter(profile),profile.hours,''),origin:'Illustrative catalogue sample, not AI-generated',certification:null});return true}

@@ -1,0 +1,47 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.230
+A store shows a green dashboard while orders fail.
+
+00:00:03.230 --> 00:00:05.895
+The health probe asks for a static file.
+
+00:00:05.895 --> 00:00:08.115
+What does the green signal really prove?
+
+00:00:09.000 --> 00:00:11.390
+The real checkout waits on an order store.
+
+00:00:11.390 --> 00:00:14.335
+A static file never touches that dependency.
+
+00:00:14.335 --> 00:00:17.055
+Both observations can be correct at once.
+
+00:00:18.000 --> 00:00:20.800
+Design a fast readiness check for this target.
+
+00:00:20.800 --> 00:00:23.920
+Include local configuration and a short timeout.
+
+00:00:23.920 --> 00:00:26.785
+Avoid writing a real order during every check.
+
+00:00:27.500 --> 00:00:33.130
+If every target needs the same remote store, removing all targets may make recovery harder.
+
+00:00:33.130 --> 00:00:37.465
+Monitor the shared dependency separately and define degraded behaviour.
+
+00:00:38.000 --> 00:00:44.760
+In a simplified policy, two consecutive failures remove a previously healthy target from normal rotation.
+
+00:00:44.760 --> 00:00:48.300
+A single success between failures resets that streak.
+
+00:00:49.000 --> 00:00:53.455
+After recovery, run a controlled test order and verify its result.
+
+00:00:53.455 --> 00:00:56.570
+Write down one failure a green probe could still miss.
+

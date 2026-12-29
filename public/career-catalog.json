@@ -612,5 +612,86 @@
       "ai.theory"
     ],
     "status": "available"
+  },
+  {
+    "id": "cloud.study",
+    "title": "Cloud Foundations, Networking & Identity",
+    "area": 0,
+    "type": "theory",
+    "minutes": 90,
+    "route": "study/cloud",
+    "skills": [
+      "Choose a network path",
+      "Decide who may read",
+      "Trace a connection",
+      "Decide whether to release"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "data.study",
+    "title": "SQL & Data Modelling Foundations · opening unit",
+    "area": 1,
+    "type": "theory",
+    "minutes": 25,
+    "route": "study/data",
+    "skills": [
+      "Joins and the grain of a report"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "ai.study",
+    "title": "AI & Machine Learning Foundations · opening unit",
+    "area": 2,
+    "type": "theory",
+    "minutes": 25,
+    "route": "study/ai",
+    "skills": [
+      "When accuracy hides risk"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "api.study",
+    "title": "API Design & HTTP Foundations · opening unit",
+    "area": 3,
+    "type": "theory",
+    "minutes": 25,
+    "route": "study/api",
+    "skills": [
+      "Design for a lost response"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "quantum.study",
+    "title": "Quantum Computing Concepts & Mathematical Foundations · opening unit",
+    "area": 4,
+    "type": "theory",
+    "minutes": 25,
+    "route": "study/quantum",
+    "skills": [
+      "From amplitudes to observations"
+    ],
+    "prerequisites": [],
+    "status": "available"
+  },
+  {
+    "id": "security.study",
+    "title": "Cybersecurity & Security Operations Foundations · opening unit",
+    "area": 5,
+    "type": "theory",
+    "minutes": 25,
+    "route": "study/security",
+    "skills": [
+      "Decide access per resource"
+    ],
+    "prerequisites": [],
+    "status": "available"
   }
 ]

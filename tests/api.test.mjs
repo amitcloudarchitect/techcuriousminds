@@ -4,7 +4,7 @@ import {Readable} from 'node:stream'
 import {careerApi,sampleProfile} from '../backend/career-api.mjs'
 function memoryStore(){
  const data=new Map()
- const doc=path=>({path,async get(){const value=data.get(path);return {exists:!!value,data:()=>value?structuredClone(value):undefined}}})
+ const doc=path=>({path,collection:name=>({doc:key=>doc(path+'/'+name+'/'+key)}),async get(){const value=data.get(path);return {exists:!!value,data:()=>value?structuredClone(value):undefined}}})
  const db={async runTransaction(fn){const writes=[];const result=await fn({get:ref=>ref.get(),set:(ref,value)=>writes.push([ref.path,structuredClone(value)]),update:(ref,value)=>writes.push([ref.path,{...structuredClone(data.get(ref.path)),...value}])});for(const [path,value]of writes)data.set(path,value);return result}}
  return {data,forUser:uid=>({db,state:doc(uid+'/state'),plans:{doc:id=>doc(uid+'/plans/'+id)}})}
 }
@@ -90,4 +90,41 @@ test('an in-flight proposal preserves a newer account draft',async()=>{
 test('public AI samples use registered introductory activities without accessing learner accounts',async()=>{
  const sample=await request('sample?area=2',{auth:false});assert.equal(sample.status,200);assert.deepEqual(sample.body.profile.areas,[2]);assert.equal(sample.body.profile.roleId,'ai-engineer');assert.match(sample.body.origin,/not AI/)
  const ids=sample.body.plan.phases.flatMap(p=>p.activities.map(a=>a.contentId));assert.ok(ids.includes('ai.policy-workshop'));assert.ok(!ids.includes('cloud.theory'))
+})
+
+test('studio validates catalogue, lessons, media and grades across accounts',async()=>{
+ const {courses,validKeys}=await import('../backend/study.mjs')
+ const {statSync}=await import('node:fs')
+ const store=memoryStore()
+ const questions=new Set()
+ for(const c of courses){
+  const path='study/'+c.id
+  assert.equal((await request(path,{auth:false})).status,401)
+  for(const m of c.modules){
+   assert.equal(m.lessons.length,3)
+   assert.ok(m.lessons.every(l=>l.text.join(' ').split(/\s+/).length>=120))
+   if(m.film)for(const ext of ['webm','vtt','png']){
+    assert.ok(statSync('public/media/'+m.film+'.'+ext).size>500)
+    assert.equal((await request('media/'+m.film+'.'+ext,{auth:false})).status,401)
+   }
+  }
+  assert.equal(c.questions.length,c.modules.length*5)
+  assert.equal(validKeys(c).length,new Set(validKeys(c)).size)
+  const view=(await request(path,{store})).body.course
+  const answers=c.questions.map(([q,a,b,why],i)=>{
+   assert.ok(why&&a!==b&&!questions.has(q));questions.add(q)
+   return view.questions[i].slice(1).indexOf(a)
+  })
+  const put=body=>request(path,{method:'PUT',body,store})
+  assert.equal((await put({key:'final',answers,uid:'bob'})).status,400)
+  assert.equal((await put({key:'bogus'})).status,400)
+  await put({key:'read-0-0',note:'my evidence',marked:true})
+  const result=await put({key:'final',answers})
+  assert.equal(result.body.saved.items.final.best,answers.length)
+  const retry=await put({key:'final',answers:answers.map(n=>1-n)})
+  assert.ok(retry.body.saved.items.final.result.every(v=>!v))
+  assert.equal(retry.body.saved.items.final.best,answers.length)
+  assert.equal((await request(path,{store})).body.saved.items['read-0-0'].note,'my evidence')
+  assert.deepEqual((await request(path,{store,uid:'bob'})).body.saved,{})
+ }
 })
