@@ -181,7 +181,7 @@ function publicPage(route,id){
 }
 const railGroups=[
  ['Overview',['dashboard','My dashboard'],['goal','Goals & schedule'],['growth','My roadmap'],['coach','AI companion']],
- ['Learn',['library','Course library'],['paths','Learning paths'],['how','Guided lessons'],['saved','Saved paths'],['certs','Certifications']],
+ ['Learn',['library','All courses'],['paths','Learning paths'],['how','Guided lessons'],['saved','Saved paths'],['certs','Certifications']],
  ['Practise',['practice','Activity library'],['preview','Cloud simulator'],['topic/0/2','Traffic rush game'],['ai-workshop','AI workshop'],['projects','Portfolio projects'],['challenges','Challenges & hackathons']],
  ['Evaluate',['self-assessment','Role knowledge check'],['baseline','Baseline assessment'],['quiz','Quick quiz'],['scores','Skill gaps & scores']],
  ['Accelerate',['career','Career hub'],['cv-review','AI CV screening'],['career/interviews','Mock interviews'],['career/resume','Profile guidance']],
@@ -195,7 +195,10 @@ function shell(page){
  const publicRoute=(route==='home'||publicLinks.some(([key])=>route===key)||benefits.some(([key])=>route===key)||/^(catalogue|library)\/[0-5]$/.test(route))
  const auth=['login','signup'].includes(page)
  const inside=!!learner&&(!publicRoute||page==='library')&&!auth
- const currentSection=railGroups.findIndex(([, ...links])=>links.some(([r])=>r===route||r===page))
+ const destinations=railGroups.flatMap(([, ...links])=>links.map(([r])=>r))
+ const parent={area:'paths',course:'paths',study:'library',scenario:'how',project:'projects',topic:'practice',event:'events',plan:'goal',role:'career',assessment:'self-assessment',challenge:'challenges',sample:'how'}
+ const active=destinations.includes(route)?route:destinations.includes(page)?page:parent[page]
+ const currentSection=railGroups.findIndex(([, ...links])=>links.some(([r])=>r===active))
  main.dataset.tone=['sky','violet','teal','amber','rose','sky','violet','teal'][currentSection]||'sky'
  main.className=''
  document.body.classList.toggle('inside',inside)
@@ -203,7 +206,7 @@ function shell(page){
  const rail=$('#rail')
  rail.hidden=!inside
  const entry=learner?'dashboard':'login'
- const items=railGroups.map(([label,...links],index)=>`<details ${links.some(([r])=>r===route||r===page)?'open':''}><summary>${icon(sectionIcons[index],19)} ${label}</summary>${links.map(([r,l])=>`<a href="#${r}" ${route===r?'aria-current="page"':''}>${l}</a>`).join('')}</details>`).join('')+'<button onclick="window.tcmAuth.logout()">Sign out</button>'
+ const items=railGroups.map(([label,...links],index)=>`<details ${index===currentSection?'open':''}><summary>${icon(sectionIcons[index],19)} ${label}</summary>${links.map(([r,l])=>`<a href="#${r}" ${active===r?'aria-current="page"':''}>${l}</a>`).join('')}</details>`).join('')+'<button onclick="window.tcmAuth.logout()">Sign out</button>'
  rail.innerHTML=inside?items:''
  $('#links').innerHTML=inside?items:visitorNavigation(page)
  $('#tools').innerHTML='<button id="theme-toggle" type="button" role="switch" aria-label="Dark theme" onclick="toggleTheme()"></button>'+
@@ -219,10 +222,11 @@ function shell(page){
    main.innerHTML='<section class="panel"><p>Checking your session…</p><a href="#login" class="btn">Sign in</a></section>'
    return true
   }
-  if(!auth){if(['study','goal'].includes(page))sessionStorage.setItem('studyReturn',route);location.replace('#login')}
+  if(!auth){if(['study','goal'].includes(page))sessionStorage.setItem('studyReturn',route);else sessionStorage.removeItem('studyReturn');location.replace('#login')}
   else loginView(page==='signup')
   return true
  }
+ if(['area','paths','how','scenario'].includes(page)){pathView(page,route.split('/')[1]);return true}
  if(page==='study'){studio.player(...route.split('/').slice(1));return true}
  if(auth){location.replace('#dashboard');return true}
  if(page==='dashboard'&&!spaceRead('welcomed',false)){
@@ -259,7 +263,7 @@ function practiceRecord(id){
 }
 function points(rows,roles,checks){
  const categories=[
- ['Knowledge checks',20,rows.filter(r=>r.type==='quiz').map(r=>r.fraction).concat(roles.map(r=>checks[r.id]?.correct/checks[r.id]?.total||0))],
+ ['Knowledge checks',20,rows.filter(r=>r.type==='quiz').map(r=>r.fraction).concat(rows.filter(r=>r.courseCheck!=null).map(r=>r.courseCheck),roles.map(r=>checks[r.id]?.correct/checks[r.id]?.total||0))],
  ['Courses',15,rows.filter(r=>r.type==='theory').map(r=>r.fraction)],
  ['Labs & simulations',25,rows.filter(r=>['lab','game'].includes(r.type)).map(r=>r.fraction)],
  ['Challenges',15,rows.filter(r=>r.type==='challenge').map(r=>r.fraction)],
@@ -268,7 +272,7 @@ function points(rows,roles,checks){
  const available=categories.filter(c=>c[2].length)
  const possible=available.reduce((v,c)=>v+c[1],0)
  const earned=available.reduce((v,[,w,a])=>v+w*a.reduce((x,y)=>x+y,0)/a.length,0)
- return {value:earned===possible?100:Math.min(99,Math.round(100*earned/possible)),categories}
+ return {value:earned===possible?100:Math.min(99.9,Math.round(1000*earned/possible)/10),categories}
 }
 const meters=(name,v)=>`<div class="meter"><span>${cEscape(name)}</span><b>${v} / 100</b><progress aria-label="${cEscape(name)}" value="${v}" max="100"></progress></div>`
 async function dashboard(page){
@@ -282,9 +286,9 @@ async function dashboard(page){
   if(!host.isConnected)return
   if(page==='coach')return coaches(host,status)
   if(page==='league')return competition(host,status)
-  const account=status.storageConfigured?await cApi('state').catch(()=>null):null
+  const [account,courses]=await Promise.all([status.storageConfigured?cApi('state').catch(()=>null):null,courseRecords(status.storageConfigured)])
   if(!host.isConnected)return
-  const draft=cReadDraft(),profile=draft.goals.some(g=>g.text)?draft:account?.profile||draft
+  const profile=learningProfile(account)
   const roles=tData.roles,role=roles.find(r=>r.id===profile.roleId)||roles.find(r=>r.area===profile.areas[0])||roles[0]
   const goal=profile.goals[profile.primary]?.text
   const checks={...account?.roleAssessments}
@@ -292,14 +296,19 @@ async function dashboard(page){
    const local=practiceRecord(r.id)?.result
    if(local&&(!checks[r.id]||local.takenAt>=checks[r.id].takenAt))checks[r.id]=local
   }
-  const rows=learningScore(cCatalog,{...account,active:null},done,pState().portfolio).rows
+  const withCourses=rows=>rows.map(r=>{
+   const c=courses.find(x=>x.id+'.study'===r.id)
+   if(!c)return r
+   return {...r,fraction:c.started?c.n/c.core.length:r.fraction,courseCheck:(c.attempt?.best||0)/c.count}
+  })
+  const rows=withCourses(learningScore(cCatalog,{...account,active:null},done,pState().portfolio).rows)
   const overall=points(rows,roles,checks)
   const areaRows=i=>rows.filter(r=>r.area===i)
   const forRole=r=>points(areaRows(r.area),[r],checks).value
   const plan=account?.active?.plan
-  const path=plan?learningScore(cCatalog,account,done,pState().portfolio).rows:areaRows(role.area)
+  const path=plan?withCourses(learningScore(cCatalog,account,done,pState().portfolio).rows):areaRows(role.area)
   const pending=path.find(r=>r.fraction<1)
-  const steps=plan?plan.phases.map(p=>[p.title,p.activities.every(a=>account.progress?.[a.contentId]?.status==='complete'),'growth']):[
+  const steps=plan?plan.phases.map(p=>[p.title,p.activities.every(a=>path.find(r=>r.id===a.contentId)?.fraction===1),'growth']):[
    ['Check foundations',!!checks[role.id],'self-assessment/'+role.id],
    ['Learn & practise',path.filter(r=>r.type!=='project').every(r=>r.fraction===1),'area/'+role.area],
    ['Build a project',path.some(r=>r.type==='project'&&r.fraction===1),'project/'+role.area]]
@@ -308,32 +317,29 @@ async function dashboard(page){
   const completed=rows.filter(x=>x.fraction===1)
   const xp=completed.length*20+Object.values(checks).reduce((v,r)=>v+r.correct*5,0)+roles.filter(r=>done.includes('interview.'+r.id)).length*10
   const badges=[['First step',completed.length>0],['Knowledge explorer',Object.values(checks).some(r=>r.correct===r.total)],['Project builder',completed.some(r=>r.type==='project')],['Path explorer',new Set(completed.map(r=>r.area)).size>=3]]
-  const summary=`<section class="slate"><div class="dial" style="--pct:${overall.value}%"><strong>${overall.value}<small> / 100</small></strong></div><h2>Learning score</h2><p>Across six technologies · practice and progress, not job readiness.</p>${portalLink('scores','View score details')}</section>`
+  const target=goal?points(path,[role],checks):overall
+  const summary=`<section class="slate"><div class="dial" style="--pct:${target.value}%"><strong>${target.value}<small> / 100</small></strong></div><h2>Learning score</h2><p>${goal?(plan?'Active plan':'Goal')+' · '+cEscape(role.name):'All six technologies'} · activity and practice score</p>${portalLink('scores','View score details')}</section>`
   const mygoal=`<section class="slate"><div class="eyebrow">PRIMARY GOAL</div><h2>${cEscape(goal||'Choose a direction')}</h2><p>${goal?profile.hours+' hours per week · '+(profile.goals.length-1)+' secondary goals':'Set your pace and choose a target role.'}</p>${portalLink('goal','Edit goals')} ${portalLink('growth','Plan & milestones')}</section>`
   const stats=`<section class="slate"><div class="eyebrow">ACHIEVEMENTS</div><h2>${xp} XP · Level ${1+Math.floor(xp/100)}</h2><progress max="100" value="${xp%100}" aria-label="XP earned this level"></progress><p>${badges.filter(b=>b[1]).length} of 4 badges · ${streak()} day streak</p>${portalLink('rewards','View rewards')}</section>`
   const title=t=>`<div class="eyebrow">MY LEARNING WORKSPACE</div><h1>${t}</h1>`
-  if(page==='dashboard')host.innerHTML=title('My dashboard')+
-   `<section class="focus-step"><div class="eyebrow">RECOMMENDED NEXT STEP</div><h2>${cEscape(next[1])}</h2><p>${cEscape(next[2])}</p>${link(next[0],'Start now')} ${portalLink('coach',status.aiConfigured?'Ask my AI coach':'Explore coaching tools')}</section>
-    ${roadmap}<div class="dash-grid">${mygoal}${summary}<section class="slate"><h2>Skill snapshot</h2>${meters(role.name,forRole(role))}${meters(topics[role.area][0],points(areaRows(role.area),roles.filter(r=>r.area===role.area),checks).value)}${portalLink('self-assessment/'+role.id,'Review my skills')}</section>${stats}</div>
-    <details class="slate workspace-tools"><summary>More workspace tools</summary><div class="shortcuts">${[['paths','Courses'],['practice','Practice arena'],['projects','Projects'],['career/interviews','Mock interviews'],['cv-review','CV screening'],['industry','Industry'],['discovery','Employer visibility'],['league','Weekly competition']].map(a=>portalLink(...a)).join('')}</div></details>`
+  if(page==='dashboard')host.innerHTML='<div class="dashboard-heading">'+title('My dashboard')+'<a class="btn" href="#library">All courses →</a></div>'+
+   learnerOverview({courses,profile,account,goal,role,checks,plan,path,next,summary,stats,roadmap,xp})+
+   `<details class="slate workspace-tools"><summary>More workspace tools</summary><div class="shortcuts">${[['paths','Courses'],['practice','Practice arena'],['projects','Projects'],['career/interviews','Mock interviews'],['cv-review','CV screening'],['industry','Industry'],['discovery','Employer visibility'],['league','Weekly competition']].map(a=>portalLink(...a)).join('')}</div></details>`
   if(page==='scores')host.innerHTML=title('Skills & scores')+summary+
-   `<p>Categories are averaged across the foundation catalogue. Role scores combine shared technology activities with that role’s quiz and interview practice. Technology scores include all roles in that area. Unattempted work counts as zero. Missing activity types are excluded and the remaining weights rescaled.</p><section class="slate">${overall.categories.map(([name,w,a])=>meters(name+' · '+w+'% weight',Math.round(a.reduce((x,y)=>x+y,0)*100/a.length))).join('')}</section>
+   `<p>The dashboard uses your active plan or target technology, and the full catalogue before you choose a goal. Core course activities earn proportional credit. Your best course check also contributes to knowledge checks. Role scores combine shared technology activities with that role’s quiz and interview practice. Technology scores include all roles in that area. Unattempted work counts as zero. Missing activity types are excluded and the remaining weights rescaled.</p><section class="slate">${target.categories.map(([name,w,a])=>meters(name+' · '+w+'% weight',Math.round(a.reduce((x,y)=>x+y,0)*100/a.length))).join('')}</section>
    <p>Projects and interviews are self-reported practice. Roles in one area share a three-question check. A score measures activity and quiz results, not verified competence.</p>${topics.map(([name],i)=>`<details class="slate"><summary>${name} · ${points(areaRows(i),roles.filter(r=>r.area===i),checks).value} / 100</summary>${roles.filter(r=>r.area===i).map(r=>meters(r.name,forRole(r))+portalLink('self-assessment/'+r.id,checks[r.id]?'Review gaps · '+checks[r.id].correct+'/3 correct':'Take role check')).join('')}</details>`).join('')}`
   if(page==='rewards')host.innerHTML=title('Achievements')+stats+'<p>20 XP per completed activity, 5 per correct role answer and 10 per interview. Repeats never stack. Every 100 XP unlocks a new level. Streaks count consecutive days of activity on this device.</p>'+badges.map(([label,on])=>`<div class="slate">${on?'★ Earned':'○ Locked'} · ${label}</div>`).join('')+portalLink('league','Weekly leaderboard')+portalLink('challenges','Hackathon briefs')
   if(page==='settings')host.innerHTML=title('Profile & preferences')+mygoal+portalLink('career/resume','Professional profile')+portalLink('discovery','Privacy & employer visibility')+'<button class="btn" onclick="toggleTheme()">Switch theme</button>'
   if(page==='certs')host.innerHTML=title('Certification planning')+'<p>Choose a certification goal and review official sources before scheduling an exam.</p>'+portalLink('goal','Plan my preparation')+cCerts.map(c=>`<section class="slate">${cEscape(c.name||c.title||c.id)} · <a href="${cEscape(c.source)}">Official guide</a> · Checked ${cEscape(c.checkedAt)}</section>`).join('')
   if(page==='dashboard'){
    const data=pState()
-   const courseBox=document.createElement('section')
-   courseBox.className='slate';courseBox.textContent='Loading your courses…'
-   host.querySelector('.focus-step').after(courseBox);studio.resume(courseBox)
    const savedEvents=tcmCatalog.events.filter(e=>data.events.includes(e.id))
    host.insertAdjacentHTML('beforeend','<details class="slate"><summary>Saved events · '+savedEvents.length+'</summary>'+savedEvents.map(e=>portalLink('event/'+e.id,e.title)).join('')+portalLink('events','Explore events')+'</details>')
    if(status.aiConfigured){
     const box=document.createElement('details')
     box.className='slate'
     box.innerHTML='<summary>AI study recommendation</summary><p>Send your target role and next activity to Gemini for a practice suggestion. No notes or contact details are included.</p><button class="btn">Suggest a study task</button><p role="status"></p>'
-    host.querySelector('.focus-step').after(box)
+    host.append(box)
     const btn=box.querySelector('button'),msg=box.querySelector('[role=status]')
     btn.onclick=async()=>{
      btn.disabled=true;msg.textContent='Preparing a suggestion…'

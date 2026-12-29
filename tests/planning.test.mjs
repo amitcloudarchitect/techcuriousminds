@@ -56,3 +56,26 @@ test('AI unavailable state is explicit',async()=>{
  const old=process.env.GEMINI_API_KEY;delete process.env.GEMINI_API_KEY
  try{await assert.rejects(generateAI(sampleProfile(),{},''),/not configured/)}finally{if(old!==undefined)process.env.GEMINI_API_KEY=old}
 })
+test('Gemini schema rejection retries with JSON and still checks all IDs',async()=>{
+ const key=process.env.GEMINI_API_KEY,model=process.env.GEMINI_MODEL
+ process.env.GEMINI_API_KEY='test';process.env.GEMINI_MODEL='test'
+ try{
+  const profile=sampleProfile(),plan=starter(profile)
+  const requests=[]
+  const send=async(url,{body})=>{
+   const config=JSON.parse(body).generationConfig
+   requests.push(config)
+   if(config.responseJsonSchema)return {ok:false,status:400,json:async()=>({error:{message:'schema too complex'}})}
+   return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(plan)}]}}]})}
+  }
+  assert.ok((await generateAI(profile,{},'',send)).phases.length)
+  assert.equal(requests.length,2)
+  assert.equal(requests[1].responseMimeType,'application/json')
+  plan.phases[0].activities[0].contentId='unknown'
+  await assert.rejects(generateAI(profile,{},'',send),/failed content/)
+  await assert.rejects(generateAI(profile,{},'',async()=>({status:403,ok:false})),/denied access/)
+ }finally{
+  if(key===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=key
+  if(model===undefined)delete process.env.GEMINI_MODEL;else process.env.GEMINI_MODEL=model
+ }
+})

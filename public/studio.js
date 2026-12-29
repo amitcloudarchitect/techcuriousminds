@@ -59,6 +59,7 @@ const studio={
   try{
    const data=await cApi('study/'+encodeURIComponent(id)),c=data.course
    if(!host.isConnected)return
+   spaceSave('learning-area',c.area)
    let saved=data.saved
    const rows=this.rows(c),pos=Math.max(0,rows.findIndex(r=>r[0]===(requested||saved.last))),[key,kind,title]=rows[pos],idx=+key.split('-')[1]
    const href=k=>'#study/'+id+'/'+k
@@ -69,7 +70,7 @@ const studio={
     const count=required.filter(([key])=>saved.items?.[key]?.done).length
     get('#st-meter').innerHTML=`<progress aria-label="Recorded activities" value="${count}" max="${required.length}"></progress> ${count} / ${required.length} core activities · videos optional`
    }
-   host.innerHTML=`<a href="#library">← Library</a> / ${topics[c.area][0]}<h1>${c.title}</h1><div id="st-meter"></div><div class="st-layout"><details class="st-toc" ${innerWidth>900?'open':''}><summary>Contents & bookmarks</summary><div id="st-nav"></div></details><article><div class="eyebrow">${kind} · ${pos+1} / ${rows.length}</div><h2 tabindex="-1">${kind==='Story'?'Make a workplace decision':title}</h2><div id="st-body"></div><div class="st-actions"></div><p id="st-status" role="status"></p><details><summary>Personal notes</summary><label>Private account note<textarea maxlength="3000" rows="5">${cEscape(item().note)}</textarea></label><button class="btn">Save note</button></details><details><summary>Flashcards & resources</summary><p>Recall the definition, then reveal the answer.</p>${c.glossary.map(([term,def])=>`<details><summary>${term}</summary><p>${def}</p></details>`).join('')}${c.modules.map(m=>`<a class="st-link" href="${m.url}" target="_blank" rel="noopener">${m.source} ↗</a>`).join('')}<small>English · Public reading · Checked ${c.checked}</small></details><div class="st-actions">${pos?'<a href="'+href(rows[pos-1][0])+'">← Previous</a>':''}${rows[pos+1]?'<a class="btn" href="'+href(rows[pos+1][0])+'">Next →</a>':'<a href="#dashboard">My dashboard →</a>'}</div></article></div>`
+   host.innerHTML=`<a href="#library">← Library</a> / <a href="#area/${c.area}">${topics[c.area][0]} path</a><h1>${c.title}</h1><div id="st-meter"></div><div class="st-layout"><details class="st-toc" ${innerWidth>900?'open':''}><summary>Contents & bookmarks</summary><div id="st-nav"></div></details><article><div class="eyebrow">${kind} · ${pos+1} / ${rows.length}</div><h2 tabindex="-1">${kind==='Story'?'Make a workplace decision':title}</h2><div id="st-body"></div><div class="st-actions"></div><p id="st-status" role="status"></p><details><summary>Personal notes</summary><label>Private account note<textarea maxlength="3000" rows="5">${cEscape(item().note)}</textarea></label><button class="btn">Save note</button></details><details><summary>Flashcards & resources</summary><p>Recall the definition, then reveal the answer.</p>${c.glossary.map(([term,def])=>`<details><summary>${term}</summary><p>${def}</p></details>`).join('')}${c.modules.map(m=>`<a class="st-link" href="${m.url}" target="_blank" rel="noopener">${m.source} ↗</a>`).join('')}<small>English · Public reading · Checked ${c.checked}</small></details><div class="st-actions">${pos?'<a href="'+href(rows[pos-1][0])+'">← Previous</a>':''}${rows[pos+1]?'<a class="btn" href="'+href(rows[pos+1][0])+'">Next →</a>':'<a href="#dashboard">My dashboard →</a>'}</div></article></div>`
    host.removeAttribute('aria-busy');nav()
    const body=get('#st-body'),status=get('#st-status'),actions=get('.st-actions')
    const store=async change=>{
@@ -181,4 +182,96 @@ const studio={
   let cue=0
   el.querySelectorAll('details button').forEach((btn,j)=>{const start=cue;cue+=scenes[j][3].split(/(?<=[.?]) /).length;btn.onclick=()=>{v.currentTime=v.textTracks[0].cues?.[start]?.startTime||0;v.focus()}})
  }
+}
+
+// Use the same course ID, ordered activities and account evidence on every surface.
+function learningProfile(account){
+ const draft=cReadDraft()
+ return account?.active?.profile||account?.review?.profile||(draft.goals.some(g=>g.text)?draft:account?.draft||account?.profile||draft)
+}
+async function courseRecords(enabled){
+ const [list,records]=await Promise.all([studio.directory().catch(()=>[]),enabled?cApi('enrolments').catch(()=>null):null])
+ return list.map(c=>{
+  const state=records?.find(s=>s.id===c.id),items=state?.items||{}
+  const tasks=studio.rows(c).map(([key,kind,title])=>({key,kind,title,route:'study/'+c.id+'/'+key,done:!!items[key]?.done}))
+  const core=tasks.filter(t=>t.kind!=='Watch')
+  const n=core.filter(t=>t.done).length
+  const next=core.find(t=>!t.done)
+  const last=tasks.find(t=>t.key===state?.last&&!t.done)
+  return {...c,tasks,core,n,next,resume:last||next,started:!!state,time:state?.time||0,attempt:items.final,available:!!records}
+ })
+}
+function courseLine(c){
+ const state=!c.available?'Progress unavailable':!c.next?'Completed':c.started?'In progress':'Not started'
+ return `<div class="journey-row"><div><small>${topics[c.area][0]} · ${state}</small><strong>${c.title}</strong>
+ ${c.available?`<progress max="${c.core.length}" value="${c.n}" aria-label="${c.title}"></progress><small>${c.n} / ${c.core.length} core activities${c.attempt?.attempts?' · Best check '+c.attempt.best+' / '+c.count:''}</small>`:''}</div>
+ <a href="#${c.resume?.route||'study/'+c.id}" class="btn">${!c.next?'Review':c.started?'Continue':'Start course'} →</a></div>`
+}
+function activityList(tasks,finished){
+ const list=tasks.filter(t=>t.done===finished)
+ return `<details id="${finished?'finished-work':'pending-work'}" class="task-list" ${!finished?'open':''}><summary>${finished?'Completed':'Pending'} · ${list.length}</summary>${list.map(t=>`<a href="#${t.route}"><small>${finished?'✓ ':''}${cEscape(t.kind)}</small><span>${cEscape(t.title)}</span><b aria-hidden="true">→</b></a>`).join('')||'<p>'+(finished?'Completed activities will appear here.':'All listed activities are complete.')+'</p>'}</details>`
+}
+function coursePanel(c){
+ const complete=c.filter(x=>x.available&&!x.next).length
+ return `<section class="slate course-panel"><div class="journey-row"><h2>My courses</h2>${portalLink('library','Browse all courses')}</div>${c.length&&c.every(x=>x.available)?'<p>'+complete+' completed · '+(c.length-complete)+' pending</p>':''}${c.map(courseLine).join('')||'Course list unavailable. Try again shortly.'}</section>`
+}
+async function pathView(page,param){
+ main.className='showroom'
+ const host=document.createElement('div')
+ main.replaceChildren(host);host.innerHTML='<p role="status">Opening learning paths…</p>'
+ const [courses,account,roles]=await Promise.all([courseRecords(true),cApi('state').catch(()=>null),tEnsure().catch(()=>null)])
+ if(!host.isConnected)return
+ if(!courses.length){host.innerHTML='<p>Courses could not load.</p><button class="btn" onclick="render()">Retry</button>';return}
+ const profile=learningProfile(account)
+ const focus=roles?.roles.find(r=>r.id===profile.roleId)?.area??profile.areas[0]
+ const chosen=/^[0-5]$/.test(param)?Number(param):spaceRead('learning-area',focus)
+ const c=courses.find(x=>x.area===chosen)||courses[0]
+ if(page==='paths'){
+  host.innerHTML='<div class="eyebrow">Learn</div><h1>Learning paths</h1><p>Choose a technology to see its courses, lessons and projects.</p>'+pAreaCards()+portalLink('library','Browse all courses')
+  return
+ }
+ spaceSave('learning-area',c.area)
+ if(page==='scenario'){renderSampleLesson(c.area);return}
+ const guided=page==='how'
+ const [name,scope]=topics[c.area]
+ const section=(heading,entries)=>`<section class="slate"><h2>${heading}</h2>${entries.map(t=>`<a class="lesson-item" href="#${t.route}"><small>${t.done?'✓ ':''}${t.kind}</small><span>${t.title}</span> →</a>`).join('')}</section>`
+ host.innerHTML=`<div class="journey-row">${portalLink('paths','Learning paths')}<label>Technology <select id="track">${courses.map(x=>`<option value="${x.area}" ${x===c?'selected':''}>${topics[x.area][0]}</option>`).join('')}</select></label></div>
+ <div class="eyebrow">${name} · ${guided?'Guided lessons':'Learning path'}</div><h1>${guided?name+' lessons':scope}</h1>
+ <p>${c.summary}</p><section class="slate course-panel">${courseLine(c)}<p>${c.level} · ${c.modules.length} module${c.modules.length===1?'':'s'} · ${c.area?25:90} min estimated</p><p>Before you start · ${c.requires}</p>
+ ${guided?portalLink('area/'+c.area,'View learning path'):portalLink('how/'+c.area,'Follow guided lessons')}</section>
+ ${c.modules.map((m,i)=>{
+ const lessons=c.tasks.filter(t=>['read-'+i+'-','watch-'+i].some(prefix=>t.key.startsWith(prefix)))
+ return guided?section('0'+(i+1)+' · '+m.name,lessons):`<a href="#study/${c.id}/read-${i}-0" class="lesson-item"><small>Module 0${i+1}</small><span>${m.name}</span>${lessons.filter(t=>t.kind==='Read'&&t.done).length} / ${m.lessons.length} lessons →</a>`
+ }).join('')}
+ ${guided?section('Practise and assess',c.tasks.filter(t=>!['Read','Watch'].includes(t.kind))):section('Project and knowledge check',c.tasks.filter(t=>['Project','Check'].includes(t.kind)))}
+ <details class="slate"><summary>Optional workplace practice</summary><p>Use a separate scenario to apply a ${name} concept.</p>${portalLink('scenario/'+c.area,lessonNames[c.area])} ${portalLink('course/'+c.area,'Practice outline')}</details>`
+ host.querySelector('select').onchange=e=>location.hash=page+'/'+e.target.value
+}
+function learnerOverview({courses,profile,account,goal,role,checks,plan,path,next,summary,stats,roadmap,xp}){
+ const relevant=courses.filter(c=>c.started||c.area===role.area||path.some(r=>r.id===c.id+'.study')).sort((a,b)=>Number(b.area===role.area)-Number(a.area===role.area)||b.time-a.time)
+ const current=relevant.filter(c=>c.started&&c.next&&(!goal||c.area===role.area)).sort((a,b)=>b.time-a.time)[0]
+ const selected=current||relevant[0]
+ const study=plan?courses.find(c=>'study/'+c.id===next[0]):current
+ const action=study?.resume?[study.resume.route,study.resume.title,study.title]:next
+ const source=plan?'Active plan':account?.review?'Awaiting review':goal?'Draft goal':'No goal selected'
+ const work=path.filter(r=>!r.id.endsWith('.study')||!courses.some(c=>c.id+'.study'===r.id&&c.available)).map(r=>({title:r.title,kind:r.group,route:r.route,done:r.fraction===1}))
+ for(const c of relevant)if(c.available)work.push(...c.core.map(t=>({...t,kind:topics[c.area][0]+' · '+t.kind})))
+ if(goal&&!plan)work.unshift({kind:'Starting point',title:role.name+' knowledge check',route:'self-assessment/'+role.id,done:!!checks[role.id]})
+ if(!plan&&goal)work.push({kind:'Interview',title:role.name+' interview practice',route:'career/interviews',done:done.includes('interview.'+role.id)})
+ const now=profile.currentRole||profile.experience||'Add your current role'
+ const check=checks[role.id]
+ const completed=work.filter(t=>t.done).length
+ const jump=(id,n,label)=>`<button onclick="const d=document.getElementById('${id}');d.open=true;d.querySelector('summary').focus();d.scrollIntoView({block:'start'})"><b>${n}</b>${label} ↓</button>`
+ const snapshot=`<div class="task-totals">${jump('finished-work',completed,'Completed')}${jump('pending-work',work.length-completed,'Pending')}</div>`
+ return `<div class="dash-grid learner-overview"><section class="slate"><div class="eyebrow">Where I am</div><h2>${cEscape(now)}</h2>
+ <p>${check?cEscape(role.name)+' check · '+check.correct+' / '+check.total+' correct':goal?'Starting skills not assessed yet':'Choose a goal to focus your learning.'}</p>
+ <div class="eyebrow">My ambition · ${source}</div><h2>${cEscape(goal||'Choose a career goal')}</h2>
+ <p>${goal?profile.hours+' h/week'+(profile.targetDate?' · Target '+cEscape(profile.targetDate):''):''}</p>
+ ${portalLink('goal',goal?'Edit goal':'Set goal')} ${account?.review?portalLink('plan','Review proposal'):plan?portalLink('growth','View roadmap'):''}</section>${summary.replace('</section>',snapshot+'</section>')}</div>
+ <section class="focus-step"><div class="eyebrow">Next step</div><h2>${cEscape(action[1])}</h2><p>${cEscape(action[2])}</p>${link(action[0],study?.started?'Continue learning':'Start now')} ${portalLink('coach','AI coach')}</section>
+ ${coursePanel(relevant)}
+ <section class="slate"><h2>My activities</h2><p>${plan?'Active plan':'Foundation activities for '+topics[role.area][0]} and course activities. Optional videos are excluded from these counts.</p>
+ ${!account||!selected?.available?'<p role="status">Account history is unavailable. Some activity may be missing. <button onclick="render()">Retry</button></p>':''}
+ ${activityList(work,true)}${activityList(work,false)}</section>
+ <details class="slate"><summary>Milestones & achievements · ${xp} XP</summary>${roadmap}${stats}</details>`
 }

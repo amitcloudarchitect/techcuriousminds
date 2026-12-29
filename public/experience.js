@@ -47,7 +47,7 @@ function renderExperienceHome(){
    <div class="eyebrow">LEARN BY DOING</div>
    <h2 id="tour-title">Make practice feel like play</h2>
    <p>Step into a workplace story, solve a logic puzzle or test your decisions in a simulator. Try a game or a short challenge, see what worked and give it another go.</p>
-   <div class="tour-actions">${pLink('how','Explore a sample lesson','btn')}${pLink('practice','Games & challenges')}</div>
+   <div class="tour-actions">${pLink('how','Explore guided lessons','btn')}${pLink('practice','Games & challenges')}</div>
   </div>
   <div class="career-benefits">
    <div class="eyebrow">BEYOND THE COURSE</div>
@@ -71,7 +71,7 @@ function renderExperienceHome(){
  document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>choose(careerExamples[b.dataset.example]))
  choose(careerExamples[0])
 }
-function renderSampleLesson(){
+function renderSampleLesson(area=0){
  main.classList.add('experience-home','career-front')
  main.innerHTML=`
  <section class="decision-demo" id="how-section" tabindex="-1">
@@ -117,10 +117,10 @@ function renderSampleLesson(){
   $('.workplace-case').innerHTML=`<div class="eyebrow">${icon(topics[i][3],20)} ${topics[i][0]} · Workplace scenario</div><h3 id="lesson-title">${example.title}</h3><p>${example.problem}</p>`
   lesson(0)
  }
- topic.value='1'
+ topic.value=String(area)
  resetLesson()
  document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>lesson(Number(b.dataset.step)))
- topic.onchange=resetLesson
+ topic.onchange=()=>{location.hash='scenario/'+topic.value}
 }
 
 function experienceGrowth(){
