@@ -103,8 +103,9 @@ Every lab opens in a practice cloud that runs in the browser. Learners type the 
 
 - `public/lab-shell.js`: the terminal (variables, quotes, `$(...)`, `<<` blocks, files, `--query`, output formats, `curl`, `sleep`). `sleep` moves a practice clock, so nobody waits.
 - `public/lab-aws.js`, `public/lab-azure.js`: the simulated clouds. They know only the commands and rules that the labs use. IDs, prices and delays are invented.
+- `public/lab-console.js`: the practice console with pages, buttons and forms, in a neutral design. `labPages` describes the services. Every click runs commands in the same simulated cloud, so learners can change between console and terminal at any time. `labWay` holds the click-by-click steps of each lab; the instructions on the page and the tests both come from it.
 - `public/lab-sim.js`: `labPlans` has one entry for each step of each lab (`course-index`) with goals, a question or a form, and the screen.
 
 A finished step is saved to the account in the same place as a step that the learner ticks by hand. The practice resources are not saved: after a reload, the simulator runs the earlier steps again and continues at the first open step.
 
-When you change a lab step or its commands in `backend/study/*.md`, change `labPlans` too. `tests/labs.test.mjs` runs the written commands of every lab against the simulator and fails if they no longer finish each step.
+When you change a lab step or its commands in `backend/study/*.md`, change `labPlans` and `labWay` too. `tests/labs.test.mjs` runs the written commands and the clicks of every lab against the simulator and fails if they no longer finish each step.

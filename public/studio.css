@@ -230,3 +230,48 @@
 #main .ls-steps li button{display:grid;place-items:center;line-height:1}
 #main .ls-steps ol{padding-left:0}
 #main .ls-form :is(input:not([type=checkbox]),select){border:1px solid #7f93b5;border-radius:10px;padding:10px 12px}
+
+/* Practice console */
+.lc[hidden],.ls-term[hidden],.ls-cloud[hidden]{display:none}
+.studio .ls-mode{margin:0}
+.lc{container:console/inline-size;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lc-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:#071120;color:#e6eefc;padding:8px 14px}
+.lc-bar span{display:flex;flex-wrap:wrap;gap:6px}
+#main .lc-bar button{background:none;border:1px solid #47608a;color:#e6eefc;margin:0;min-height:44px;padding:6px 12px;border-radius:10px;cursor:pointer}
+.lc nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px;border-bottom:1px solid var(--line)}
+#main .lc nav button{background:none;border:0;color:inherit;margin:0;min-height:44px;padding:8px 12px;border-radius:10px;text-align:left;font-weight:600;font-size:.9rem;cursor:pointer}
+#main .lc nav [aria-current]{background:#2459d6;color:#fff}
+.lc-main{padding:18px;min-width:0}
+.lc-main h3{margin:0 0 10px;font-size:1.25rem}.lc-main h4{margin:0}
+.lc-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+#main .lc-buttons button{margin:0;min-height:44px;padding:8px 14px;border-radius:10px;width:auto}
+#main .lc-buttons button:not(.btn){background:none;border:1px solid var(--line);color:inherit;cursor:pointer}
+#main .lc-buttons button.lc-danger:not(.btn){border-color:#c4483f}
+#main .lc-buttons .btn.lc-danger{background:#b3261e;border-color:#b3261e;color:#fff}
+.lc-items,.lc-all{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.lc-items>li{border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.lc-head{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:start}
+.lc-head strong{overflow-wrap:anywhere;font-size:1.02rem}
+.lc-head em{font-style:normal;font-size:.8rem;font-weight:600;border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+.lc-head em.ok{border-color:var(--teal)}
+.lc-items li ul{margin:8px 0 0;padding-left:18px;font-size:.92rem;line-height:1.55;overflow-wrap:anywhere}
+.lc-empty{color:var(--muted)}
+.lc-result{border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:12px;padding:12px 16px;margin:0 0 18px;overflow-wrap:anywhere;line-height:1.55}
+.lc-result.bad{border-left-color:#d9534a}
+.studio .lc-result p{margin:8px 0 0}
+.studio .lc-result pre{font-size:.84rem;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin:8px 0 0}
+.studio .lc-result details{border:0;background:none;padding:0;margin:10px 0 0}
+.lc-result .ls-table{font-size:.88rem;max-height:320px;overflow:auto}
+.lc-result .ls-table th,.lc-result .ls-table td{overflow-wrap:normal;vertical-align:top}
+.lc-facts{margin:8px 0 0;font-size:.9rem}.lc-facts dt{font-weight:700}.lc-facts dd{margin:0 0 6px 12px}
+.lc-page{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0 0}
+.studio .lc-help{color:var(--muted);font-size:.88rem;margin:6px 0 0}
+#main .lc .ls-form{max-width:none;margin:0}
+#main .lc .ls-form textarea{display:block;width:100%;margin-top:6px;border:1px solid #7f93b5;border-radius:10px;padding:10px 12px;font:.88rem/1.5 ui-monospace,Consolas,monospace}
+#main .lc [data-example]{background:none;border:1px solid var(--line);color:inherit;border-radius:10px;min-height:44px;margin:8px 0 0;padding:8px 14px;cursor:pointer}
+#main .lc-way{padding-left:22px;margin:10px 0;line-height:1.6}
+.lc-way li{margin-bottom:10px}.lc-way ul{margin:4px 0 0;padding-left:18px}
+.lc-way code{overflow-wrap:anywhere}
+@container console (min-width:640px){.lc{display:block}.lc nav{float:left;width:200px;flex-direction:column;border-bottom:0}.lc-main{margin-left:200px;border-left:1px solid var(--line);min-height:560px}}
+#main .lc form.ls-form{border:1px solid #6ea0ff;border-radius:14px;padding:16px;margin:0 0 18px}
+#main .lc nav{justify-content:flex-start;align-items:stretch}

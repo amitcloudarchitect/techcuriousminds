@@ -4,7 +4,7 @@ const labSome=(o,f)=>Object.values(o).some(f)
 const labOwnVpc=x=>Object.values(x.r.vpc).find(v=>!v.isDefault)
 const labQueues=x=>Object.values(x.r.queue)
 const labFirst=(z,type)=>z.items.find(i=>i.type===type)
-const labGone=what=>[['Your practice '+what+' and everything in it are gone',x=>!Object.keys(x.z.groups).length,'Delete the group with az group delete, --name and --yes. With --no-wait it needs about two minutes: type sleep 120.'],['Azure confirms it: az group exists prints false',x=>x.ran(/^az group exists/).some(e=>e.out.trim()==='false'),'Ask with az group exists --name and the name of the group.']]
+const labGone=what=>[['Your practice '+what+' and everything in it are gone',x=>!Object.keys(x.z.groups).length,'Delete the group with az group delete, --name and --yes. With --no-wait it needs about two minutes: type sleep 120.'],['Azure confirms that the group no longer exists',x=>x.ran(/^az group exists/).some(e=>e.out.trim()==='false')||x.ran(/^az group list/).some(e=>e.out.trim()==='[]'),'Ask with az group exists --name and the name of the group.']]
 const labWeb=x=>x.z.decide(labFirst(x.z,labNsg)||{rules:[]},{asg:'web-servers'},8080)
 const labOther=x=>x.z.decide(labFirst(x.z,labNsg)||{rules:[]},{},8080)
 const labApp=x=>labFirst(x.z,'Microsoft.App/containerApps')
@@ -26,7 +26,7 @@ const labPlans={
  'foundations-0':[
   {solve:['nslookup example.com'],goals:[['DNS answered with an address for example.com',x=>x.ran(/^nslookup (www\.)?example\.com/).length,'Type nslookup, a space and the name.']]},
   {solve:['curl -I https://example.com'],goals:[['The web server answered with the code 200',x=>x.ran(/^curl(\.exe)? .*(-I|--head)/).some(e=>/ 200/.test(e.out)),'The letter in -I is a capital i. It asks only for the header.']]},
-  {solve:['curl -I https://example.com/no-such-page'],goals:[['The server answered with a code that starts with 4',x=>x.ran(/^curl/).some(e=>/ 404/.test(e.out)),'Add a page name that does not exist to the address.']]},
+  {solve:['curl -I https://example.com/no-such-page'],goals:[['The server answered with a code that starts with 4',x=>x.ran(/^curl/).some(e=>/\b404\b/.test(e.out)),'Add a page name that does not exist to the address.']]},
   {panel:'<div class="ls-card"><strong>🔒 Certificate</strong><dl><dt>Issued to</dt><dd>example.com, *.example.com</dd><dt>Issued by</dt><dd>Practice Trust CA</dd><dt>Valid from</dt><dd>1 December 2026</dd><dt>Valid until</dt><dd>1 March 2027</dd></dl></div>',
    ask:['What happens on 2 March 2027 if nobody renews this certificate?','Browsers show a warning, because the certificate is no longer valid','Nothing, because the name is still correct','DNS stops giving the address','The end date has passed, so browsers warn the visitor. Most teams renew certificates automatically.']},
   {panel:'<table class="ls-table"><thead><tr><th>Name</th><th>Status</th><th>Size</th><th>DNS</th><th>Connect</th><th>Wait</th><th>Download</th></tr></thead><tbody><tr><td>example.com</td><td>200</td><td>1.3 kB</td><td>12 ms</td><td>38 ms</td><td>141 ms</td><td>2 ms</td></tr><tr><td>favicon.ico</td><td>404</td><td>1.3 kB</td><td>0 ms</td><td>0 ms</td><td>96 ms</td><td>1 ms</td></tr></tbody></table>',
@@ -46,7 +46,7 @@ const labPlans={
   {form:[['azure','Clean-up on Azure','select',['Close the browser','Delete the resource group','Stop the virtual machine']],['aws','Clean-up on AWS','select',['Delete each resource and check the region','Sign out','Wait for the budget']],['day','When','select',['On the same day','At the end of the month']]],
    check:v=>[...(/group/.test(v.azure)?[]:[['azure','What removes everything at once?']]),...(/each/.test(v.aws)?[]:[['aws','AWS keeps a resource until you delete it.']]),...(/same/.test(v.day)?[]:[['day','A resource costs money until it is deleted.']])],result:()=>'<p>Copy this rule into your notes and follow it after each real lab.</p>',solve:{azure:'Delete the resource group',aws:'Delete each resource and check the region',day:'On the same day'}}],
  'foundations-2':[
-  {goals:[['The variable MYVPC holds the ID of your default network',x=>x.r.vpc[x.sh.vars.MYVPC]?.isDefault,'Run the first command, then echo $MYVPC. The filter is Name=is-default,Values=true.']]},
+  {goals:[['You found your default network and its ID',x=>x.r.vpc[x.sh.vars.MYVPC]?.isDefault||x.ran(/^aws ec2 describe-vpcs/).some(e=>/"IsDefault": true/.test(e.out)),'Run the first command, then echo $MYVPC. The filter is Name=is-default,Values=true.']]},
   {goals:[['There is a new security group without rules for incoming traffic',x=>labSome(x.r.sg,g=>!g.isDefault&&!g.rules.length),'Use aws ec2 create-security-group with a name, a description and --vpc-id.']]},
   {goals:[['The file start.sh installs httpd and creates a page',x=>/^#!\/bin\/bash\n/.test(x.sh.files['start.sh']||'')&&/httpd/.test(x.sh.files['start.sh'])&&/index\.html/.test(x.sh.files['start.sh']),'Copy the printf line exactly, with the single quotation marks.']]},
   {goals:[['A small server runs with your group and your start script',x=>labSome(x.r.instance,i=>i.state==='running'&&!x.r.sg[i.sg].isDefault&&/httpd/.test(i.script)),'Check --security-group-ids and --user-data file://start.sh.'],['You waited until the server was ready',x=>x.ran(/^aws ec2 wait instance-status-ok/).length,'Run the wait command with --instance-ids $ID.']]},
@@ -88,7 +88,7 @@ const labPlans={
   {goals:[['You read the plan: Photos changes and is not replaced',x=>x.ran(/^aws cloudformation describe-change-set/).some(e=>/Photos/.test(e.out)&&/False/i.test(e.out)),'Create the change set and describe it.'],['Old versions are now kept for 14 days',x=>labSome(x.r.bucket,b=>b.days===14),'Execute the change set.']]},
   {goals:[['You read the plan: Orders would be replaced',x=>x.ran(/^aws cloudformation describe-change-set/).some(e=>/Orders/.test(e.out)&&/True/i.test(e.out)),'Change only the parameter QueueName.'],['The dangerous plan is deleted and the queue is still there',x=>labSome(x.r.stack,s=>!Object.keys(s.sets).length&&s.values.QueueName==='tcm-stack-orders')&&x.ran(/describe-change-set/).length,'Use delete-change-set. Do not execute it.']]},
   {goals:[['The queue was changed by hand',x=>labSome(x.r.stack,s=>x.c.driftOf(s).some(d=>d.StackResourceDriftStatus==='MODIFIED')),'Use set-queue-attributes with VisibilityTimeout=99.'],['CloudFormation found the difference',x=>x.ran(/^aws cloudformation describe-stack-resource-drifts/).some(e=>/MODIFIED/.test(e.out)),'Run detect-stack-drift first. Then ask for the drifts.']]},
-  {goals:[['The stack and both resources are gone',x=>!Object.keys(x.r.stack).length&&!Object.keys(x.r.bucket).length&&!labQueues(x).length,'Use delete-stack.'],['AWS says that the stack does not exist',x=>x.failed(/^aws cloudformation describe-stacks/).length,'Ask for the stack once more.']]}],
+  {goals:[['The stack and both resources are gone',x=>!Object.keys(x.r.stack).length&&!Object.keys(x.r.bucket).length&&!labQueues(x).length,'Use delete-stack.'],['AWS says that the stack does not exist',x=>x.failed(/^aws cloudformation describe-stacks/).length||x.ran(/^aws cloudformation describe-stacks$/).some(e=>/"Stacks": \[\]/.test(e.out)),'Ask for the stack once more.']]}],
  'azure-0':[
   {goals:[['A resource group and a storage account exist',x=>labFirst(x.z,labStorage),'Set RG and SA first.'],['The account allows no public files and no shared keys',x=>{const s=labFirst(x.z,labStorage);return s&&!s.public&&s.keys===false},'Both options need the value false.']]},
   {goals:[['Deleted files are kept for 7 days',x=>labFirst(x.z,labStorage)?.retention===7,'Use --enable-delete-retention true and --delete-retention-days 7.']]},
@@ -100,7 +100,7 @@ const labPlans={
  'azure-1':[
   {goals:[['The network has the subnets web and app',x=>['web','app'].every(n=>labFirst(x.z,labVnet)?.subnets.some(s=>s.name===n)),'The first command creates web, the second creates app.'],['The subnet app has no default way to the internet',x=>labFirst(x.z,labVnet)?.subnets.find(s=>s.name==='app')?.outbound===false,'Use --default-outbound-access false.']]},
   {goals:[['Web servers reach port 8080, and all others in the network do not',x=>labWeb(x)?.access==='Allow'&&labWeb(x).priority<65000&&labOther(x)?.access==='Deny','The allow rule needs the smaller number.'],['The rules protect the subnet app',x=>labFirst(x.z,labVnet)?.subnets.find(s=>s.name==='app')?.nsg,'Use az network vnet subnet update with --network-security-group.'],['You looked at the rules, with the default rules',x=>x.ran(/^az network nsg rule list/).some(e=>/65000/.test(e.out)),'Add --include-default to the list command.']]},
-  {goals:[['Web servers are now blocked',x=>labWeb(x)?.access==='Deny','Give the deny rule the priority 100.'],['You saw the new order',x=>x.ran(/^az network nsg rule list/).length,'List the rules again.']]},
+  {goals:[['Web servers are now blocked',x=>labWeb(x)?.access==='Deny','Give the deny rule the priority 100.'],['You saw the new order',x=>labWeb(x)?.access==='Deny'&&x.ran(/^az network nsg rule list/).length,'List the rules again.']]},
   {goals:[['Web servers reach port 8080 again',x=>labWeb(x)?.access==='Allow'&&labOther(x)?.access==='Deny','Give the deny rule the priority 300 again.']],ask:['Who could reach the application if you deleted the deny rule?','Everyone in the virtual network, because of the default rule AllowVnetInBound','Nobody, because Azure blocks everything by default','Only the web servers, because of the rule allow-web','The default rule 65000 allows traffic inside the network. Your deny rule comes before it.']},
   {tip:'With --no-wait, the delete runs in the background. Type sleep 120 and ask again.',goals:labGone('group')}],
  'azure-2':[
@@ -136,11 +136,11 @@ const labPlans={
 }
 
 class LabRun{
- constructor(course,index,lab){this.key=course+'-'+index;this.lab=lab;this.plan=labPlans[this.key];this.lines=[];this.typed=[];this.start(0)}
+ constructor(course,index,lab){this.key=course+'-'+index;this.lab=lab;this.plan=labPlans[this.key];this.lines=[];this.typed=[];this.ui=null;this.start(0)}
  commands(n){const s=this.plan[n].solve;return Array.isArray(s)?s.map(c=>typeof c==='number'?labChunks(this.lab.steps[n].commands)[c]:c):labChunks(this.lab.steps[n].commands)}
  // Opens the lab at a step. Earlier steps run in the background, so the cloud and the names are ready.
  start(at){
-  this.cloud=new LabCloud();this.sh=new LabShell(this.cloud);this.code=String(100000+Math.floor(Math.random()*900000));this.at=0;this.view=at;this.begin()
+  this.ui=null;this.cloud=new LabCloud();this.sh=new LabShell(this.cloud);this.code=String(100000+Math.floor(Math.random()*900000));this.at=0;this.view=at;this.begin()
   for(let n=0;n<at;n++){this.sh.run(this.commands(n).join('\n'));this.sh.skip+=120000}
   this.sh.events=[];this.at=at;this.begin();this.lines=at?[{kind:'hint',text:'The steps before this one are done for you. Your resources and names are ready.'}]:[]
  }
@@ -179,15 +179,15 @@ function labChunks(lines){const list=[];let part='';for(const l of lines){part+=
 function labResources({cloud:c,sh}){
  const list=[],add=(...x)=>list.push(x),r=c.r,z=c.azure,now=sh.now()
  for(const v of Object.values(r.vpc)){
-  add('🌐',v.isDefault?'Default network':'Network',v.cidr,v.isDefault?'Ready-made':'Available',!v.isDefault,[])
-  for(const s of Object.values(r.subnet).filter(s=>s.vpc===v.id)){const open=labSome(r.rt,t=>t.assoc.some(a=>a.subnet===s.id)&&t.routes.some(q=>/^igw-/.test(q.GatewayId)));add('▫️','Subnet',s.cidr,open?'Public: route to the internet':'Private: no route to the internet',!open,[s.zone])}
+  add('🌐',v.isDefault?'Default network':'Network',v.cidr,v.isDefault?'Ready-made':'Available',!v.isDefault,[],v.id)
+  for(const s of Object.values(r.subnet).filter(s=>s.vpc===v.id)){const open=labSome(r.rt,t=>t.assoc.some(a=>a.subnet===s.id)&&t.routes.some(q=>/^igw-/.test(q.GatewayId)));add('▫️','Subnet',s.cidr,open?'Public: route to the internet':'Private: no route to the internet',!open,[s.zone],s.id)}
  }
- for(const g of Object.values(r.igw))add('🚪','Internet gateway',g.id.slice(0,12)+'…',g.vpc?'Attached':'Not attached',!!g.vpc,[])
- for(const g of Object.values(r.sg))if(!g.isDefault)add('🛡️','Security group',g.name,g.rules.length?g.rules.length+(g.rules.length>1?' rules':' rule'):'Nobody can get in',true,g.rules.map(q=>'Port '+q.from+' from '+(q.cidr==='0.0.0.0/0'?'everywhere':q.cidr||'the group '+(r.sg[q.group]?.name||q.group))))
- for(const i of Object.values(r.instance))add('🖥️','Server',i.tags.Name||i.id.slice(0,10),i.state,i.state==='running',[i.type,...(i.ip?[i.ip]:[])])
+ for(const g of Object.values(r.igw))add('🚪','Internet gateway',g.id.slice(0,12)+'…',g.vpc?'Attached':'Not attached',!!g.vpc,[],g.id)
+ for(const g of Object.values(r.sg))if(!g.isDefault)add('🛡️','Security group',g.name,g.rules.length?g.rules.length+(g.rules.length>1?' rules':' rule'):'Nobody can get in',true,g.rules.map(q=>'Port '+q.from+' from '+(q.cidr==='0.0.0.0/0'?'everywhere':q.cidr||'the group '+(r.sg[q.group]?.name||q.group))),g.id)
+ for(const i of Object.values(r.instance))add('🖥️','Server',i.tags.Name||i.id.slice(0,10),i.state,i.state==='running',[i.type,...(i.ip?[i.ip]:[])],i.id)
  for(const b of Object.values(r.bucket))add('🪣','Bucket',b.name,b.versioning==='Enabled'?'Versioning on':'Versioning off',b.versioning==='Enabled',[...new Set(b.versions.map(v=>v.key))].map(k=>k+': '+b.versions.filter(v=>v.key===k&&!v.marker).length+' version(s)'+(c.latest(b,k)?'':', hidden by a delete marker')).concat(b.days?['Old versions kept for '+b.days+' days']:[]))
  for(const x of Object.values(r.role))add('🪪','Role',x.name,x.policies.length?'Has rights':'No rights yet',!!x.policies.length,x.policies.map(p=>p.split('/').at(-1)))
- for(const q of Object.values(r.queue)){const w=q.messages.filter(m=>m.visible<=now).length,h=q.messages.length-w;add('📬','Queue',q.name,w+' waiting, '+h+' hidden',q.redrive||!q.messages.length,['Hides a message for '+q.timeout+' s',...(q.redrive?['After '+q.redrive.max+' tries to '+q.redrive.arn.split(':').at(-1)]:[])])}
+ for(const q of Object.values(r.queue)){const w=q.messages.filter(m=>m.visible<=now).length,h=q.messages.length-w;add('📬','Queue',q.name,w+' waiting, '+h+' hidden',q.redrive||!q.messages.length,['Hides a message for '+q.timeout+' s',...(q.redrive?['After '+q.redrive.max+' tries to '+q.redrive.arn.split(':').at(-1)]:[])],q.url)}
  for(const f of Object.values(r.fn))add('ƒ','Function',f.name,f.state,f.state==='Active',[f.runtime,labSome(r.map,m=>m.fn===f.name)?'Reads from the queue':'Not connected'])
  for(const s of Object.values(r.stack))add('📚','Stack',s.name,s.status,!/FAILED/.test(s.status),[...Object.entries(s.values).map(([k,v])=>k+' = '+v),...Object.keys(s.sets).map(k=>'Open plan: '+k)])
  for(const g of Object.values(z.groups)){
@@ -195,10 +195,10 @@ function labResources({cloud:c,sh}){
   for(const i of z.items.filter(x=>x.group===g.name)){
    if(i.type===labStorage)add('🗄️','Storage account',i.name,i.public?'Public files allowed':'No public files',!i.public,[...Object.entries(i.tags||{}).map(([k,v])=>'Tag '+k+' = '+v),i.retention?'Keeps deleted files for '+i.retention+' days':'No soft delete',...z.roles.filter(q=>q.scope===i.id).map(q=>'You: '+q.role+(q.from>now?' (not active yet)':'')),...Object.entries(i.containers).flatMap(([k,l])=>[k+': '+(l.filter(b=>!b.deleted).map(b=>b.name).join(', ')||'empty')+(l.some(b=>b.deleted)?' · deleted: '+l.filter(b=>b.deleted).map(b=>b.name).join(', '):'')])])
    else if(i.type===labVnet)add('🌐','Network',i.name,i.location,true,i.subnets.map(s=>s.name+' '+s.prefix+(s.nsg?' · guarded by '+s.nsg:'')))
-   else if(i.type===labNsg){const web=z.all('Microsoft.Network/applicationSecurityGroups',g.name).length;add('🛡️','Network security group',i.name,i.rules.length+' own rule(s)',true,[...z.rules(i).map(q=>q.priority+' '+q.name+': '+q.access),...(web?[['web servers',{asg:'web-servers'}],['other servers',{}]].map(([n,f])=>{const q=z.decide(i,f,8080);return (q.access==='Allow'?'✅ ':'⛔ ')+n+' to port 8080 ('+q.name+')'}):[])])}
-   else if(i.type===labVm)add('🖥️','Server',i.name,'VM running',true,[i.size,i.ip])
+   else if(i.type===labNsg){const web=z.all('Microsoft.Network/applicationSecurityGroups',g.name).length;add('🛡️','Network security group',i.name,i.rules.length+' own rule(s)',true,[...z.rules(i).map(q=>q.priority+' '+q.name+': '+q.access),...(web?[['web servers',{asg:'web-servers'}],['other servers',{}]].map(([n,f])=>{const q=z.decide(i,f,8080);return (q.access==='Allow'?'✅ ':'⛔ ')+n+' to port 8080 ('+q.name+')'}):[])],i.id)}
+   else if(i.type===labVm)add('🖥️','Server',i.name,'VM running',true,[i.size,i.ip],i.id)
    else if(i.type==='Microsoft.App/managedEnvironments')add('🏠','Container environment',i.name,'Succeeded',true,[])
-   else if(i.type==='Microsoft.App/containerApps')add('🚢','Container app',i.name,'Port '+i.port,i.port===80,i.revisions.map(v=>v.name+': '+z.weight(i,v)+'% of visitors'))
+   else if(i.type==='Microsoft.App/containerApps')add('🚢','Container app',i.name,'Port '+i.port,i.port===80,i.revisions.map(v=>v.name+': '+z.weight(i,v)+'% of visitors'),i.id)
   }
  }
  return list
@@ -208,22 +208,25 @@ const labRuns={}
 function renderLabSim(host,course,index,lab,saved,store){
  const key=course+'-'+index,run=labRuns[key]??=(()=>{const r=new LabRun(course,index,lab),first=lab.steps.findIndex((_,i)=>!saved().includes(i));if(first>0)r.start(first);return r})()
  const e=cEscape,terminal=lab.steps.some((s,i)=>run.plan[i].goals)
- let past=run.typed.length,shown=true
+ let past=run.typed.length,shown=true,mode='console'
+ try{mode=localStorage.getItem('lab-mode')==='terminal'?'terminal':'console'}catch{}
+ const clicks=()=>terminal&&mode==='console'
  const save=done=>{if(done.length)store([...new Set([...saved(),...done])].sort((a,b)=>a-b))}
- host.innerHTML='<p class="ls-note"><strong>Practice cloud.</strong> Everything here is simulated in your browser. You need no account, nothing is created and nothing costs money. '+(terminal?'Type the commands as in the real cloud. Wrong input gives an error, as it does there. ':'')+'Do not enter real passwords or keys.</p><nav class="ls-steps" aria-label="Lab steps"></nav><div class="ls-grid'+(terminal?'':' ls-one')+'"><section class="ls-task" aria-live="polite"></section>'+(terminal?'<section class="ls-side"><div class="ls-term"><div class="ls-log" role="log" aria-label="Terminal output" tabindex="0"></div><form><label for="ls-in">Command</label><div><span aria-hidden="true">$</span><textarea id="ls-in" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><button class="btn">Run</button></div><small>Enter runs the command. Shift and Enter starts a new line. The up arrow shows earlier commands. Type help for more.</small></form></div><div class="ls-cloud"><h3>What exists now</h3><ul></ul></div></section>':'')+'</div>'
+ host.innerHTML='<p class="ls-note"><strong>Practice cloud.</strong> Everything here is simulated in your browser. You need no account, nothing is created and nothing costs money. '+(terminal?'Work with pages and buttons, or type the commands. Both use the same practice cloud, so you can change at any time. Wrong input gives an error, as in the real cloud. ':'')+'Do not enter real passwords or keys.</p><nav class="ls-steps" aria-label="Lab steps"></nav><div class="ls-grid'+(terminal?'':' ls-one')+'"><section class="ls-task" aria-live="polite"></section>'+(terminal?'<section class="ls-side"><div class="ls-tabs ls-mode" role="group" aria-label="How do you want to work?"><button type="button" data-mode="console">🖱 Console · click</button><button type="button" data-mode="terminal">⌨ Terminal · type</button></div><div class="lc"></div><div class="ls-term"><div class="ls-log" role="log" aria-label="Terminal output" tabindex="0"></div><form><label for="ls-in">Command</label><div><span aria-hidden="true">$</span><textarea id="ls-in" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><button class="btn">Run</button></div><small>Enter runs the command. Shift and Enter starts a new line. The up arrow shows earlier commands. Type help for more.</small></form></div><div class="ls-cloud"><h3>What exists now</h3><ul></ul></div></section>':'')+'</div>'
  const q=s=>host.querySelector(s),input=q('textarea')
  const size=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight+2,260)+'px'}
- const go=n=>{if(n>run.at)run.start(n);else run.view=n;draw();q('.ls-task h3')?.focus()}
+ const go=n=>{if(n>run.at){run.start(n);draw()}else{run.view=n;head();task()}q('.ls-task h3')?.focus()}
  const task=()=>{
   const n=run.view,box=q('.ls-task')
   if(n>=lab.steps.length){box.innerHTML='<h3 tabindex="-1">🎉 Lab complete</h3><p>You finished all '+lab.steps.length+' steps in the practice cloud, and nothing is left to clean up.</p><p>If you have a practice account, repeat the lab there. The commands are the same, but a real cloud needs more time and can cost money.</p><button type="button" class="btn" data-again>Start again</button>';box.querySelector('[data-again]').onclick=()=>go2(0);return}
-  const s=lab.steps[n],p=run.plan[n],now=n===run.at,done=n<run.at
-  const parts=['<p class="eyebrow">Step '+(n+1)+' of '+lab.steps.length+'</p><h3 tabindex="-1">'+s.title+'</h3><p>'+(p.form||p.panel?p.intro||(p.ask?'':s.text):s.text)+'</p>']
+  const s=lab.steps[n],p=run.plan[n],way=labWay[key]?.[n]||[],now=n===run.at,done=n<run.at
+  const parts=['<p class="eyebrow">Step '+(n+1)+' of '+lab.steps.length+'</p><h3 tabindex="-1">'+s.title+'</h3><p>'+(p.form||p.panel?p.intro||(p.ask?'':s.text):p.goals&&clicks()?way[0]:s.text)+'</p>']
   if(p.panel)parts.push(typeof p.panel==='function'?p.panel(run.x):p.panel)
-  if(p.goals)parts.push('<h4>Your goals</h4><ul class="ls-goals">'+p.goals.map(([t,,h],i)=>{const ok=done||run.met.has(i);return '<li class="'+(ok?'ok':'')+'"><span aria-hidden="true">'+(ok?'✓':'○')+'</span><div>'+t+'<span class="ls-hide">'+(ok?' (done)':' (open)')+'</span>'+(ok?'':'<details><summary>Hint</summary>'+e(h)+'</details>')+'</div></li>'}).join('')+'</ul>')
-  if(p.goals&&s.commands.length)parts.push('<details class="ls-commands" '+(shown?'open':'')+'><summary>Commands for this step</summary>'+labChunks(s.commands).map((c,i)=>'<div><pre>'+e(c)+'</pre><button type="button" data-use="'+i+'" aria-label="Put command '+(i+1)+' in the terminal">Use</button></div>').join('')+'</details>')
-  if(p.goals)parts.push('<p><strong>You should see:</strong> '+s.check+'</p>')
-  if(p.tip)parts.push('<p class="ls-tip">⏱ '+p.tip+'</p>')
+  if(p.goals)parts.push('<h4>Your goals</h4><ul class="ls-goals">'+p.goals.map(([t,,h],i)=>{const ok=done||run.met.has(i);return '<li class="'+(ok?'ok':'')+'"><span aria-hidden="true">'+(ok?'✓':'○')+'</span><div>'+t+'<span class="ls-hide">'+(ok?' (done)':' (open)')+'</span>'+(ok||clicks()?'':'<details><summary>Hint</summary>'+e(h)+'</details>')+'</div></li>'}).join('')+'</ul>')
+  if(p.goals&&clicks())parts.push('<details class="ls-commands" '+(shown?'open':'')+'><summary>How to do it</summary><ol class="lc-way">'+way.slice(1).map((c,i,l)=>'<li>'+labSay(c,l.slice(0,i).filter(o=>o[0]!=='wait').at(-1)?.[0])+'</li>').join('')+'</ol></details>')
+  else if(p.goals&&s.commands.length)parts.push('<details class="ls-commands" '+(shown?'open':'')+'><summary>Commands for this step</summary>'+labChunks(s.commands).map((c,i)=>'<div><pre>'+e(c)+'</pre><button type="button" data-use="'+i+'" aria-label="Put command '+(i+1)+' in the terminal">Use</button></div>').join('')+'</details>')
+  if(p.goals&&!clicks())parts.push('<p><strong>You should see:</strong> '+s.check+'</p>')
+  if(p.tip&&!clicks())parts.push('<p class="ls-tip">⏱ '+p.tip+'</p>')
   if(p.form){
    const f=now?run.form:null
    if(!done)parts.push('<form class="ls-form" novalidate>'+p.form.map(([k,label,type,options])=>{const v=f?.values[k],er=f?.errors.find(x=>x[0]===k)?.[1],at='name="'+k+'" id="ls-f-'+k+'"'+(er?' aria-invalid="true" aria-describedby="ls-e-'+k+'"':'');return '<div>'+(type==='check'?'<label><input type="checkbox" '+at+(v?' checked':'')+'> '+label+'</label>':'<label for="ls-f-'+k+'">'+label+'</label>'+(type==='select'?'<select '+at+'><option value="">Choose…</option>'+options.map(o=>'<option'+(o===v?' selected':'')+'>'+o+'</option>').join('')+'</select>':'<input type="'+(type==='number'?'number':'text')+'" step="any" autocomplete="off" '+at+' value="'+e(v||'')+'">'))+(er?'<p class="ls-error" id="ls-e-'+k+'">'+er+'</p>':'')+'</div>'}).join('')+'<button class="btn">Apply</button></form>')
@@ -242,16 +245,23 @@ function renderLabSim(host,course,index,lab,saved,store){
   const form=box.querySelector('form');if(form)form.onsubmit=ev=>{ev.preventDefault();const v=Object.fromEntries(p.form.map(([k,,t])=>[k,t==='check'?form.elements[k].checked:form.elements[k].value.trim()]));save(run.submit(v));draw();(q('[aria-invalid]')||q('[data-next]'))?.focus()}
  }
  const go2=n=>{run.start(n);run.typed=[];past=0;draw();q('.ls-task h3')?.focus()}
- const draw=()=>{
+ const head=()=>{
   q('.ls-steps').innerHTML='<ol>'+lab.steps.map((s,i)=>'<li><button type="button" data-step="'+i+'" title="'+s.title+'" aria-label="Step '+(i+1)+': '+s.title+(i<run.at?', done here':'')+'" '+(i===run.view?'aria-current="step"':'')+' class="'+(i<run.at?'ok':'')+'">'+(i<run.at?'✓':i+1)+'</button></li>').join('')+'</ol><button type="button" data-restart>↺ Start again</button>'
   for(const b of host.querySelectorAll('[data-step]'))b.onclick=()=>go(Number(b.dataset.step))
   q('[data-restart]').onclick=()=>go2(0)
-  task()
+ }
+ const draw=()=>{
+  head();task()
   if(!terminal)return
+  for(const b of host.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
+  q('.lc').hidden=!clicks();q('.ls-term').hidden=q('.ls-cloud').hidden=clicks()
+  if(clicks())return renderConsole(q('.lc'),run,done=>{save(done);head();task()})
+  past=run.typed.length
   const log=q('.ls-log');log.innerHTML=run.lines.map(l=>'<pre class="ls-'+l.kind+'">'+(l.kind==='cmd'?'$ ':l.kind==='hint'?'💡 ':'')+e(l.text)+'</pre>').join('')||'<pre class="ls-hint">Type a command, or choose Use next to a command.</pre>';log.scrollTop=log.scrollHeight
   const items=labResources(run);q('.ls-cloud ul').innerHTML=items.map(([icon,type,name,state,good,more])=>'<li><span aria-hidden="true">'+icon+'</span><div><small>'+type+'</small><strong>'+e(name)+'</strong>'+more.map(m=>'<div>'+e(m)+'</div>').join('')+'</div><em class="'+(good?'ok':'')+'">'+e(state)+'</em></li>').join('')||'<li><div>Nothing yet. Your resources appear here.</div></li>'
  }
  if(terminal){
+  for(const b of host.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;try{localStorage.setItem('lab-mode',mode)}catch{}draw()}
   input.oninput=size
   input.onkeydown=ev=>{
    if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){let open=false;try{open=labSplit(input.value)===null}catch{}if(!open){ev.preventDefault();q('.ls-term form').requestSubmit()}}
