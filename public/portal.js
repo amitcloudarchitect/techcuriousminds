@@ -137,13 +137,22 @@ function mountReel(){
  stopReel=()=>{observer.disconnect();cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',update);motion.removeEventListener('change',pause)}
  show();update()
 }
+// The journey on the home page: icon, step, what the learner does.
+const pathSteps=[
+ ['M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 12h.01','Set your goal','Choose a role and get a personal plan'],
+ ['M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M15.5 15.5 21 21M7.8 10.5l2 2 3.6-3.8','Find your gaps','Knowledge checks show what to learn'],
+ ['M12 6Q8 3.500 3 4.500V19Q8 18 12 20.500 16 18 21 19V4.500Q16 3.500 12 6ZM12 6V20.500','Learn','Short lessons, stories and puzzles'],
+ ['M9 3h6M10 3v6L4.500 18.500Q4 21 6.500 21h11Q20 21 19.500 18.500L14 9V3M7.500 15h9','Practise','Hands-on labs and realistic simulations'],
+ ['M3 7.500h18V20H3ZM8 7.500V4h8v3.500M8.500 13.800l2.500 2.400 4.700-4.700','Prove it','Projects you can explain in interviews']
+]
 function publicPage(route,id){
  main.className='showroom'
  const chooser=picker()+'<div id="story" aria-live="polite"></div>'
  const head=(tag,title,copy)=>`<div class="eyebrow">${tag}</div><h1>${title}</h1><p>${copy}</p>`
  if(route==='home'){
   main.classList.add('front')
-  main.innerHTML=`<section class="welcome-line">${head('LEARN FOR FREE','Build the skills for <em>your next role.</em>','Start an AI-powered, guided career transformation journey. Set your goal, find your skill gaps with knowledge checks and follow a personal plan. Learn through short lessons, stories and puzzles, practise in hands-on labs and realistic simulations, then build projects you can explain in interviews.')}<div class="st-actions"><a class="btn" href="#goal">Build my learning plan →</a><a href="#library">Explore courses</a></div></section>
+  main.innerHTML=`<section class="welcome-line"><h1>Build the skills for <em>your next role.</em></h1><p>Your <strong>AI-powered</strong>, guided journey from first goal to job interview.</p><div class="free-ticket"><strong>${icon('M12 3l2.200 6.300L20.500 12l-6.300 2.200L12 21l-2.200-6.800L3.500 12l6.300-2.700Z',18,true)} Learn for free</strong><span>Every course, lab and project</span></div><div class="st-actions"><a class="btn" href="#goal">Build my learning plan →</a><a href="#library">Explore courses</a></div>
+   <ol class="path-steps" aria-label="Your career transformation journey">${pathSteps.map(([path,title,copy])=>`<li><span class="journey-icon">${icon(path,24)}</span><strong>${title}</strong><span>${copy}</span></li>`).join('')}</ol></section>
   <section id="reel" aria-label="How we support your goal">
    <div class="goal-buttons" role="group" aria-label="Choose your goal">${journeys.map(({label:name},i)=>`<button>${icon(goalIcons[i],19)}<span>${name}</span></button>`).join('')}</div>
    <div class="theatre">
