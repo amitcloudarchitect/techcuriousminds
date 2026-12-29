@@ -37,18 +37,18 @@ function pTopicSelect(){return pSelect('filter-topic','Technology',topics.map(t=
 function pAreaCards(){return '<div class="area-directory">'+topics.map((t,i)=>'<a class="area-entry" href="#area/'+i+'" style="--path-color:'+t[2]+'"><span class="path-icon">'+icon(t[3],30)+'</span><div><h3>'+t[0]+'</h3><p>'+t[1]+'</p><small>'+outcomes[i]+'</small></div><span aria-hidden="true">↗</span></a>').join('')+'</div>'}
 function pCourse(i){const t=topics[i];return '<article class="catalog-card">'+pTag('Representative sample journey')+'<h3>'+t[0]+' foundations in practice</h3><p>'+t[5]+'</p><dl class="course-facts"><div><dt>Level</dt><dd>Beginner</dd></div><div><dt>Effort</dt><dd>30–60 min estimate</dd></div><div><dt>Prerequisites</dt><dd>Interest in '+t[0].toLowerCase()+'</dd></div></dl><p><strong>Skills</strong> · '+outcomes[i]+'.</p>'+pLink('course/'+i,'View course journey')+'</article>'}
 function pArea(i){
- const t=topics[i];if(!t)return pEmpty('Area not found','Choose one of the six technology areas.','paths','Explore learning paths')
+ const t=topics[i];if(!t)return pEmpty('Area not found','Choose one of the six technology areas.','library','Browse courses')
  return pHeading('LEARNING PATH · '+t[0].toUpperCase(),t[1],outcomes[i]+'.')+
  `<section class="area-hero" style="--path-color:${t[2]}"><div class="path-icon">${icon(t[3],52)}</div><div><h2>${lessonNames[i]}</h2><p>Start with one concept and finish with a project brief for a ${t[4].toLowerCase()}.</p>${pLink('course/'+i,'Open the introduction','btn')}</div></section>
  <details class="panel"><summary>More practice and career resources</summary><div class="career-steps">${i===0?pLink('preview','Capacity simulator')+pLink('topic/0/2','Scaling game'):i===2?pLink('ai-workshop','AI decision workshop'):pLink('topic/'+i+'/3','Decision challenge')}${pLink('role/'+i,'Explore the role')}${pLink('gather','Sample events')}</div></details>
  `
 }
 function pCourseDetail(i){
- const t=topics[i];if(!t)return pEmpty('Course not found','Explore a current introductory sample.','paths')
+ const t=topics[i];if(!t)return pEmpty('Course not found','Choose another course.','library','Browse courses')
  const steps=[['Learn',lessonNames[i],'topic/'+i+'/0'],['Practise','Test your decision and see the reasoning.','topic/'+i+'/3'],['Apply',t[10],'project/'+i]]
  return pHeading('BEGINNER · 30–60 MINUTES',t[0]+' foundations',outcomes[i]+'. No prior experience required.')+
  `<ol class="course-journey">${steps.map(([label,text,route],j)=>`<li><span class="step-number">0${j+1}</span><div><h2>${label}</h2><p>${text}</p>${pLink(route,['Start lesson','Try challenge','View project'][j],j?'text-button':'btn')}</div></li>`).join('')}</ol>
- <div class="career-steps"><button class="text-button" onclick="pSavePath(${i})">${saved.includes(i)?'Remove saved path':'Save this path'}</button>${pLink('area/'+i,'More about '+t[0])}</div>`
+ <div class="career-steps"><button class="text-button" onclick="pSavePath(${i})">${saved.includes(i)?'Remove from saved courses':'Save this course'}</button>${pLink('area/'+i,'More about '+t[0])}</div>`
 }
 function pPractice(){
  main.innerHTML=pHeading('PRACTICE & PLAY','Choose a practice activity','Filter by topic or time, then choose a simulation, game or workplace scenario.')+
@@ -154,7 +154,7 @@ function pCareerDetail(id){
  const item=pCareerSections.find(x=>x[0]===id);if(!item)return pCareer()
  let body=''
  if(id==='switch')body='<p>Choose your goal, experience, interests and target role. Use the recommendation as a starting point, then review the role roadmap.</p>'+pLink('onboarding/switch','Create a starting plan','btn')
- else if(id==='gaps')body='<p>Choose the statement that best describes your current confidence. This is a learning suggestion, not a validated skills assessment.</p><div class="gap-options">'+[['I am meeting these concepts for the first time.','Start with an introductory concept and one worked example.','paths'],['I understand the concepts but need practical experience.','Try the Cloud simulator and explain your choices.','preview'],['I can implement solutions but want to explain trade-offs better.','Develop a workplace brief and document your decision.','projects']].map(([q,a,r])=>'<details><summary>'+q+'</summary><p>'+a+'</p>'+pLink(r,'Explore this next step')+'</details>').join('')+'</div>'
+ else if(id==='gaps')body='<p>Choose the statement that best describes your current confidence. This is a learning suggestion, not a validated skills assessment.</p><div class="gap-options">'+[['I am meeting these concepts for the first time.','Start with an introductory concept and one worked example.','library'],['I understand the concepts but need practical experience.','Try the Cloud simulator and explain your choices.','preview'],['I can implement solutions but want to explain trade-offs better.','Develop a workplace brief and document your decision.','projects']].map(([q,a,r])=>'<details><summary>'+q+'</summary><p>'+a+'</p>'+pLink(r,'Explore this next step')+'</details>').join('')+'</div>'
  return pHeading('CAREER TOOL',item[1],item[2])+'<section class="panel">'+body+'</section>'
 }
 function pRole(i){
@@ -163,64 +163,43 @@ function pRole(i){
  '<ol class="course-journey">'+[['Foundations','Understand core concepts in '+t[0]+'.','course/'+i],['Practical decisions','Work through a sample challenge and explain the answer.','topic/'+i+'/3'],['Portfolio evidence',t[10],'project/'+i],['Interview discussion','Explain constraints, assumptions, failure cases and trade-offs.','career/interviews']].map(([h,p,r],j)=>'<li><span class="step-number">0'+(j+1)+'</span><div><h3>'+h+'</h3><p>'+p+'</p>'+pLink(r,'Explore step')+'</div></li>').join('')+'</ol>'+pLink('onboarding/switch','Personalise a starting recommendation','btn')
 }
 function pExplore(){return pHeading('EXPLORE TECHCURIOUSMINDS','Find the part that fits your next step.','Technology learning, practical experience, career development and opportunity discovery in one place.')+
- '<div class="explore-grid">'+[['paths','Learn','Six technology areas with sample journeys and structured roadmaps.'],['practice','Practice & Play','Labs, quizzes, troubleshooting and architecture scenarios.'],['challenges','Practice briefs','Realistic problems to solve at your own pace.'],['gather','Tech events','Workshops, conferences, meetups and hackathons from trusted organisers.'],['career','Career Hub','Role roadmaps, interview practice and portfolio guidance.']].map(([r,h,d])=>'<a href="#'+r+'"><h2>'+h+'</h2><p>'+d+'</p><span aria-hidden="true">↗</span></a>').join('')+'</div>'+pLink('onboarding','Find my starting point','btn')}
-// Only required activities contribute. Catalogue effort supplies fixed weights.
-function learningScore(catalog,state,markers,portfolio){
- const active=state?.active
- const ids=active?[...new Set(active.plan.phases.flatMap(p=>p.activities.map(a=>a.contentId)))]:catalog.filter(a=>a.type!=='assessment').map(a=>a.id)
- const groups={theory:'Courses & training',challenge:'Challenges',quiz:'Knowledge checks',assessment:'Knowledge checks',lab:'Practical labs',game:'Games',project:'Projects'}
- const rows=ids.map(id=>{
+ '<div class="explore-grid">'+[['library','Learn','Courses in six technology areas, from first lesson to project.'],['practice','Practice & Play','Labs, quizzes, troubleshooting and architecture scenarios.'],['challenges','Practice briefs','Realistic problems to solve at your own pace.'],['gather','Tech events','Workshops, conferences, meetups and hackathons from trusted organisers.'],['career','Career Hub','Role roadmaps, interview practice and portfolio guidance.']].map(([r,h,d])=>'<a href="#'+r+'"><h2>'+h+'</h2><p>'+d+'</p><span aria-hidden="true">↗</span></a>').join('')+'</div>'+pLink('onboarding','Find my starting point','btn')}
+// One rule decides whether an activity is finished. The dashboard, roadmap and scores all use it.
+// Finished means the platform recorded it or the learner marked it. An unticked note never undoes recorded work.
+function activityProgress(catalog,ids,{records={},checks={},markers=[],portfolio=[],courses=[]}={}){
+ const groups={theory:'Course',challenge:'Challenge',quiz:'Knowledge check',assessment:'Knowledge check',lab:'Practical lab',game:'Game',project:'Project'}
+ return [...new Set(ids)].flatMap(id=>{
   const a=catalog.find(x=>x.id===id)
-  if(!a||!(a.minutes>0))throw Error('Incomplete catalogue')
-  const record=state?.progress?.[id]
-  const local=a.type==='project'?portfolio.includes(a.area):a.type==='challenge'&&id!=='ai.policy-workshop'?markers.includes(a.area):markers.includes(id)||(['lab','game'].includes(a.type)&&markers.includes(a.type))
-  let fraction=record?Number(record.status==='complete'):Number(local)
-  let note=record?'Plan record':local?(a.type==='project'?'Draft reported':'Recorded'):'To do'
-  if(a.type==='assessment'){
-   const result=state.roleAssessments?.[a.roleId||a.route.split('/')[1]]
-   fraction=result?.total?Math.min(1,Math.max(0,result.correct/result.total)):0
-   note=result?.total?result.correct+' / '+result.total+' correct':'Save a role check'
-  }
-  return {...a,route:id==='cloud.lab'?'topic/0/1':a.route,group:groups[a.type]||'Other training',fraction,note}
+  if(!a)return []
+  const course=courses.find(c=>c.id+'.study'===id),check=a.type==='assessment'?checks[a.route.split('/')[1]]:null
+  const recorded=course?course.core.length>0&&course.n===course.core.length:
+   a.type==='assessment'?!!check?.total:
+   a.type==='project'?portfolio.includes(a.area):
+   a.type==='challenge'&&id!=='ai.policy-workshop'?markers.includes(a.area):
+   markers.includes(id)||(['lab','game'].includes(a.type)&&markers.includes(a.type))
+  const complete=recorded||records[id]?.status==='complete'
+  const fraction=a.type==='assessment'?(check?.total?check.correct/check.total:0):complete?1:course?.core.length?course.n/course.core.length:0
+  return [{...a,route:id==='cloud.lab'?'topic/0/1':a.route,group:groups[a.type]||'Activity',recorded,complete,fraction,
+   detail:course?.available&&!complete&&course.n?course.n+' of '+course.core.length+' parts done':'',
+   courseCheck:course?(course.attempt?.best||0)/course.count:undefined}]
  })
- const weight=rows.reduce((sum,r)=>sum+r.minutes,0)
- if(!weight)throw Error('No activities')
- const points=rows.reduce((sum,r)=>sum+r.minutes*r.fraction,0)
- return {rows,weight,score:points===weight?100:Math.min(99,Math.round(100*points/weight))}
 }
-async function workspaceScore(host){
- const uid=learner.uid
- try{
-  const [{catalog},state]=await Promise.all([cApi('catalog'),cApi('state').catch(()=>null)])
-  if(learner?.uid!==uid||!host.isConnected)return
-  const {rows,weight,score}=learningScore(catalog,state,done,pState().portfolio)
-  const next=rows.find(r=>!r.fraction)||rows.find(r=>r.fraction<1)
-  const breakdown=[...new Set(rows.map(r=>r.group))].map(group=>{
-   const items=rows.filter(r=>r.group===group)
-   const total=items.reduce((s,a)=>s+a.minutes,0),earned=items.reduce((s,a)=>s+a.minutes*a.fraction,0)
-   return `<details><summary>${px(group)} <span>${(100*earned/weight).toFixed(1)} / ${(100*total/weight).toFixed(1)} pts</span><progress aria-label="${px(group)}" value="${earned}" max="${total}"></progress></summary>${items.map(a=>`<a class="score-task" href="#${a.route}"><strong>${px(a.title)}</strong><span>${a.note} · ${(100*a.minutes/weight).toFixed(1)} pts possible</span></a>`).join('')}</details>`
-  }).join('')
-  const scope=state?.active?'Active learning plan':state?'Foundations · all six paths':'Foundations · account plan unavailable'
-  host.innerHTML=`<div class="score-top"><div class="score-ring" style="--earned:${score}%" role="img" aria-label="Learning score ${score} out of 100"><strong>${score}<small>/100</small></strong></div>
-  <div><div class="eyebrow">LEARNING SCORE · ${scope}</div><h2>${next?'Next · '+px(next.title):'All required activities complete'}</h2>
-  <p>${rows.filter(a=>a.fraction===1).length} of ${rows.length} activities at full credit</p>
-  ${next?pLink(next.route,next.type==='assessment'?'Take the role check':'Continue learning','btn'):pLink('goal','Choose your next goal','btn')}</div></div>
-  <div class="score-body"><h2>Where your points come from</h2>
-  <p>${state?.active?'Your plan records take priority over other activity. Save activity updates in My Growth Dashboard.':'Using this account’s activity across the introductory catalogue.'} This measures learning progress, not job readiness.</p>
-  ${breakdown}
-  <details><summary>How scoring works</summary><p>Each activity’s share of 100 is based on its estimated minutes. Finishing it earns that share once. A saved role check earns the fraction answered correctly. Plan completions and project drafts can be self-reported. CV feedback and time spent do not earn points. Totals are rounded after adding the activities. Only full credit earns 100.</p></details>
-  ${state?'':'<button class="text-button" id="reload-account">Retry account sync</button>'}</div>`
-  const retry=host.querySelector('#reload-account')
-  if(retry)retry.onclick=()=>{retry.disabled=true;retry.textContent='Checking…';workspaceScore(host)}
- }catch{
-  if(!host.isConnected)return
-  host.innerHTML='<p>Learning score unavailable. Your progress has not changed.</p><button class="text-button">Retry</button>'
-  host.querySelector('button').onclick=()=>workspaceScore(host)
+const planIds=plan=>plan.phases.flatMap(p=>p.activities.map(a=>a.contentId))
+// Use the newest result for each role, including one this browser has not sent yet.
+function roleChecks(account){
+ const checks={...account?.roleAssessments}
+ for(const r of tData?.roles||[]){
+  const local=practiceRecord(r.id)?.result
+  if(local&&(!checks[r.id]||local.takenAt>=checks[r.id].takenAt))checks[r.id]=local
  }
+ return checks
+}
+function learnerProgress(ids,account,courses){
+ return activityProgress(cCatalog,ids,{records:account?.progress,checks:roleChecks(account),markers:done,portfolio:pState().portfolio,courses})
 }
 function platformSearch(){
  dialog.innerHTML='<div class="row"><h2>Find your next step</h2><button aria-label="Close search" onclick="dialog.close()">✕</button></div><label for="global-query">Search the platform</label><input id="global-query" type="search" placeholder="Try cloud, interview or quantum"><div id="global-results" class="search-results"></div>'
- const items=[...topics.map((t,i)=>({title:t[0]+' · '+t[1],keywords:t[4],type:'Technology area',route:'area/'+i})),...tcmCatalog.practices.map(p=>({title:p.title+' · '+p.type,type:'Practice activity',route:p.target})),...pCareerSections.map(([id,h])=>({title:h,type:'Career tool',route:'career/'+id})),{title:'Tech events and communities',keywords:'event workshop webinar conference meetup hackathon study group',type:'Organiser links',route:'gather'},{title:'AI decision workshop',keywords:'AI evidence sources policy assistant agent human approval uncertainty',type:'Practice activity',route:'ai-workshop'},{title:'Platform guide',keywords:'menu sections navigation platform map',type:'Platform directory',route:'guide'},{title:'How TechCuriousMinds can help',keywords:learningNeeds.map(n=>n.title+' '+n.short).join(' '),type:'Learning challenges & solutions',route:'solutions'},{title:'Find my starting point',type:'Onboarding',route:'onboarding'},{title:'Practice briefs',keywords:'challenge hackathon',type:'Practice',route:'challenges'},{title:'Contact us',keywords:'help support email problem',type:'Help',route:'contact'},{title:'Privacy Policy',keywords:'data delete account',type:'Help',route:'privacy'},{title:'My Career Goal & Learning Plan',keywords:'AI personalised career goal learning roadmap',type:'Goal planning',route:'goal'},{title:'Role self-assessments',type:'Knowledge checks',route:'self-assessment/cloud-engineer'},{title:'Industry updates',type:'Publisher feeds',route:'industry'},{title:'2027 career research',type:'Role and company research',route:'market'},{title:'AI CV screening',type:'Career tool',route:'cv-review'},{title:'Employer discovery',type:'Opt-in introductions',route:'employers'},{title:'My Growth Dashboard',type:'Personal planning',route:'growth'},{title:'Explore a Sample Learning Plan',type:'Example',route:'sample-plan'},...['Explore','Learn','Practice & Play','Career Hub','Projects'].map((title,i)=>({title,type:'Section',route:['explore','paths','practice','career','projects'][i]}))]
+ const items=[...topics.map((t,i)=>({title:t[0]+' · '+t[1],keywords:t[4],type:'Technology area',route:'area/'+i})),...tcmCatalog.practices.map(p=>({title:p.title+' · '+p.type,type:'Practice activity',route:p.target})),...pCareerSections.map(([id,h])=>({title:h,type:'Career tool',route:'career/'+id})),{title:'Tech events and communities',keywords:'event workshop webinar conference meetup hackathon study group',type:'Organiser links',route:'gather'},{title:'AI decision workshop',keywords:'AI evidence sources policy assistant agent human approval uncertainty',type:'Practice activity',route:'ai-workshop'},{title:'Platform guide',keywords:'menu sections navigation platform map',type:'Platform directory',route:'guide'},{title:'How TechCuriousMinds can help',keywords:learningNeeds.map(n=>n.title+' '+n.short).join(' '),type:'Learning challenges & solutions',route:'solutions'},{title:'Find my starting point',type:'Onboarding',route:'onboarding'},{title:'Practice briefs',keywords:'challenge hackathon',type:'Practice',route:'challenges'},{title:'Contact us',keywords:'help support email problem',type:'Help',route:'contact'},{title:'Privacy Policy',keywords:'data delete account',type:'Help',route:'privacy'},{title:'My Career Goal & Learning Plan',keywords:'AI personalised career goal learning roadmap',type:'Goal planning',route:'goal'},{title:'Role self-assessments',type:'Knowledge checks',route:'self-assessment/cloud-engineer'},{title:'Industry updates',type:'Publisher feeds',route:'industry'},{title:'2027 career research',type:'Role and company research',route:'market'},{title:'AI CV screening',type:'Career tool',route:'cv-review'},{title:'Employer discovery',type:'Opt-in introductions',route:'employers'},{title:'My roadmap',type:'Personal planning',route:'growth'},{title:'Explore a Sample Learning Plan',type:'Example',route:'sample-plan'},...['Explore','Learn','Practice & Play','Career Hub','Projects'].map((title,i)=>({title,type:'Section',route:['explore','library','practice','career','projects'][i]}))]
  const input=$('#global-query'),update=()=>{const q=input.value.toLowerCase().trim(),found=items.filter(x=>(x.title+' '+(x.keywords||'')).toLowerCase().includes(q)).slice(0,12);$('#global-results').innerHTML=found.map(x=>'<a href="#'+x.route+'" onclick="dialog.close()"><strong>'+x.title+'</strong><small>'+x.type+'</small></a>').join('')||'<p>No results. Try a technology name or another activity.</p>'}
  studio.directory().then(list=>{
   items.push(...list.flatMap(c=>studio.rows(c).map(([key,type,title])=>({title,keywords:c.title+' '+c.role,type:type+' · '+c.title,route:'study/'+c.id+'/'+key}))))
@@ -243,7 +222,6 @@ function platformRender(page,parts){
  else if(page==='career'&&['interviews','resume'].includes(id))careerPractice(id)
  else if(page==='career')main.innerHTML=id?pCareerDetail(id):pCareer()
  else if(page==='role')main.innerHTML=pRole(i)
- else if(page==='paths')main.innerHTML=pHeading('LEARNING PATHS','Choose a technology','Open a path to learn the fundamentals, try a challenge and find a project.')+pAreaCards()
  else if(page==='preview'){main.innerHTML='<div class="preview-page">'+pHeading('PRACTICE','Explore a Cloud concept.','Try theory, a capacity simulator and an application prompt. Your actions here are not recorded as course completion.')+'<div class="sample-panel"><div class="sample-header">CLOUD / RESILIENCE '+pTag('Free lesson')+'</div><div role="tablist" aria-label="Sample lesson">'+[['concept','01. Understand'],['try','02. Experiment'],['apply','03. Apply']].map(([id,label])=>'<button role="tab" id="tab-'+id+'" aria-controls="sample-content" aria-selected="'+(id==='concept')+'" tabindex="'+(id==='concept'?0:-1)+'" onclick="sampleTab(\''+id+'\')">'+label+'</button>').join('')+'</div><div id="sample-content" role="tabpanel" aria-labelledby="tab-concept" tabindex="0"></div></div></div>';sampleTab('concept');pPreviewKeyboard()}
  else return false
  main.classList.add('platform-page');window.scrollTo(0,0);return true
@@ -251,9 +229,9 @@ function platformRender(page,parts){
 function pPreviewKeyboard(){const tabs=Array.from(document.querySelectorAll('[role="tab"]'));tabs.forEach((tab,i)=>tab.onkeydown=e=>{let n;if(e.key==='ArrowRight')n=(i+1)%3;if(e.key==='ArrowLeft')n=(i+2)%3;if(e.key==='Home')n=0;if(e.key==='End')n=2;if(n!==undefined){e.preventDefault();tabs[n].click();tabs[n].focus()}})}
 
 function pSavePath(i){
- if(!learner){pLogin('course/'+i);return}
+ if(!learner){pLogin('area/'+i);return}
  saved=saved.includes(i)?saved.filter(v=>v!==i):[...saved,i];persist()
- const y=scrollY;render();window.scrollTo(0,y);pNotice('Learning path '+(saved.includes(i)?'saved.':'removed.'))
+ const y=scrollY;render();window.scrollTo(0,y);pNotice(saved.includes(i)?'Course saved.':'Course removed from your saved list.')
 }
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape')return

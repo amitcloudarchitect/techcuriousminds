@@ -1,10 +1,11 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Readable} from 'node:stream'
+import {courses,validKeys} from '../backend/study.mjs'
 import {careerApi,sampleProfile} from '../backend/career-api.mjs'
 function memoryStore(){
  const data=new Map()
- const doc=path=>({path,collection:name=>({doc:key=>doc(path+'/'+name+'/'+key)}),async get(){const value=data.get(path);return {exists:!!value,data:()=>value?structuredClone(value):undefined}}})
+ const doc=path=>({path,collection:name=>({doc:key=>doc(path+'/'+name+'/'+key),async get(){const at=path+'/'+name+'/';return {docs:[...data].filter(([k])=>k.startsWith(at)).map(([k,v])=>({id:k.slice(at.length),data:()=>structuredClone(v)}))}}}),async get(){const value=data.get(path);return {exists:!!value,data:()=>value?structuredClone(value):undefined}}})
  const db={async runTransaction(fn){const writes=[];const result=await fn({get:ref=>ref.get(),set:(ref,value)=>writes.push([ref.path,structuredClone(value)]),update:(ref,value)=>writes.push([ref.path,{...structuredClone(data.get(ref.path)),...value}])});for(const [path,value]of writes)data.set(path,value);return result}}
  return {data,forUser:uid=>({db,state:doc(uid+'/state'),plans:{doc:id=>doc(uid+'/plans/'+id)}})}
 }
@@ -170,4 +171,22 @@ test('the account reports when its goal draft was last saved',async()=>{
  const saved=await request('draft',{method:'PUT',body:{profile:sampleProfile(),expectedRevision:0},store})
  const r=await request('workspace',{store})
  assert.equal(r.body.draftAt,saved.body.savedAt);assert.equal(r.body.draft.hours,3)
+})
+test('a new schedule leaves out work already finished anywhere on the platform',async()=>{
+ const store=memoryStore(),scheduled=async requestId=>{
+  const r=await request('generate',{method:'POST',body:{profile:sampleProfile(),mode:'catalogue',requestId},store})
+  assert.equal(r.status,200)
+  return new Set(r.body.candidate.schedule.weeks.flatMap(w=>w.activities.map(a=>a.contentId)))
+ }
+ const before=await scheduled('44444444-4444-4444-8444-444444444441')
+ for(const id of ['cloud.quiz','cloud.study','cloud.theory'])assert.ok(before.has(id),id)
+ await request('workspace',{method:'PUT',body:{initial:false,items:{progress:{saved:[],done:['cloud.quiz']}}},store})
+ const cloud=courses.find(c=>c.id==='cloud'),core=validKeys(cloud).filter(k=>!k.startsWith('watch-'))
+ const finish=key=>request('study/cloud',{method:'PUT',body:key==='final'?{key,answers:cloud.questions.map(()=>0)}:{key,done:true},store})
+ for(const key of core.slice(1))assert.equal((await finish(key)).status,200)
+ const partly=await scheduled('44444444-4444-4444-8444-444444444442')
+ assert.ok(!partly.has('cloud.quiz'));assert.ok(partly.has('cloud.study'),'a part-finished course stays scheduled')
+ await finish(core[0])
+ const after=await scheduled('44444444-4444-4444-8444-444444444443')
+ assert.ok(!after.has('cloud.study'));assert.ok(after.has('cloud.theory'))
 })

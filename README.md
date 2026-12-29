@@ -46,7 +46,7 @@ Public destinations include Explore, learning areas, course previews, Practice &
 
 The signed-in overview shows a weighted learning score, one next activity, and expandable category details. See ASSESSMENTS_AND_DISCOVERY.md for scoring and AI CV review configuration. No mock user login or fabricated community activity is provided. New platform preferences use a separate tcm-platform:<user ID or guest> browser-storage key. Original tcm:<user ID> progress keys are unchanged. Signed-in progress is stored in the learner's account. See Account data in CAREER_PLANNING.md.
 
-Tech events (#gather) links to external organisers. Older #events, #event, #community and #planned addresses redirect to the pages that replaced them. Unknown addresses show a page-not-found message. Privacy, Terms and Contact pages live in public/legal.js; update them whenever stored data, AI use or the contact address changes.
+Tech events (#gather) links to external organisers. Older #events, #event, #community, #planned, #paths, #how and #progress addresses redirect to the pages that replaced them. Unknown addresses show a page-not-found message. Privacy, Terms and Contact pages live in public/legal.js; update them whenever stored data, AI use or the contact address changes.
 
 The public quiz and simulator work without an account. Existing authenticated course challenges continue to record completion. Portfolios use a local self-checklist. Uploads, code execution, cloud resource provisioning, formal assessments, real competitions, judging, leaderboards, discussion posting, matching, mentoring and verified job feeds remain planned. Completion markers are not accredited certifications.
 

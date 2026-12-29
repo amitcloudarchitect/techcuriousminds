@@ -17,7 +17,7 @@ const lessonNames=workplaceLessons.map(s=>s.title)
 function renderExperienceHome(){
  main.classList.add('experience-home','career-front')
  const steps=[
-  ['paths','Choose a learning path','Explore six technology areas','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14'],
+  ['library','Choose a course','Explore six technology areas','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14'],
   ['practice','Practise with feedback','Play games and try challenges','M8 6 2 12l6 6m8-12 6 6-6 6M14 4l-4 16'],
   ['projects','Build your portfolio','Turn practice into project work','M3 7h18v13H3zM8 7V4h8v3M3 11q9 6 18 0M12 12v4']
  ]
@@ -27,7 +27,7 @@ function renderExperienceHome(){
    <div class="eyebrow">TECHNOLOGY LEARNING & CAREER DEVELOPMENT</div>
    <h1>Build skills for <span>your next role.</span></h1>
    <p>Check your skills against a target role, practise through games and simulations, and build a portfolio you can discuss in interviews. TechCuriousMinds brings it all into one learning platform.</p>
-   <div class="actions">${pLink('paths','Explore learning paths','btn')}${pLink('goal','Plan my career')}</div>
+   <div class="actions">${pLink('library','Browse courses','btn')}${pLink('goal','Plan my career')}</div>
   </div>
   <div class="learning-map" aria-label="How learning works" role="group">
    <svg aria-hidden="true" class="map-line" viewBox="0 0 500 360" preserveAspectRatio="none"><path d="M60 60 H427 Q476 60 476 120 T427 180 H73 Q24 180 24 240 T73 300 H444" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 7"/></svg>
@@ -47,7 +47,7 @@ function renderExperienceHome(){
    <div class="eyebrow">LEARN BY DOING</div>
    <h2 id="tour-title">Make practice feel like play</h2>
    <p>Step into a workplace story, solve a logic puzzle or test your decisions in a simulator. Try a game or a short challenge, see what worked and give it another go.</p>
-   <div class="tour-actions">${pLink('how','Explore guided lessons','btn')}${pLink('practice','Games & challenges')}</div>
+   <div class="tour-actions">${pLink('library','Browse courses','btn')}${pLink('practice','Games & challenges')}</div>
   </div>
   <div class="career-benefits">
    <div class="eyebrow">BEYOND THE COURSE</div>
@@ -85,7 +85,7 @@ function renderSampleLesson(area=0){
    <div id="trial"></div>
   </div>
  </section>
- <div class="sample-return">${pLink('paths','All learning paths')}${pLink('home','Back to home')}</div>`
+ <div class="sample-return">${pLink('library','All courses')}${pLink('home','Back to home')}</div>`
  const topic=$('#sample-goal-select')
  let answer
  function lesson(step,focus=false){
@@ -127,7 +127,7 @@ function experienceGrowth(){
  const host=$('#career-root .learner-content');if(!host)return
  const sections=[...host.querySelectorAll(':scope>section')]
  const names={'My roadmap':['growth-roadmap','Roadmap'],"This week’s plan":['growth-week','This week'],'AI plan review':['growth-review','Plan review'],'Role self-assessment scores':['growth-assessments','Assessments']}
- const nav=document.createElement('nav');nav.className='growth-section-nav';nav.setAttribute('aria-label','Growth dashboard sections')
+ const nav=document.createElement('nav');nav.className='growth-section-nav';nav.setAttribute('aria-label','Roadmap sections')
  for(const section of sections){const heading=section.querySelector('h2')?.textContent,entry=names[heading];if(entry){section.id=entry[0];const a=document.createElement('a');a.href='#'+entry[0];a.textContent=entry[1];a.onclick=e=>{e.preventDefault();section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});const title=section.querySelector('h2');title.tabIndex=-1;title.focus({preventScroll:true})};nav.append(a)}}
  host.querySelector('.growth-actions')?.after(nav)
  const assessment=sections.find(s=>s.querySelector('h2')?.textContent==='Role self-assessment scores'),cv=sections.find(s=>s.querySelector('h2')?.textContent==='AI CV review')

@@ -35,7 +35,7 @@ const studio={
      const rows=this.rows(c).concat(c.modules.map(m=>[m.url,'Reference',m.source]))
      const hits=rows.filter(([key,f,label])=>(!format.value||format.value===f)&&[c.title,c.level,c.role,c.summary,topics[c.area][0],label,f,c.modules[key.split('-')[1]]?.name].join(' ').toLowerCase().includes(q))
      if(!hits.length)return ''
-     return `<article class="st-course"><div class="st-icon" style="background:${topics[c.area][2]}">${icon(topics[c.area][3],32)}</div><div><div class="eyebrow">${topics[c.area][0]} · ${c.level} · ${c.modules.length>1?'4 modules · 90 min':'Opening unit · 25 min'}</div><h2>${c.title}</h2><p>${c.summary}</p><small>${c.role} · Before you start — ${c.requires}</small><details ${q||format.value?'open':''}><summary>${hits.length} items · View syllabus</summary>${hits.map(([k,f,t])=>`<a class="st-link" href="${f==='Reference'?k:'#study/'+c.id+'/'+k}"><small>${f}</small> ${t}</a>`).join('')}</details><a class="btn" href="#study/${c.id}">${learner?'Open unit':'Sign in to learn'} →</a></div></article>`
+     return `<article class="st-course"><div class="st-icon" style="background:${topics[c.area][2]}">${icon(topics[c.area][3],32)}</div><div><div class="eyebrow">${topics[c.area][0]} · ${c.level} · ${c.modules.length>1?'4 modules · 90 min':'Opening unit · 25 min'}</div><h2>${c.title}</h2><p>${c.summary}</p><small>${c.role} · Before you start — ${c.requires}</small><details ${q||format.value?'open':''}><summary>${hits.length} items · View syllabus</summary>${hits.map(([k,f,t])=>`<a class="st-link" href="${f==='Reference'?k:'#study/'+c.id+'/'+k}"><small>${f}</small> ${t}</a>`).join('')}</details><a class="btn" href="#study/${c.id}">${learner?'Open unit':'Sign in to learn'} →</a>${learner?` <a class="text-button" href="#area/${c.area}">Course outline →</a>`:''}</div></article>`
     }).join('')||'<p>No results. Try another stream or clear the search.</p>'
    }
    host.oninput=refresh;refresh()
@@ -49,7 +49,7 @@ const studio={
     const c=list.find(x=>x.id===s.id)
     if(!c)return ''
     const required=this.rows(c).filter(([,f])=>f!=='Watch'),n=required.filter(([key])=>s.items[key]?.done).length
-    return `<a class="st-link" href="#study/${s.id}">Resume · ${c.title} →</a><p>${n} of ${required.length} core activities recorded · ${s.items.final?.best!=null?'Best check '+s.items.final.best+'/'+c.count:'Check pending'}</p>`
+    return `<a class="st-link" href="#study/${s.id}">Resume · ${c.title} →</a><p>${n} of ${required.length} parts recorded · ${s.items.final?.best!=null?'Best check '+s.items.final.best+'/'+c.count:'Check pending'}</p>`
    }).join('')+'<a class="st-link" href="#library">Explore the learning library →</a>'
   }catch{el.innerHTML='Course history unavailable. <a href="#library">Browse courses</a>'}
  },
@@ -68,7 +68,7 @@ const studio={
    const nav=()=>{get('#st-nav').innerHTML=rows.map(([k,f,t],i)=>`${k.endsWith('-0')&&f==='Read'?'<strong>'+c.modules[k.split('-')[1]].name+'</strong>':''}<a href="${href(k)}" ${i===pos?'aria-current="step"':''}>${saved.items?.[k]?.done?'✓ ':''}${saved.items?.[k]?.marked?'★ ':''}${f} · ${t}</a>`).join('')
     const required=rows.filter(([,f])=>f!=='Watch')
     const count=required.filter(([key])=>saved.items?.[key]?.done).length
-    get('#st-meter').innerHTML=`<progress aria-label="Recorded activities" value="${count}" max="${required.length}"></progress> ${count} / ${required.length} core activities · videos optional`
+    get('#st-meter').innerHTML=`<progress aria-label="Recorded activities" value="${count}" max="${required.length}"></progress> ${count} / ${required.length} parts · videos optional`
    }
    host.innerHTML=`<a href="#library">← Library</a> / <a href="#area/${c.area}">${topics[c.area][0]} path</a><h1>${c.title}</h1><div id="st-meter"></div><div class="st-layout"><details class="st-toc" ${innerWidth>900?'open':''}><summary>Contents & bookmarks</summary><div id="st-nav"></div></details><article><div class="eyebrow">${kind} · ${pos+1} / ${rows.length}</div><h2 tabindex="-1">${kind==='Story'?'Make a workplace decision':title}</h2><div id="st-body"></div><div class="st-actions"></div><p id="st-status" role="status"></p><details><summary>Personal notes</summary><label>Private account note<textarea maxlength="3000" rows="5">${cEscape(item().note)}</textarea></label><button class="btn">Save note</button></details><details><summary>Flashcards & resources</summary><p>Recall the definition, then reveal the answer.</p>${c.glossary.map(([term,def])=>`<details><summary>${term}</summary><p>${def}</p></details>`).join('')}${c.modules.map(m=>`<a class="st-link" href="${m.url}" target="_blank" rel="noopener">${m.source} ↗</a>`).join('')}<small>English · Public reading · Checked ${c.checked}</small></details><div class="st-actions">${pos?'<a href="'+href(rows[pos-1][0])+'">← Previous</a>':''}${rows[pos+1]?'<a class="btn" href="'+href(rows[pos+1][0])+'">Next →</a>':'<a href="#dashboard">My dashboard →</a>'}</div></article></div>`
    host.removeAttribute('aria-busy');nav()
@@ -204,21 +204,21 @@ async function courseRecords(enabled){
 function courseLine(c){
  const state=!c.available?'Progress unavailable':!c.next?'Completed':c.started?'In progress':'Not started'
  return `<div class="journey-row"><div><small>${topics[c.area][0]} · ${state}</small><strong>${c.title}</strong>
- ${c.available?`<progress max="${c.core.length}" value="${c.n}" aria-label="${c.title}"></progress><small>${c.n} / ${c.core.length} core activities${c.attempt?.attempts?' · Best check '+c.attempt.best+' / '+c.count:''}</small>`:''}</div>
+ ${c.available?`<progress max="${c.core.length}" value="${c.n}" aria-label="${c.title}"></progress><small>${c.n} of ${c.core.length} parts done${c.attempt?.attempts?' · Best check '+c.attempt.best+' / '+c.count:''}</small>`:''}</div>
  <a href="#${c.resume?.route||'study/'+c.id}" class="btn">${!c.next?'Review':c.started?'Continue':'Start course'} →</a></div>`
 }
 function activityList(tasks,finished){
  const list=tasks.filter(t=>t.done===finished)
- return `<details id="${finished?'finished-work':'pending-work'}" class="task-list" ${!finished?'open':''}><summary>${finished?'Completed':'Pending'} · ${list.length}</summary>${list.map(t=>`<a href="#${t.route}"><small>${finished?'✓ ':''}${cEscape(t.kind)}</small><span>${cEscape(t.title)}</span><b aria-hidden="true">→</b></a>`).join('')||'<p>'+(finished?'Completed activities will appear here.':'All listed activities are complete.')+'</p>'}</details>`
+ return `<details id="${finished?'finished-work':'pending-work'}" class="task-list" ${!finished?'open':''}><summary>${finished?'Completed':'Pending'} · ${list.length}</summary>${list.map(t=>`<a href="#${t.route}"><small>${finished?'✓ ':''}${cEscape(t.kind)}</small><span>${cEscape(t.title)}${t.detail?' <small>'+cEscape(t.detail)+'</small>':''}</span><b aria-hidden="true">→</b></a>`).join('')||'<p>'+(finished?'Completed activities will appear here.':'All listed activities are complete.')+'</p>'}</details>`
 }
 function coursePanel(c){
  const complete=c.filter(x=>x.available&&!x.next).length
- return `<section class="slate course-panel"><div class="journey-row"><h2>My courses</h2>${portalLink('library','Browse all courses')}</div>${c.length&&c.every(x=>x.available)?'<p>'+complete+' completed · '+(c.length-complete)+' pending</p>':''}${c.map(courseLine).join('')||'Course list unavailable. Try again shortly.'}</section>`
+ return `<section class="slate course-panel"><div class="journey-row"><h2>My courses</h2>${portalLink('library','Browse all courses')}</div>${c.length&&c.every(x=>x.available)?'<p>'+complete+' of '+c.length+' course'+(c.length===1?'':'s')+' finished</p>':''}${c.map(courseLine).join('')||'Course list unavailable. Try again shortly.'}</section>`
 }
 async function pathView(page,param){
  main.className='showroom'
  const host=document.createElement('div')
- main.replaceChildren(host);host.innerHTML='<p role="status">Opening learning paths…</p>'
+ main.replaceChildren(host);host.innerHTML='<p role="status">Opening your course…</p>'
  const [courses,account,roles]=await Promise.all([courseRecords(true),cApi('state').catch(()=>null),tEnsure().catch(()=>null)])
  if(!host.isConnected)return
  if(!courses.length){host.innerHTML='<p>Courses could not load.</p><button class="btn" onclick="render()">Retry</button>';return}
@@ -226,25 +226,22 @@ async function pathView(page,param){
  const focus=roles?.roles.find(r=>r.id===profile.roleId)?.area??profile.areas[0]
  const chosen=/^[0-5]$/.test(param)?Number(param):spaceRead('learning-area',focus)
  const c=courses.find(x=>x.area===chosen)||courses[0]
- if(page==='paths'){
-  host.innerHTML='<div class="eyebrow">Learn</div><h1>Learning paths</h1><p>Choose a technology to see its courses, lessons and projects.</p>'+pAreaCards()+portalLink('library','Browse all courses')
-  return
- }
  spaceSave('learning-area',c.area)
  if(page==='scenario'){renderSampleLesson(c.area);return}
- const guided=page==='how'
  const [name,scope]=topics[c.area]
- const section=(heading,entries)=>`<section class="slate"><h2>${heading}</h2>${entries.map(t=>`<a class="lesson-item" href="#${t.route}"><small>${t.done?'✓ ':''}${t.kind}</small><span>${t.title}</span> →</a>`).join('')}</section>`
- host.innerHTML=`<div class="journey-row">${portalLink('paths','Learning paths')}<label>Technology <select id="track">${courses.map(x=>`<option value="${x.area}" ${x===c?'selected':''}>${topics[x.area][0]}</option>`).join('')}</select></label></div>
- <div class="eyebrow">${name} · ${guided?'Guided lessons':'Learning path'}</div><h1>${guided?name+' lessons':scope}</h1>
+ const lessonLinks=entries=>entries.map(t=>`<a class="lesson-item" href="#${t.route}"><small>${t.done?'✓ ':''}${t.kind}</small><span>${t.title}</span> →</a>`).join('')
+ const modules=c.modules.map((m,i)=>{
+  const lessons=c.tasks.filter(t=>t.key.startsWith('read-'+i+'-')||t.key==='watch-'+i),read=lessons.filter(t=>t.kind==='Read')
+  return {name:m.name,lessons,total:read.length,done:read.filter(t=>t.done).length}
+ })
+ const open=Math.max(0,modules.findIndex(m=>m.done<m.total))
+ host.innerHTML=`<div class="journey-row">${portalLink('library','All courses')}<label>Technology <select id="track">${courses.map(x=>`<option value="${x.area}" ${x===c?'selected':''}>${topics[x.area][0]}</option>`).join('')}</select></label></div>
+ <div class="eyebrow">${name} · Course</div><h1>${scope}</h1>
  <p>${c.summary}</p><section class="slate course-panel">${courseLine(c)}<p>${c.level} · ${c.modules.length} module${c.modules.length===1?'':'s'} · ${c.area?25:90} min estimated</p><p>Before you start · ${c.requires}</p>
- ${guided?portalLink('area/'+c.area,'View learning path'):portalLink('how/'+c.area,'Follow guided lessons')}</section>
- ${c.modules.map((m,i)=>{
- const lessons=c.tasks.filter(t=>['read-'+i+'-','watch-'+i].some(prefix=>t.key.startsWith(prefix)))
- return guided?section('0'+(i+1)+' · '+m.name,lessons):`<a href="#study/${c.id}/read-${i}-0" class="lesson-item"><small>Module 0${i+1}</small><span>${m.name}</span>${lessons.filter(t=>t.kind==='Read'&&t.done).length} / ${m.lessons.length} lessons →</a>`
- }).join('')}
- ${guided?section('Practise and assess',c.tasks.filter(t=>!['Read','Watch'].includes(t.kind))):section('Project and knowledge check',c.tasks.filter(t=>['Project','Check'].includes(t.kind)))}
- <details class="slate"><summary>Optional workplace practice</summary><p>Use a separate scenario to apply a ${name} concept.</p>${portalLink('scenario/'+c.area,lessonNames[c.area])} ${portalLink('course/'+c.area,'Practice outline')}</details>`
+ <button class="text-button" onclick="pSavePath(${c.area})">${saved.includes(c.area)?'Remove from saved courses':'Save this course'}</button></section>
+ <h2>Lessons</h2>${modules.map((m,i)=>`<details class="slate module" ${i===open?'open':''}><summary>0${i+1} · ${m.name} <small>${m.done} / ${m.total} lessons</small></summary>${lessonLinks(m.lessons)}</details>`).join('')}
+ <section class="slate"><h2>Practise and assess</h2>${lessonLinks(c.tasks.filter(t=>!['Read','Watch'].includes(t.kind)))}</section>
+ <details class="slate"><summary>Optional workplace practice</summary><p>Use a separate scenario to apply a ${name} concept.</p>${portalLink('scenario/'+c.area,lessonNames[c.area])} ${portalLink('course/'+c.area,'Short introduction')}</details>`
  host.querySelector('select').onchange=e=>location.hash=page+'/'+e.target.value
 }
 function learnerOverview({courses,profile,account,goal,role,checks,plan,path,next,summary,stats,roadmap,xp}){
@@ -254,15 +251,14 @@ function learnerOverview({courses,profile,account,goal,role,checks,plan,path,nex
  const study=plan?courses.find(c=>'study/'+c.id===next[0]):current
  const action=study?.resume?[study.resume.route,study.resume.title,study.title]:next
  const source=plan?'Active plan':account?.review?'Awaiting review':goal?'Draft goal':'No goal selected'
- const work=path.filter(r=>!r.id.endsWith('.study')||!courses.some(c=>c.id+'.study'===r.id&&c.available)).map(r=>({title:r.title,kind:r.group,route:r.route,done:r.fraction===1}))
- for(const c of relevant)if(c.available)work.push(...c.core.map(t=>({...t,kind:topics[c.area][0]+' · '+t.kind})))
+ const work=path.map(r=>({title:r.title,kind:r.group,detail:r.detail,done:r.complete,route:courses.find(c=>c.id+'.study'===r.id)?.resume?.route||r.route}))
  if(goal&&!plan)work.unshift({kind:'Starting point',title:role.name+' knowledge check',route:'self-assessment/'+role.id,done:!!checks[role.id]})
  if(!plan&&goal)work.push({kind:'Interview',title:role.name+' interview practice',route:'career/interviews',done:done.includes('interview.'+role.id)})
  const now=profile.currentRole||profile.experience||'Add your current role'
  const check=checks[role.id]
  const completed=work.filter(t=>t.done).length
  const jump=(id,n,label)=>`<button onclick="const d=document.getElementById('${id}');d.open=true;d.querySelector('summary').focus();d.scrollIntoView({block:'start'})"><b>${n}</b>${label} ↓</button>`
- const snapshot=`<div class="task-totals">${jump('finished-work',completed,'Completed')}${jump('pending-work',work.length-completed,'Pending')}</div>`
+ const snapshot=`<p class="task-scope">${plan?'Activities in your plan':'Your current activities'}</p><div class="task-totals">${jump('finished-work',completed,'Completed')}${jump('pending-work',work.length-completed,'Pending')}</div>`
  return `<div class="dash-grid learner-overview"><section class="slate"><div class="eyebrow">Where I am</div><h2>${cEscape(now)}</h2>
  <p>${check?cEscape(role.name)+' check · '+check.correct+' / '+check.total+' correct':goal?'Starting skills not assessed yet':'Choose a goal to focus your learning.'}</p>
  <div class="eyebrow">My ambition · ${source}</div><h2>${cEscape(goal||'Choose a career goal')}</h2>
@@ -270,7 +266,7 @@ function learnerOverview({courses,profile,account,goal,role,checks,plan,path,nex
  ${portalLink('goal',goal?'Edit goal':'Set goal')} ${account?.review?portalLink('plan','Review proposal'):plan?portalLink('growth','View roadmap'):''}</section>${summary.replace('</section>',snapshot+'</section>')}</div>
  <section class="focus-step"><div class="eyebrow">Next step</div><h2>${cEscape(action[1])}</h2><p>${cEscape(action[2])}</p>${link(action[0],study?.started?'Continue learning':'Start now')} ${portalLink('coach','AI coach')}</section>
  ${coursePanel(relevant)}
- <section class="slate"><h2>My activities</h2><p>${plan?'Active plan':'Foundation activities for '+topics[role.area][0]} and course activities. Optional videos are excluded from these counts.</p>
+ <section class="slate"><h2>My activities</h2><p>${plan?'These are the activities in your plan, the same as on your roadmap':'Foundation activities for '+topics[role.area][0]}. A course counts as one activity. See its lessons under My courses.</p>
  ${!account||!selected?.available?'<p role="status">Account history is unavailable. Some activity may be missing. <button onclick="render()">Retry</button></p>':''}
  ${activityList(work,true)}${activityList(work,false)}</section>
  <details class="slate"><summary>Milestones & achievements · ${xp} XP</summary>${roadmap}${stats}</details>`

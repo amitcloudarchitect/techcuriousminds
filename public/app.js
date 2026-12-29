@@ -22,16 +22,15 @@ function bookmark(i,btn){
 function cards(list=topics.map((_,i)=>i)){
  return '<div class="grid">'+list.map(i=>{
  const [name,desc,c,d]=topics[i],s=saved.includes(i)
- return `<article class="card" style="--c:${c}"><div class="row"><div class="icon">${icon(d,29)}</div><button class="${s?'saved':''}" aria-label="Save ${name}" aria-pressed="${s}" onclick="bookmark(${i},this)">${icon('saved',20,s)}</button></div><h3><a href="#topic/${i}">${name}</a></h3><p>${desc}</p><div class="row meta"><span>${done.includes(i)?'✓ Introduction complete':'Free introduction'}</span><div class="tag">${done.includes(i)?'Review':'Start learning'} ${icon('next',16)}</div></div></article>`
+ return `<article class="card" style="--c:${c}"><div class="row"><div class="icon">${icon(d,29)}</div><button class="${s?'saved':''}" aria-label="Save ${name}" aria-pressed="${s}" onclick="bookmark(${i},this)">${icon('saved',20,s)}</button></div><h3><a href="#area/${i}">${name}</a></h3><p>${desc}</p><div class="row meta"><a class="tag" href="#area/${i}">Open course ${icon('next',16)}</a></div></article>`
  }).join('')+'</div>'
 }
 function renderLearning(){
  const [page,id,m]=location.hash.slice(1).split('/'),i=Number(id),t=topics[i],mode=Number(m)||0
  dialog.close()
- document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(page==='topic'?'paths':page||'home')))
- const count=done.filter(Number.isInteger).length
+ document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(page||'home')))
  if(page==='topic'&&t&&modes[mode]){
- main.innerHTML=`<a href="#paths" class="blue">← Learning paths</a><div class="panel"><div class="eyebrow">${t[0]} / Free introduction</div><h1 class="lesson-title">${t[1]}</h1>
+ main.innerHTML=`<a href="#area/${i}" class="blue">← ${t[0]} course</a><div class="panel"><div class="eyebrow">${t[0]} / Free introduction</div><h1 class="lesson-title">${t[1]}</h1>
  <div class="filters">${modes.map((s,j)=>i&&[1,2].includes(j)?'':`<a class="${mode===j?'active':''}" href="#topic/${i}/${j}">${s}</a>`).join('')}</div>
  <section id="lesson"></section></div>`
  const lesson=$('#lesson')
@@ -53,9 +52,7 @@ function renderLearning(){
  main.innerHTML='<h1>Practice</h1><p>Choose an activity to get started.</p>'+modes.slice(1).map((s,j)=>`<div class="panel"><h3>${s}</h3><p>${['Adjust capacity during an outage.','Handle three traffic spikes with the smallest fleet.','Test a decision and get instant feedback.','Build a portfolio project from a workplace brief.'][j]}</p><div class="filters">${topics.slice(0,j<2?1:6).map((u,k)=>`<a href="#topic/${k}/${j+1}">${u[0]} →</a>`).join('')}</div></div>`).join('')
  }else if(page==='career'){
  main.innerHTML=`<h1>Career hub</h1><div class="panel"><h3>Choose your starting point</h3><p><b>New to tech?</b> Start with theory and test one idea in a challenge.</p><p><b>Switching roles?</b> Pick a target role below and build a portfolio example.</p><p><b>Experienced engineer?</b> Extend the brief with failure cases, costs and a design review.</p></div><div class="grid">${topics.map((u,k)=>`<article class="card"><h3>${u[4]}</h3><p>${u[10]}</p>${link('topic/'+k+'/4','Open brief','blue tag')}</article>`).join('')}</div>`
- }else if(page==='progress')main.innerHTML=`<h1>My progress</h1><a class="text-button" href="#dashboard">View my learning score →</a><div class="panel"><h3>${count} of 6 introductions complete</h3><progress value="${count}" max="6"></progress><p>Pass a path’s challenge to complete its introduction.</p><p>Cloud lab · ${done.includes('lab')?'Completed':'Pending'} &nbsp; / &nbsp; Cloud game · ${done.includes('game')?'Completed':'Pending'}</p></div>${cards()}`
- else if(page==='saved')main.innerHTML='<h1 class="heading">Saved paths</h1>'+(saved.length?cards(saved):'<p>Use the bookmark on a path to save it here.</p><br>'+link('paths','Explore paths'))
- else if(page==='paths')main.innerHTML='<div class="row"><h1>Learning paths</h1><button class="text-button" onclick="search()">'+icon('search',18)+' Search</button></div><p>Start with a free introduction. Choose a challenge or a workplace project when you’re ready.</p><br>'+cards()
+ }else if(page==='saved')main.innerHTML='<h1 class="heading">Saved courses</h1>'+(saved.length?cards(saved):'<p>Open a course and choose “Save this course” to keep it here.</p><br>'+link('library','Browse courses'))
  else notFound()
  window.scrollTo(0,0)
 }
@@ -205,7 +202,7 @@ function render(){
  if(experienceRender(page))return
  if(platformRender(page,location.hash.slice(1).split('/')))return
 
- if(page==='home'||page==='how'){if(page==='home')renderExperienceHome();else renderSampleLesson();window.scrollTo(0,0);return}
+ if(page==='home'){renderExperienceHome();window.scrollTo(0,0);return}
  renderLearning()
 }
 const guestComplete=complete,guestBookmark=bookmark

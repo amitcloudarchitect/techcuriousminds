@@ -1,11 +1,11 @@
 import {readFileSync} from 'node:fs'
-import {courses,directory,content,update} from './study.mjs'
+import {courses,directory,content,update,validKeys} from './study.mjs'
 import {getApps,initializeApp,applicationDefault} from 'firebase-admin/app'
 import {getAuth} from 'firebase-admin/auth'
 import {getFirestore} from 'firebase-admin/firestore'
 import {z} from 'zod'
 import {randomUUID} from 'node:crypto'
-import {mergeWorkspace} from './progress.mjs'
+import {mergeWorkspace,finishedWork} from './progress.mjs'
 import {catalog,byId,certifications,baselines,dateSchema,profileSchema,planSchema,starter,validatePlan,schedule,activityIds,grade,generateAI} from './planning.mjs'
 const id=z.string().uuid(),text=z.string().max(800)
 const now=()=>new Date().toISOString()
@@ -27,6 +27,17 @@ async function readState(uid,storeFactory=accountRefs){
  s.active=s.activeVersion?(await plans.doc(s.activeVersion).get()).data()||null:null
  s.review=s.reviewVersion?(await plans.doc(s.reviewVersion).get()).data()||null:null
  return s
+}
+// Finished work from every part of the account, so a new schedule leaves it out.
+async function finished(state,s){
+ const [workspace,study]=await Promise.all([state.collection('data').doc('workspace').get(),state.collection('study').get()])
+ const items=workspace.data()||{},studies={}
+ for(const d of study.docs){
+  const course=courses.find(c=>c.id===d.id),saved=d.data().items||{}
+  if(course)studies[d.id]=validKeys(course).filter(k=>!k.startsWith('watch-')).every(k=>saved[k]?.done)
+ }
+ const checks=Object.fromEntries(Object.entries(items.checks||{}).map(([id,c])=>[id,c.result]))
+ return finishedWork(catalog,{progress:s.progress,roleAssessments:{...checks,...s.roleAssessments},workspace:items,studies})
 }
 async function accountDraft(state){const s=(await state.get()).data()||{};return {draft:s.draft||null,draftAt:s.draftAt||s.updatedAt||''}}
 export async function readBody(req){
@@ -107,22 +118,23 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=a
    await db.runTransaction(async tx=>{const s={...defaultState(),...(await tx.get(state)).data()},ms=Date.now(),recent=(s.generations||[]).filter(t=>ms-t<3600000);if((s.lockUntil||0)>ms)throw fail(409,'Another plan request is in progress. Wait, then reload to check the saved review.');if(recent.length>=10)throw fail(429,'Plan-generation limit reached. Your draft is safe; try again later.');tx.set(state,{...s,lockId:input.requestId,lockUntil:ms+120000,generations:[...recent,ms]})})
    try{
     const used={},plan=validatePlan(input.mode==='ai'?await model(input.profile,prior,input.reviewNote,undefined,undefined,used):starter(input.profile,prior))
-    const candidate={id:input.requestId,revision:1,origin:input.mode==='ai'?'AI-generated proposal':'Starter plan · not AI-generated',plan,offeredPlan:plan,model:input.mode==='ai'?used.model||process.env.GEMINI_MODEL:null,profile:input.profile,baseActiveVersion:prior.activeVersion,status:'review',createdAt:now(),schedule:schedule(plan,input.profile.hours,input.profile.targetDate,new Date(),prior.progress),certification:certifications.find(c=>c.id===input.profile.certificationId)||null,reviewNote:input.reviewNote||''}
+    const candidate={id:input.requestId,revision:1,origin:input.mode==='ai'?'AI-generated proposal':'Starter plan · not AI-generated',plan,offeredPlan:plan,model:input.mode==='ai'?used.model||process.env.GEMINI_MODEL:null,profile:input.profile,baseActiveVersion:prior.activeVersion,status:'review',createdAt:now(),schedule:schedule(plan,input.profile.hours,input.profile.targetDate,new Date(),await finished(state,prior)),certification:certifications.find(c=>c.id===input.profile.certificationId)||null,reviewNote:input.reviewNote||''}
     await db.runTransaction(async tx=>{const s={...defaultState(),...(await tx.get(state)).data()};if(s.lockId!==input.requestId||s.activeVersion!==prior.activeVersion)throw fail(409,'The active plan changed during generation. Retry after reviewing the current plan.');tx.set(plans.doc(candidate.id),candidate);tx.set(state,{...s,draft:s.revision===prior.revision?input.profile:s.draft,reviewVersion:candidate.id,lockUntil:0,lockId:null,revision:s.revision+1})})
     respond(res,200,{candidate});return true
    }finally{await db.runTransaction(async tx=>{const snap=await tx.get(state),s=snap.data();if(s?.lockId===input.requestId)tx.update(state,{lockUntil:0,lockId:null})})}
   }
   if(req.method==='PUT'&&path==='/api/career/candidate'){
    const input=z.object({version:id,revision:z.number().int(),selected:z.array(z.string()).min(1).max(30),hours:z.number().min(.5).max(40),targetDate:dateSchema,tradeoff:z.enum(['extend','hours','foundation'])}).strict().parse(body)
+   const completed=await finished(state,await readState(uid,storeFactory))
    const candidate=await db.runTransaction(async tx=>{
     const ref=plans.doc(input.version),snap=await tx.get(ref),c=snap.data(),s={...defaultState(),...(await tx.get(state)).data()};if(!c||c.status!=='review'||c.revision!==input.revision)throw fail(409,'This review changed. Reload before editing.')
     const allowed=activityIds(c.offeredPlan||c.plan);if(input.selected.some(i=>!allowed.includes(i)))throw fail(400,'Only existing activities in this proposal can be selected.')
     const selected=new Set(input.selected),add=id=>{for(const p of byId.get(id).prerequisites){selected.add(p);add(p)}};input.selected.forEach(add)
     const plan=structuredClone(c.offeredPlan||c.plan);plan.phases=plan.phases.map(p=>({...p,activities:p.activities.filter(a=>selected.has(a.contentId))})).filter(p=>p.activities.length)
     c.plan=validatePlan(plan);c.profile.hours=input.hours;c.profile.targetDate=input.targetDate;c.tradeoff=input.tradeoff;
-    c.schedule=schedule(c.plan,input.hours,input.targetDate,new Date(),s.progress);
-    if(input.tradeoff==='extend'&&!c.schedule.fitsTarget){c.profile.targetDate=c.schedule.estimatedEnd;c.schedule=schedule(c.plan,input.hours,c.profile.targetDate,new Date(),s.progress)}
-    if(input.tradeoff==='foundation'){c.profile.targetDate='';c.scopeChoice='Narrow introductory foundation without a firm deadline.';c.schedule=schedule(c.plan,input.hours,'',new Date(),s.progress)}
+    c.schedule=schedule(c.plan,input.hours,input.targetDate,new Date(),completed);
+    if(input.tradeoff==='extend'&&!c.schedule.fitsTarget){c.profile.targetDate=c.schedule.estimatedEnd;c.schedule=schedule(c.plan,input.hours,c.profile.targetDate,new Date(),completed)}
+    if(input.tradeoff==='foundation'){c.profile.targetDate='';c.scopeChoice='Narrow introductory foundation without a firm deadline.';c.schedule=schedule(c.plan,input.hours,'',new Date(),completed)}
     if(input.tradeoff==='hours'&&!c.schedule.fitsTarget)throw fail(400,'The selected hours still do not fit the date. Increase availability, extend the timeline or choose a foundation without a firm deadline.');c.revision++;c.updatedAt=now();tx.set(ref,c);return c
    })
    respond(res,200,{candidate});return true

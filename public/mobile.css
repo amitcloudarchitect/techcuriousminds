@@ -106,9 +106,6 @@
  .catalog-filters select{font-size:16px!important;height:auto;min-height:48px}
  .catalog-toolbar{gap:15px}
  .view-toggle button{font-size:13px;min-width:70px;padding:12px}
- .learner-sidebar{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;gap:8px;padding:10px;margin:0 0 24px;scroll-snap-type:x proximity;max-width:100%;border:1px solid var(--night-edge,#dae6ef);border-radius:11px}
- .learner-sidebar .eyebrow,.learner-sidebar p{display:none}
- .learner-sidebar>a,.learner-sidebar>.text-button{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap;min-height:44px;font-size:13px!important;padding:10px 13px;margin:0;scroll-snap-align:start;outline-offset:-3px}
  .learner-content .page-heading h1{font-size:29px!important}
  .growth-actions{display:grid;grid-template-columns:1fr;gap:8px}
  .growth-actions a{font-size:13px;min-height:44px}
@@ -264,7 +261,7 @@
  .catalog-card{padding:19px}
  .career-preview .row{gap:8px}
 }
-@media(prefers-reduced-motion:reduce){.learner-sidebar{scroll-snap-type:none}}
+
 @media(max-width:600px){.check-label,#cv-form label{min-height:44px;line-height:1.8}.simple-table{table-layout:fixed}.career-form input[type=checkbox],.career-form input[type=radio]{margin-top:2px}}
 @media(max-width:900px){#links.open{display:block;flex-wrap:nowrap;overflow-x:hidden}#links .nav-group{display:block;max-width:100%}body.mobile-menu-open #tools .header-search{display:none}.structured-menu{max-width:100%}}
 /* Phones retain comfortable native controls when rotated to landscape. */

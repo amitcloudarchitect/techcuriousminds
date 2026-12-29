@@ -21,6 +21,20 @@ const input=z.object({
 }).strict()
 const union=(a=[],b=[])=>[...new Set([...a,...b])]
 
+// The browser uses the same completion rule in activityProgress (public/platform.js).
+export function finishedWork(catalog,{progress={},roleAssessments={},workspace={},studies={}}={}){
+ const markers=workspace.progress?.done||[],portfolio=workspace.platform?.portfolio||[],result={...progress}
+ for(const a of catalog){
+  const recorded=a.id.endsWith('.study')?!!studies[a.id.slice(0,-6)]:
+   a.type==='assessment'?!!roleAssessments[a.route.split('/')[1]]?.total:
+   a.type==='project'?portfolio.includes(a.area):
+   a.type==='challenge'&&a.id!=='ai.policy-workshop'?markers.includes(a.area):
+   markers.includes(a.id)||(['lab','game'].includes(a.type)&&markers.includes(a.type))
+  if(recorded)result[a.id]={...result[a.id],status:'complete'}
+ }
+ return result
+}
+
 // Completed work and active days only grow, so two devices cannot erase each other's records.
 // The first upload from a browser also merges lists that can otherwise be edited.
 export function mergeWorkspace(old={},body,time=new Date()){

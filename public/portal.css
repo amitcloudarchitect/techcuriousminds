@@ -475,6 +475,9 @@ header #tools .btn{font-size:14px}
 .legal-page li strong{color:var(--ink)}
 .legal-page .slate a,.account-terms a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .account-page .account-terms{font-size:14px;line-height:1.6;margin-top:20px}
-.learner-sidebar .text-button svg{display:none}
 .growth-actions+*,.plan-origin{margin-top:14px}
 #main .tag-row{margin-bottom:14px}
+.module .lesson-item{display:flex;align-items:baseline;gap:12px;padding:12px 0}
+.module .lesson-item small{flex:0 0 72px}
+.module summary small{margin-left:8px;white-space:nowrap}
+.learner-overview .task-scope{margin:16px 0 8px;font-weight:600}

@@ -5,9 +5,9 @@ const visitorMenu=[
  ['careers','Careers',[['careers','Career Growth'],['insights','Industry Insights']]],
  ['employers','For Employers'],['about','About Us']
 ]
-const knownPages=new Set('home login signup gather library catalogue study goal growth plan baseline sample-plan sample-growth self-assessment industry market cv-review discovery employers contacts ai-workshop guide solutions explore onboarding area course practice projects project quiz challenges challenge career role dashboard paths preview topic progress saved scores rewards settings league certs coach how scenario'.split(' '))
+const knownPages=new Set('home login signup gather library catalogue study goal growth plan baseline sample-plan sample-growth self-assessment industry market cv-review discovery employers contacts ai-workshop guide solutions explore onboarding area course practice projects project quiz challenges challenge career role dashboard preview topic saved scores rewards settings league certs coach scenario'.split(' '))
 // Older links and bookmarks lead to the page that replaced them.
-const movedPages={events:'gather',event:'gather',community:'gather',planned:'practice'}
+const movedPages={events:'gather',event:'gather',community:'gather',planned:'practice',paths:'library',how:'area',progress:'scores'}
 const publicLinks=visitorMenu.flatMap(item=>item[2]||[item])
 function visitorNavigation(page){
  const anchor=([key,label])=>`<a href="#${key}" ${page===key?'aria-current="page"':''}>${label}</a>`
@@ -77,7 +77,7 @@ const goalIcons=[
 const sectionIcons=['M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
  'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
  'lab','M5 4h14v17H5ZM9 11l2 2 5-5M9 17h6',goalIcons[2],
- 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2 6-6 2 2-6Z',goalIcons[3],
+ 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2 6-6 2 2-6Z',
  'M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7ZM13 14h4v6h-4Z']
 let aspiration=0
 function portalLink(route,text){return `<a href="#${route}">${text} ${icon('next',16)}</a>`}
@@ -207,28 +207,27 @@ function libraryFacts(){
  }).catch(()=>{host.hidden=true})
 }
 const railGroups=[
- ['Overview',['dashboard','My dashboard'],['goal','Goals & schedule'],['growth','My roadmap'],['coach','AI companion']],
- ['Learn',['library','All courses'],['paths','Learning paths'],['how','Guided lessons'],['saved','Saved paths'],['certs','Certifications']],
- ['Practise',['practice','Activity library'],['preview','Cloud simulator'],['topic/0/2','Traffic rush game'],['ai-workshop','AI workshop'],['projects','Portfolio projects'],['challenges','Practice briefs']],
- ['Evaluate',['self-assessment','Role knowledge check'],['baseline','Baseline assessment'],['quiz','Quick quiz'],['scores','Skill gaps & scores']],
- ['Accelerate',['career','Career hub'],['cv-review','AI CV screening'],['career/interviews','Mock interviews'],['career/resume','Profile guidance']],
- ['Discover',['gather','Tech events'],['industry','Industry updates'],['market','Role research'],['contacts','Introductions'],['employers','Employer portal']],
- ['Achievements',['rewards','XP, badges & rewards'],['league','Weekly competition']],
- ['Settings',['settings','Profile & preferences'],['discovery','Employer visibility']]
+ ['Overview',['dashboard','My dashboard'],['growth','My roadmap'],['goal','Goals & schedule'],['coach','AI companion']],
+ ['Learn',['library','Courses'],['saved','Saved courses'],['certs','Certifications']],
+ ['Practise',['practice','Activities'],['projects','Portfolio projects'],['challenges','Practice briefs']],
+ ['Progress',['scores','Skills & scores'],['self-assessment','Role knowledge check'],['rewards','Achievements'],['league','Weekly competition']],
+ ['Career',['career','Career hub'],['career/interviews','Mock interviews'],['career/resume','Profile guidance'],['cv-review','AI CV review'],['market','Role research']],
+ ['Discover',['industry','Industry updates'],['gather','Tech events'],['employers','Employer portal']],
+ ['Settings',['settings','Profile & preferences'],['discovery','Employer visibility'],['contacts','Introduction requests']]
 ]
 function shell(page){
  stopReel?.();stopReel=null
  const route=location.hash.slice(1)||'home'
- if(Object.hasOwn(movedPages,page)){location.replace('#'+movedPages[page]);return true}
+ if(Object.hasOwn(movedPages,page)){location.replace('#'+movedPages[page]+(/^how\/[0-5]$/.test(route)?route.slice(3):''));return true}
  const known=knownPages.has(page)||Object.hasOwn(legalPages,page)||publicLinks.some(([key])=>page===key)||benefits.some(([key])=>page===key)
  const publicRoute=(route==='home'||Object.hasOwn(legalPages,route)||publicLinks.some(([key])=>route===key)||benefits.some(([key])=>route===key)||/^(catalogue|library)\/[0-5]$/.test(route))
  const auth=['login','signup'].includes(page)
  const inside=!!learner&&(!publicRoute||['library','gather'].includes(page))&&!auth
  const destinations=railGroups.flatMap(([, ...links])=>links.map(([r])=>r))
- const parent={area:'paths',course:'paths',study:'library',scenario:'how',project:'projects',topic:'practice',plan:'goal',role:'career',assessment:'self-assessment',challenge:'challenges',sample:'how'}
+ const parent={area:'library',course:'library',study:'library',scenario:'library',project:'projects',topic:'practice',preview:'practice',quiz:'practice','ai-workshop':'practice',plan:'growth',baseline:'self-assessment',role:'career',challenge:'challenges'}
  const active=destinations.includes(route)?route:destinations.includes(page)?page:parent[page]
  const currentSection=railGroups.findIndex(([, ...links])=>links.some(([r])=>r===active))
- main.dataset.tone=['sky','violet','teal','amber','rose','sky','violet','teal'][currentSection]||'sky'
+ main.dataset.tone=['sky','violet','teal','amber','rose','sky','violet'][currentSection]||'sky'
  main.className=''
  document.body.classList.toggle('inside',inside)
  document.body.classList.toggle('visitor',!inside)
@@ -239,7 +238,7 @@ function shell(page){
  rail.innerHTML=inside?items:''
  $('#links').innerHTML=inside?items:visitorNavigation(page)
  $('#tools').innerHTML='<button id="theme-toggle" type="button" role="switch" aria-label="Dark theme" onclick="toggleTheme()"></button>'+
- (inside?'<button aria-label="Search" onclick="platformSearch()">'+icon('search')+'</button><a class="btn small" href="#dashboard">My Learning Workspace</a>':auth?'':link(entry,learner?'My Learning Workspace':'Transform My Career','btn small'))
+ (inside?'<button aria-label="Search" onclick="platformSearch()">'+icon('search')+'</button><a class="btn small" href="#dashboard">My dashboard</a>':auth?'':link(entry,learner?'My dashboard':'Transform My Career','btn small'))
  syncThemeButton()
  if(!known){notFound();return true}
  if(page==='library'){studio.browse(route.split('/')[1]);return true}
@@ -257,7 +256,7 @@ function shell(page){
   else loginView(page==='signup')
   return true
  }
- if(['area','paths','how','scenario'].includes(page)){pathView(page,route.split('/')[1]);return true}
+ if(['area','scenario'].includes(page)){pathView(page,route.split('/')[1]);return true}
  if(page==='study'){studio.player(...route.split('/').slice(1));return true}
  if(auth){location.replace('#dashboard');return true}
  if(page==='dashboard'&&!spaceRead('welcomed',false)){
@@ -323,30 +322,21 @@ async function dashboard(page){
   const profile=learningProfile(account)
   const roles=tData.roles,role=roles.find(r=>r.id===profile.roleId)||roles.find(r=>r.area===profile.areas[0])||roles[0]
   const goal=profile.goals[profile.primary]?.text
-  const checks={...account?.roleAssessments}
-  for(const r of roles){
-   const local=practiceRecord(r.id)?.result
-   if(local&&(!checks[r.id]||local.takenAt>=checks[r.id].takenAt))checks[r.id]=local
-  }
-  const withCourses=rows=>rows.map(r=>{
-   const c=courses.find(x=>x.id+'.study'===r.id)
-   if(!c)return r
-   return {...r,fraction:c.started?c.n/c.core.length:r.fraction,courseCheck:(c.attempt?.best||0)/c.count}
-  })
-  const rows=withCourses(learningScore(cCatalog,{...account,active:null},done,pState().portfolio).rows)
+  const checks=roleChecks(account)
+  const rows=learnerProgress(cCatalog.filter(a=>a.type!=='assessment').map(a=>a.id),account,courses)
   const overall=points(rows,roles,checks)
   const areaRows=i=>rows.filter(r=>r.area===i)
   const forRole=r=>points(areaRows(r.area),[r],checks).value
   const plan=account?.active?.plan
-  const path=plan?withCourses(learningScore(cCatalog,account,done,pState().portfolio).rows):areaRows(role.area)
-  const pending=path.find(r=>r.fraction<1)
-  const steps=plan?plan.phases.map(p=>[p.title,p.activities.every(a=>path.find(r=>r.id===a.contentId)?.fraction===1),'growth']):[
+  const path=plan?learnerProgress(planIds(plan),account,courses):areaRows(role.area)
+  const pending=path.find(r=>!r.complete)
+  const steps=plan?plan.phases.map(p=>[p.title,p.activities.every(a=>path.find(r=>r.id===a.contentId)?.complete),'growth']):[
    ['Check foundations',!!checks[role.id],'self-assessment/'+role.id],
-   ['Learn & practise',path.filter(r=>r.type!=='project').every(r=>r.fraction===1),'area/'+role.area],
-   ['Build a project',path.some(r=>r.type==='project'&&r.fraction===1),'project/'+role.area]]
+   ['Learn & practise',path.filter(r=>r.type!=='project').every(r=>r.complete),'area/'+role.area],
+   ['Build a project',path.some(r=>r.type==='project'&&r.complete),'project/'+role.area]]
   const roadmap='<div class="road-steps" aria-label="Milestones">'+steps.map(([name,ready,url],i)=>'<a href="#'+url+'"><small>'+(ready?'✓ Complete':'Step '+(i+1))+'</small>'+cEscape(name)+'</a>').join('')+'</div>'
   const next=plan?(pending?[pending.route,pending.title,'Next in your active learning plan.']:['growth','Review milestones','Check your evidence against your plan.']):!goal?['goal','Set a career goal','Choose a target role to focus your practice.']:!checks[role.id]?['self-assessment/'+role.id,'Check your starting point','Identify foundations to revisit for '+role.name+'.']:pending?[pending.route,pending.title,'Your next unfinished activity in '+topics[role.area][0]+'.']:['career/interviews','Rehearse an interview','Explain your decisions in your own words.']
-  const completed=rows.filter(x=>x.fraction===1)
+  const completed=rows.filter(x=>x.complete)
   const xp=completed.length*20+Object.values(checks).reduce((v,r)=>v+r.correct*5,0)+roles.filter(r=>done.includes('interview.'+r.id)).length*10
   const badges=[['First step',completed.length>0],['Knowledge explorer',Object.values(checks).some(r=>r.correct===r.total)],['Project builder',completed.some(r=>r.type==='project')],['Path explorer',new Set(completed.map(r=>r.area)).size>=3]]
   const target=goal?points(path,[role],checks):overall
@@ -355,8 +345,7 @@ async function dashboard(page){
   const stats=`<section class="slate"><div class="eyebrow">ACHIEVEMENTS</div><h2>${xp} XP · Level ${1+Math.floor(xp/100)}</h2><progress max="100" value="${xp%100}" aria-label="XP earned this level"></progress><p>${badges.filter(b=>b[1]).length} of 4 badges · ${streak()} day streak</p>${portalLink('rewards','View rewards')}</section>`
   const title=t=>`<div class="eyebrow">MY LEARNING WORKSPACE</div><h1>${t}</h1>`
   if(page==='dashboard')host.innerHTML='<div class="dashboard-heading">'+title('My dashboard')+'<a class="btn" href="#library">All courses →</a></div>'+
-   learnerOverview({courses,profile,account,goal,role,checks,plan,path,next,summary,stats,roadmap,xp})+
-   `<details class="slate workspace-tools"><summary>More workspace tools</summary><div class="shortcuts">${[['paths','Courses'],['practice','Practice arena'],['projects','Projects'],['career/interviews','Mock interviews'],['cv-review','CV screening'],['industry','Industry'],['discovery','Employer visibility'],['league','Weekly competition']].map(a=>portalLink(...a)).join('')}</div></details>`
+   learnerOverview({courses,profile,account,goal,role,checks,plan,path,next,summary,stats,roadmap,xp})
   if(page==='scores')host.innerHTML=title('Skills & scores')+summary+
    `<p>Your score reflects the activities in your learning plan, or your target technology if you have no plan yet. Each finished activity, quiz and interview practice adds to it. Anything you have not tried counts as zero, so expect a low score when you start.</p><section class="slate">${target.categories.map(([name,w,a])=>meters(name+' · '+w+'% weight',Math.round(a.reduce((x,y)=>x+y,0)*100/a.length))).join('')}</section>
    <p>You record projects and interviews yourself. Roles in the same technology share a three-question check. The score shows your practice on this platform. It is not a certification.</p>${topics.map(([name],i)=>`<details class="slate"><summary>${name} · ${points(areaRows(i),roles.filter(r=>r.area===i),checks).value} / 100</summary>${roles.filter(r=>r.area===i).map(r=>meters(r.name,forRole(r))+portalLink('self-assessment/'+r.id,checks[r.id]?'Review gaps · '+checks[r.id].correct+'/3 correct':'Take role check')).join('')}</details>`).join('')}`
@@ -391,14 +380,14 @@ function streak(record=false){
 function coaches(host,status){
  const hints=[
   ['Plan your next role','Choose a target role and build a study schedule around your experience.'],
-  ['Browse learning paths','Choose a technology and find the concepts to study first.'],
+  ['Browse courses','Choose a technology and find the concepts to study first.'],
   ['Explore practice activities','Try a game, simulation or challenge to practise a skill.'],
   ['Check your skills','Take a short role assessment to identify topics worth revisiting.'],
   ['Start a mock interview','Rehearse three interview questions and compare your answers with discussion points.'],
   ['Build your profile','Describe a project and the skills you used to deliver it.'],
   ['Browse industry updates','Explore recent technology updates from official publishers.']
  ]
- const agents=[['career','Career mentor','goal'],['learning','Learning coach','paths'],['practice','Practice coach','practice'],['skills','Skill evaluator','self-assessment'],['interview','Interview coach','career/interviews'],['profile','Profile advisor','career/resume'],['industry','Industry advisor','industry']]
+ const agents=[['career','Career mentor','goal'],['learning','Learning coach','library'],['practice','Practice coach','practice'],['skills','Skill evaluator','self-assessment'],['interview','Interview coach','career/interviews'],['profile','Profile advisor','career/resume'],['industry','Industry advisor','industry']]
  host.innerHTML=`<div class="eyebrow">AI STUDY COMPANION</div><h1>My AI companion</h1><form class="slate companion"><label>Choose your specialist<select id="specialist">${cOptions(agents.map(([id,name])=>[id,name]),'career')}</select></label><div id="alternative"></div>
  ${status.aiConfigured?'<label>Ask a question<textarea required minlength="3" maxlength="1500" rows="5"></textarea></label><p>Only your question and specialist choice go to Gemini. Leave out personal and workplace details. Check AI advice before acting.</p><button class="btn">Ask specialist</button>':'<p>AI replies are currently unavailable. You can use this tool on your own.</p>'}<p role="status"></p></form>`
  const select=host.querySelector('select'),out=host.querySelector('[role=status]')
