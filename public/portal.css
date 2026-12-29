@@ -486,3 +486,8 @@ header #tools .btn{font-size:14px}
 #main .founder ul{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:18px 0 0;padding:0}
 #main .founder li{margin:0;padding:0}
 #main .founder li a{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:999px;font-weight:600;text-decoration:none}
+
+/* Larger main menu */
+.visitor header #links{font-size:18px}
+.visitor header #links .public-group>div a{font-size:17px}
+@media(max-width:900px){body.visitor header #links.open :is(a,summary){font-size:20px}body.visitor header #links.open .public-group>div a{font-size:18px}}

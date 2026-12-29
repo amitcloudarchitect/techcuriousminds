@@ -143,7 +143,7 @@ function publicPage(route,id){
  const head=(tag,title,copy)=>`<div class="eyebrow">${tag}</div><h1>${title}</h1><p>${copy}</p>`
  if(route==='home'){
   main.classList.add('front')
-  main.innerHTML=`<section class="welcome-line">${head('TECHCURIOUSMINDS  /  LEARN FOR FREE','Build the skills for <em>your next role.</em>','Choose a goal, check your skills and follow a personal plan. Learn through short lessons and stories, solve puzzles, then build projects you can explain in interviews.')}<div class="st-actions"><a class="btn" href="#goal">Build my learning plan →</a><a href="#library">Explore courses</a></div></section>
+  main.innerHTML=`<section class="welcome-line">${head('TECHCURIOUSMINDS  /  LEARN FOR FREE','Build the skills for <em>your next role.</em>','Start an AI-powered, guided career transformation journey. Set your goal, find your skill gaps with knowledge checks and follow a personal plan. Learn through short lessons, stories and puzzles, practise in hands-on labs and realistic simulations, then build projects you can explain in interviews.')}<div class="st-actions"><a class="btn" href="#goal">Build my learning plan →</a><a href="#library">Explore courses</a></div></section>
   <section id="reel" aria-label="How we support your goal">
    <div class="goal-buttons" role="group" aria-label="Choose your goal">${journeys.map(({label:name},i)=>`<button>${icon(goalIcons[i],19)}<span>${name}</span></button>`).join('')}</div>
    <div class="theatre">
