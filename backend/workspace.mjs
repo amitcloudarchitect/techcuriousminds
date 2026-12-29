@@ -15,7 +15,7 @@ const specialties={
 export async function coach(body,request=fetch){
  const {agent,question}=z.object({agent:z.enum(Object.keys(specialties)),question:z.string().trim().min(3).max(1500)}).strict().parse(body)
  const {GEMINI_API_KEY:key,GEMINI_MODEL:model}=process.env
- if(!key||!model)throw fail(503,'AI coaching is not configured. Use the linked workspace tool instead.')
+ if(!key||!model)throw fail(503,'AI replies are unavailable right now. Use the suggested activity instead.')
  const response=await request('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
   method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:AbortSignal.timeout(25000),
   body:JSON.stringify({systemInstruction:{parts:[{text:specialties[agent]+' Reply in concise plain text. Do not claim access to accounts, tools or live data. Do not invent links, job outcomes, scores or exam requirements.'}]},contents:[{role:'user',parts:[{text:question}]}],generationConfig:{maxOutputTokens:1200}})

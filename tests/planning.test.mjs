@@ -54,7 +54,7 @@ test('AI provider uses backend key, structured schema and treats role text as un
 })
 test('AI unavailable state is explicit',async()=>{
  const old=process.env.GEMINI_API_KEY;delete process.env.GEMINI_API_KEY
- try{await assert.rejects(generateAI(sampleProfile(),{},''),/not configured/)}finally{if(old!==undefined)process.env.GEMINI_API_KEY=old}
+ try{await assert.rejects(generateAI(sampleProfile(),{},''),/AI plans are unavailable/)}finally{if(old!==undefined)process.env.GEMINI_API_KEY=old}
 })
 test('Gemini schema rejection retries with JSON and still checks all IDs',async()=>{
  const key=process.env.GEMINI_API_KEY,model=process.env.GEMINI_MODEL

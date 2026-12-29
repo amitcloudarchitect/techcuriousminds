@@ -1,10 +1,10 @@
 body header nav{min-height:82px;max-width:1580px;gap:15px;padding:0 2.3vw}
-body header #links{gap:clamp(10px,1.25vw,23px);font-size:clamp(12px,.93vw,15px)}
+body header #links{gap:clamp(10px,1.25vw,23px);font-size:clamp(13px,.93vw,15px)}
 body header #tools{gap:10px}
 body header #tools>.btn{display:inline-flex;font-size:14px;padding:14px 17px;border-radius:14px;white-space:nowrap;box-shadow:0 6px 18px #2655db20}
 body header #links a[aria-current],#rail a[aria-current]{color:var(--blue)}
 .showroom{max-width:1260px;padding:64px 44px 90px;overflow-wrap:anywhere}
-.showroom .eyebrow{color:var(--teal);font-size:12px;letter-spacing:.14em;margin-bottom:18px}
+.showroom .eyebrow{color:var(--teal);font-size:13px;letter-spacing:.14em;margin-bottom:18px}
 .showroom h1{font-size:clamp(40px,5.2vw,76px);letter-spacing:-.06em;line-height:1.03;text-wrap:balance;max-width:19ch}
 .showroom h2{font-size:clamp(28px,3vw,43px);text-wrap:balance}
 .showroom p{margin:18px 0;max-width:64ch;font-size:17px;line-height:1.65}
@@ -143,7 +143,7 @@ body header #links a[aria-current],#rail a[aria-current]{color:var(--blue)}
  #scene{grid-template-columns:1fr;gap:17px;padding:22px;min-height:440px;align-content:center}
  #reel #scene h2{font-size:28px}
  #reel #scene p{font-size:16px;margin-top:10px}
- #scene small{font-size:11px;margin-bottom:10px}
+ #scene small{font-size:13px;margin-bottom:10px}
  .evidence-sheet{padding:13px}.evidence,.sequence,.output{font-size:14px;padding:9px;gap:6px}.sequence,.output{min-height:105px}
  .theatre{border-radius:20px}
  .controls{display:grid;grid-template-columns:repeat(3,1fr);padding:8px 12px}
@@ -443,7 +443,7 @@ body #main.showroom:not(.front),body #main.platform-page,.inside #main{
 }
 #main .page-heading p{font-size:16px!important;max-width:66ch!important}
 #main .catalog-filters label,#main .career-form :is(label,legend){font-size:14px}
-#main .catalog-card .catalog-tag{font-size:12px;line-height:1.55;padding:6px 9px;white-space:normal}
+#main .catalog-card .catalog-tag{font-size:13px;line-height:1.55;padding:6px 9px;white-space:normal}
 #main .catalog-card .catalog-meta{font-size:14px;line-height:1.65}
 #main .catalog-card p:not(.catalog-meta),#main .panel>p:not(.storage-note){font-size:16px}
 #main .catalog-card .text-button{font-size:15px;line-height:1.5}
@@ -463,3 +463,18 @@ body #main.showroom:not(.front),body #main.platform-page,.inside #main{
 .library-facts span{font-size:15px;font-weight:600}
 #main #scene .evidence{line-height:1.4}
 @media(max-width:900px){#main .goal-trail{grid-template-columns:1fr}#main .goal-trail>div{border-top:0;border-left:3px solid var(--blue);padding:12px 18px}#main .goal-trail>div:nth-child(2){border-color:var(--violet)}#main .goal-trail>div:last-child{border-color:var(--teal)}}
+
+/* Main actions stay at least as large as the text around them. */
+#main .btn,.account-page form [type=submit]{font-size:16px;line-height:1.35}
+#main :is(.text-button,.st-actions a,.growth-section-nav a,.filters a){font-size:15px}
+#rail a,#rail summary,#rail button{font-size:15px}
+header #tools .btn{font-size:14px}
+.legal-page{max-width:900px}
+#main.legal-page .slate{padding-block:28px}
+.legal-page li{line-height:1.7;margin-block:8px;color:var(--muted)}
+.legal-page li strong{color:var(--ink)}
+.legal-page .slate a,.account-terms a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.account-page .account-terms{font-size:14px;line-height:1.6;margin-top:20px}
+.learner-sidebar .text-button svg{display:none}
+.growth-actions+*,.plan-origin{margin-top:14px}
+#main .tag-row{margin-bottom:14px}

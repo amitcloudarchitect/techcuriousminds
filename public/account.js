@@ -1,6 +1,6 @@
 // The account holds learner activity. Browser storage is a per-user cache for speed and offline edits.
 let aTimer,aQueue=Promise.resolve(),aWarned=false,aPulled=0
-const aRefreshPages=['dashboard','scores','rewards','settings','saved','progress','events','league']
+const aRefreshPages=['dashboard','scores','rewards','settings','saved','progress','league']
 const aJson=(key,fallback)=>{try{return JSON.parse(localStorage[key]||'null')??fallback}catch{return fallback}}
 const aPut=(key,value)=>{try{localStorage[key]=JSON.stringify(value)}catch{}}
 const aMeta=uid=>({ready:false,dirty:[],...aJson('tcm-sync:'+uid,{})})

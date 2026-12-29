@@ -14,10 +14,10 @@ function app(){return getApps()[0]||initializeApp({credential:applicationDefault
 export async function verifyToken(req){
  const header=req.headers.authorization||''
  if(!header.startsWith('Bearer ')||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(header.slice(7)))throw fail(401,'Sign in to access your career plans.')
- try{return (await getAuth(app()).verifyIdToken(header.slice(7),true)).uid}catch(error){if(['auth/id-token-expired','auth/id-token-revoked','auth/argument-error','auth/invalid-id-token','auth/user-disabled','auth/user-not-found'].includes(error.code))throw fail(401,'Your sign-in session could not be verified. Sign in again.');throw fail(503,'Server authentication is unavailable. Your browser draft is preserved; retry after the authentication service is configured.')}
+ try{return (await getAuth(app()).verifyIdToken(header.slice(7),true)).uid}catch(error){if(['auth/id-token-expired','auth/id-token-revoked','auth/argument-error','auth/invalid-id-token','auth/user-disabled','auth/user-not-found'].includes(error.code))throw fail(401,'Your sign-in session could not be verified. Sign in again.');throw fail(503,'We cannot confirm your sign-in right now. Your work is safe on this device. Please try again shortly.')}
 }
 export function accountRefs(uid){
- if(process.env.CAREER_STORE!=='firestore')throw fail(503,'Account planning storage is not configured. Your browser draft is safe; account saving and activation are unavailable.')
+ if(process.env.CAREER_STORE!=='firestore')throw fail(503,'We cannot reach your account right now. Your work is safe on this device. Please try again shortly.')
  const db=getFirestore(app(),process.env.FIRESTORE_DATABASE_ID||'(default)'),user=db.collection('careerLearners').doc(encodeURIComponent(uid))
  return {db,state:user.collection('private').doc('state'),plans:user.collection('plans')}
 }
@@ -72,7 +72,7 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=a
   }
   if(req.method==='GET'&&path==='/api/career/status'){respond(res,200,{aiConfigured:!!(process.env.GEMINI_API_KEY&&process.env.GEMINI_MODEL),storageConfigured:process.env.CAREER_STORE==='firestore',provider:'Gemini',scope:'Introductory catalogue only; gaps are explicit.'});return true}
   if(req.method==='GET'&&path==='/api/career/catalog'){await authenticate(req);respond(res,200,{catalog,certifications,baselines:baselines.map(({answer,...q})=>q)});return true}
-  if(req.method==='GET'&&path==='/api/career/sample'){const profile=sampleProfile(new URL(req.url,'http://localhost').searchParams.get('area')==='2'?2:0);respond(res,200,{profile,plan:starter(profile),schedule:schedule(starter(profile),profile.hours,''),origin:'Illustrative catalogue sample, not AI-generated',certification:null});return true}
+  if(req.method==='GET'&&path==='/api/career/sample'){const profile=sampleProfile(new URL(req.url,'http://localhost').searchParams.get('area')==='2'?2:0);respond(res,200,{profile,plan:starter(profile),schedule:schedule(starter(profile),profile.hours,''),origin:'Example plan · not AI-generated',certification:null});return true}
   const uid=await authenticate(req)
   if(req.method==='GET'&&path==='/api/career/state'){respond(res,200,await readState(uid,storeFactory));return true}
   if(req.method==='GET'&&path==='/api/career/workspace'){
@@ -100,14 +100,14 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=a
   if(req.method==='POST'&&path==='/api/career/generate'){
    const input=z.object({profile:profileSchema,mode:z.enum(['ai','catalogue']),requestId:id,reviewNote:text.optional()}).strict().parse(body)
    if(input.mode==='ai'&&!input.profile.consent)throw fail(400,'Confirm what information will be sent to AI before generating.')
-   if(input.mode==='ai'&&(!process.env.GEMINI_API_KEY||!process.env.GEMINI_MODEL))throw fail(503,'AI is not configured. Your draft is safe. You can request the labelled catalogue starter instead.')
+   if(input.mode==='ai'&&(!process.env.GEMINI_API_KEY||!process.env.GEMINI_MODEL))throw fail(503,'AI plans are unavailable right now. Your draft is safe, and you can create a starter plan instead.')
    const prior=await readState(uid,storeFactory)
    const duplicate=await plans.doc(input.requestId).get()
    if(duplicate.exists){respond(res,200,{candidate:duplicate.data()});return true}
    await db.runTransaction(async tx=>{const s={...defaultState(),...(await tx.get(state)).data()},ms=Date.now(),recent=(s.generations||[]).filter(t=>ms-t<3600000);if((s.lockUntil||0)>ms)throw fail(409,'Another plan request is in progress. Wait, then reload to check the saved review.');if(recent.length>=10)throw fail(429,'Plan-generation limit reached. Your draft is safe; try again later.');tx.set(state,{...s,lockId:input.requestId,lockUntil:ms+120000,generations:[...recent,ms]})})
    try{
     const used={},plan=validatePlan(input.mode==='ai'?await model(input.profile,prior,input.reviewNote,undefined,undefined,used):starter(input.profile,prior))
-    const candidate={id:input.requestId,revision:1,origin:input.mode==='ai'?'AI-generated proposal':'Catalogue starter · not AI-generated',plan,offeredPlan:plan,model:input.mode==='ai'?used.model||process.env.GEMINI_MODEL:null,profile:input.profile,baseActiveVersion:prior.activeVersion,status:'review',createdAt:now(),schedule:schedule(plan,input.profile.hours,input.profile.targetDate,new Date(),prior.progress),certification:certifications.find(c=>c.id===input.profile.certificationId)||null,reviewNote:input.reviewNote||''}
+    const candidate={id:input.requestId,revision:1,origin:input.mode==='ai'?'AI-generated proposal':'Starter plan · not AI-generated',plan,offeredPlan:plan,model:input.mode==='ai'?used.model||process.env.GEMINI_MODEL:null,profile:input.profile,baseActiveVersion:prior.activeVersion,status:'review',createdAt:now(),schedule:schedule(plan,input.profile.hours,input.profile.targetDate,new Date(),prior.progress),certification:certifications.find(c=>c.id===input.profile.certificationId)||null,reviewNote:input.reviewNote||''}
     await db.runTransaction(async tx=>{const s={...defaultState(),...(await tx.get(state)).data()};if(s.lockId!==input.requestId||s.activeVersion!==prior.activeVersion)throw fail(409,'The active plan changed during generation. Retry after reviewing the current plan.');tx.set(plans.doc(candidate.id),candidate);tx.set(state,{...s,draft:s.revision===prior.revision?input.profile:s.draft,reviewVersion:candidate.id,lockUntil:0,lockId:null,revision:s.revision+1})})
     respond(res,200,{candidate});return true
    }finally{await db.runTransaction(async tx=>{const snap=await tx.get(state),s=snap.data();if(s?.lockId===input.requestId)tx.update(state,{lockUntil:0,lockId:null})})}
@@ -151,8 +151,8 @@ export async function careerApi(req,res,{authenticate=verifyToken,storeFactory=a
   throw fail(404,'Career API route not found.')
  }catch(error){
   if(error instanceof z.ZodError)respond(res,400,{error:'Check the goal details and response fields.',fields:error.issues.map(i=>({field:i.path.join('.'),message:i.message}))})
-  else{const status=error.status||503;if(!error.status)console.error('Career API unavailable',error.code||error.name);respond(res,status,{error:error.status?error.message:'Account planning storage is unavailable. Your input is preserved; retry after the service is configured.'})}
+  else{const status=error.status||503;if(!error.status)console.error('Career API unavailable',error.code||error.name);respond(res,status,{error:error.status?error.message:'We cannot reach your account right now. Your work is safe on this device. Please try again shortly.'})}
   return true
  }
 }
-export function sampleProfile(area=0){const profile={goals:[{text:'Build a foundation toward a Cloud Architect role',kind:'switch'}],primary:0,areas:[0],currentRole:'Illustrative learner',experience:'Some technical experience',skills:[{name:'Capacity planning',confidence:'some'}],projects:'Example practice only',certifications:'',certificationId:'',targetDate:'',hours:3,methods:['theory','labs','challenges','projects'],budget:'free',access:['none'],jobDescription:'',consent:false};if(area===2)Object.assign(profile,{goals:[{text:'Build a foundation toward an AI Engineer role',kind:'switch'}],areas:[2],roleId:'ai-engineer',skills:[{name:'Evidence grounding',confidence:'new'}]});return profile}
+export function sampleProfile(area=0){const profile={goals:[{text:'Build a foundation toward a Cloud Architect role',kind:'switch'}],primary:0,areas:[0],currentRole:'Example learner',experience:'Some technical experience',skills:[{name:'Capacity planning',confidence:'some'}],projects:'Example practice only',certifications:'',certificationId:'',targetDate:'',hours:3,methods:['theory','labs','challenges','projects'],budget:'free',access:['none'],jobDescription:'',consent:false};if(area===2)Object.assign(profile,{goals:[{text:'Build a foundation toward an AI Engineer role',kind:'switch'}],areas:[2],roleId:'ai-engineer',skills:[{name:'Evidence grounding',confidence:'new'}]});return profile}
